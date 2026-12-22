@@ -1118,6 +1118,7 @@
     .val-s { color: #22d3ee; font-weight: 800; }
     .val-jummah { color: #fde68a; font-family: 'Amiri', serif; font-size: 13px; font-weight: 700; }
 
+    /* ===== FIX 1: APK-இல் பெயர்கள் ஒரே வரிசையில் (Single Line) வர ===== */
     .report-table-scroll {
       width: 100%;
       overflow-x: auto;
@@ -1130,19 +1131,21 @@
 
     .report-table {
       width: 100%;
-      min-width: 300px;
+      min-width: 100%;
       border-collapse: collapse;
       font-size: 10.5px;
       color: #ffffff;
+      table-layout: auto;
     }
 
     .report-table th {
       background: rgba(88, 28, 135, 0.76);
       color: #fde68a;
-      padding: 6px 3px;
+      padding: 6px 4px;
       font-weight: 800;
       text-align: center;
       border: 1px solid rgba(255, 255, 255, 0.18);
+      white-space: nowrap !important;
     }
 
     .report-table th.ar-th {
@@ -1154,9 +1157,11 @@
     .report-table td {
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid rgba(255, 255, 255, 0.15);
-      padding: 6px 4px;
+      padding: 6px 5px;
       text-align: center;
       font-weight: 700;
+      white-space: nowrap !important;
+      word-break: keep-all !important;
     }
 
     /* Admin Matte Drawer */
@@ -1550,6 +1555,40 @@
     .pray-chip.all span { color:#fde68a; border-color:rgba(245,184,46,0.55); }
     .pray-chip input:checked + span { background:linear-gradient(135deg,#ffd15c,#f5b82e 55%,#c9820a); color:#090414; border-color:#ffd15c; }
     .pray-chip input:checked + span::before { content:"✓ "; }
+
+    /* ===== FIX 2: Pull-to-Refresh - எழுத்து இல்லாமல் சுழலும் அம்புக்குறி மட்டும் ===== */
+    @keyframes niisPtrSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    #niis-ptr {
+      position: fixed;
+      top: -54px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 150000;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(24, 10, 52, 0.96);
+      color: #fde68a;
+      border: 2px solid #f5b82e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: top 0.2s ease;
+      pointer-events: none;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+    }
+    #niis-ptr::before {
+      content: "";
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(253, 230, 138, 0.25);
+      border-top-color: #f5b82e;
+      border-radius: 50%;
+      animation: niisPtrSpin 0.75s linear infinite;
+    }
   </style>
 </head>
 <body>
@@ -1874,7 +1913,7 @@
         <button class="btn-back" type="button" onclick="goBackScreen()" style="margin-top:18px;">BACK</button>
       </div>
 
-      <!-- ADMIN FULL SCREEN: STUDENT NAME LIST (NO EDIT BUTTON HERE) -->
+      <!-- ADMIN FULL SCREEN: STUDENT NAME LIST -->
       <div id="v-admin-student-list" class="card" style="display:none;">
         <h3 style="color:#fde68a; text-align:center; font-weight:800; margin-bottom:6px; font-size:14.5px;">STUDENT NAME LIST</h3>
         <p style="font-size:11px; color:#e2e8f0; text-align:center; margin-bottom:12px;">Tap any student to open their personal portal directly</p>
@@ -1890,12 +1929,11 @@
         <button class="btn-back" type="button" onclick="goBackScreen()">BACK</button>
       </div>
 
-      <!-- ADMIN FULL SCREEN: DATA MANAGEMENT (NO MOVE DATE, SEARCHABLE, RECYCLE BIN) -->
+      <!-- ADMIN FULL SCREEN: DATA MANAGEMENT -->
       <div id="v-admin-data-mgr" class="card" style="display:none;">
         <h3 style="color:#fde68a; text-align:center; font-weight:800; margin-bottom:6px; font-size:14.5px;">DATA MANAGEMENT</h3>
         <p style="font-size:10.5px; color:#cbd5e1; text-align:center; margin-bottom:12px;">Edit attendance, manage students, or safely move data to Recycle Bin</p>
 
-        <!-- 1. EDIT / DELETE DATE RECORDS (SEARCHABLE STUDENT LIST) -->
         <div class="admin-section-box">
           <div class="admin-section-title">
             <svg class="ico-sm" viewBox="0 0 24 24"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
@@ -1915,7 +1953,6 @@
           </div>
         </div>
 
-        <!-- 2. DELETE BY DATE RANGE -->
         <div class="admin-section-box">
           <div class="admin-section-title">
             <svg class="ico-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
@@ -1941,7 +1978,6 @@
           </button>
         </div>
 
-        <!-- 3. EDIT / DELETE STUDENTS -->
         <div class="admin-section-box">
           <div class="admin-section-title">
             <svg class="ico-sm" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
@@ -1951,7 +1987,6 @@
           <div id="adm-manage-students-box" style="max-height:280px; overflow-y:auto;"></div>
         </div>
 
-        <!-- 4. RECYCLE BIN BUTTON -->
         <button type="button" class="btn-login" style="background:rgba(30,41,59,0.92); color:#fde68a; border-color:rgba(245,184,46,0.5);" onclick="openRecycleBinView()">
           <svg class="ico-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
           <span>Open Recycle Bin (<span id="recycle-count-badge">0</span>)</span>
@@ -1970,7 +2005,7 @@
     </div>
   </div>
 
-  <!-- ADMIN SIDE DRAWER (DATA MANAGEMENT LAST, BELOW HOSTELS) -->
+  <!-- ADMIN SIDE DRAWER -->
   <div class="drawer-backdrop" id="drawer-backdrop" onclick="toggleAdminDrawer(false)"></div>
   <aside class="admin-side-drawer" id="admin-side-drawer">
     <div class="drawer-header">
@@ -2033,7 +2068,6 @@
       <div class="drawer-sub-panel" id="panel-hostel-H-HOSTEL"></div>
     </div>
 
-    <!-- LAST ITEM: DATA MANAGEMENT -->
     <button type="button" class="drawer-menu-btn" style="border-color:rgba(245,184,46,0.45); background:#2c1d3d; margin-top:6px;" onclick="openAdminDataManager()">
       <span>Data Management</span>
       <span>➔</span>
@@ -2106,7 +2140,6 @@
   </div>
 
   <!-- MODALS -->
-  <!-- ADMIN: EDIT SINGLE STUDENT ATTENDANCE RECORD MODAL -->
   <div id="modal-edit-att-row" class="modal-overlay">
     <div class="modal-card" style="text-align:left; max-width:340px;">
       <h3 style="font-size:13.5px; font-weight:800; color:#fde68a; margin-bottom:4px; text-align:center;" id="edt-att-student-name">Student Name</h3>
@@ -2119,7 +2152,6 @@
     </div>
   </div>
 
-  <!-- ADMIN: EDIT STUDENT MODAL -->
   <div id="modal-edit-student" class="modal-overlay">
     <div class="modal-card" style="text-align:left; max-width:340px;">
       <h3 style="font-size:14px; font-weight:800; color:#fde68a; margin-bottom:10px; text-align:center;">EDIT STUDENT DETAILS</h3>
@@ -2158,7 +2190,6 @@
     </div>
   </div>
 
-  <!-- ADMIN: SAFE PERMANENT DELETE CONFIRMATION MODAL -->
   <div id="modal-safe-delete" class="modal-overlay">
     <div class="modal-card" style="border-color:rgba(248,113,113,0.85); max-width:310px;">
       <h3 style="font-size:14px; font-weight:800; color:#fca5a5; margin-bottom:6px;" id="safe-del-title">PERMANENT DELETE</h3>
@@ -2182,7 +2213,6 @@
     </div>
   </div>
 
-  <!-- WHITE SAVED POPUP (STRICTLY FOR MARKING SUBMIT ONLY) -->
   <div id="modal-success" class="modal-overlay">
     <div class="saved-white-card" onclick="event.stopPropagation()">
       <div class="saved-ring-wrap">
@@ -2477,7 +2507,6 @@
     function goBackScreen() {
       toggleAdminDrawer(false);
 
-      // Marking -> Prayer Select -> My View
       if (activeViewId === "v-marking") {
         isHandlingPopState = true;
         refreshAllDateLabels();
@@ -2515,7 +2544,6 @@
         }
       }
 
-      // Recycle bin -> Data Management
       if (activeViewId === "v-admin-recycle") {
         isHandlingPopState = true;
         gotoView("v-admin-data-mgr", { replace: true });
@@ -2523,7 +2551,6 @@
         return;
       }
 
-      // Any other Admin view (Reports, Student Name List, Creds, Data Management) -> My View
       if (userRole === "OWNER" && !isOwnerBrowsingTeacher && activeViewId !== "v-student") {
         isAdminViewingStudentProfile = false;
         if (currentLoggedInStudentObj) {
@@ -2534,7 +2561,6 @@
         }
       }
 
-      // If Owner was browsing Teacher Portal -> Return to Owner's My View
       if (isOwnerBrowsingTeacher) {
         returnToOwnerPortal();
         return;
@@ -3007,7 +3033,6 @@
       gotoView('v-admin-student-creds');
     }
 
-    /* ================= ADMIN DATA MANAGEMENT & RECYCLE BIN ================= */
     async function openAdminDataManager() {
       toggleAdminDrawer(false);
       if (userRole !== "OWNER") return;
@@ -3142,8 +3167,6 @@
     }
 
     var softBin = [];
-
-    /* ---- speed: show the saved copy at once, refresh it in the background ---- */
     var attCache = null, attSig = "", syncBusy = null, syncNext = null, historyName = "";
     try { attCache = JSON.parse(localStorage.getItem("niis_att_cache")); } catch (e) {}
     try { softBin = JSON.parse(localStorage.getItem("niis_soft_cache")) || []; } catch (e) {}
@@ -3211,7 +3234,6 @@
       if (res.error) throw res.error;
       await loadSoftBin();
     }
-    /* hide what is in the bin; the database rows stay untouched */
     function maskRows(rows) {
       return rows.map(function(r) {
         var hidden = [];
@@ -3228,7 +3250,6 @@
       }).filter(Boolean);
     }
 
-    /* Supabase returns at most 1000 rows per request, so read in pages */
     async function fetchAllRows(table, filter, raw) {
       var all = [], from = 0;
       while (true) {
@@ -3245,7 +3266,6 @@
       }
     }
 
-    /* start = first marked date, end = today (phone's local date); both stay editable */
     async function setRangeDefaults() {
       var d = new Date();
       var today = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -3380,7 +3400,6 @@
       } catch (err) { showToast(err.message || "Failed", true); }
     }
 
-    /* the only place where binned data is really removed from Supabase */
     async function purgeSoftItem(item) {
       function ok(r) { if (r.error) throw r.error; }
       if (item.type === "student") {
@@ -3518,7 +3537,6 @@
         }
       );
     }
-    /* ===================================================================== */
 
     function adminOpenStudentPortal(idxStr) {
       var found = studentDb.find(function(s) { return String(s.index).trim() === String(idxStr).trim(); });
@@ -3705,6 +3723,7 @@
       return '';
     }
 
+    /* ===== FIX 4: Profile Photo Upload & Supabase Sync ===== */
     function triggerPhotoUpload() {
       var targetIdx = document.getElementById("st-index").innerText.trim();
       if (photosMap[targetIdx]) document.getElementById("modal-photo-action").style.display = "flex";
@@ -3716,8 +3735,14 @@
       closePhotoActionModal();
       var idxStr = document.getElementById("st-index").innerText.trim();
       delete photosMap[idxStr];
+      try { localStorage.removeItem("photo_" + idxStr); } catch (e) {}
       document.getElementById("st-avatar-container").innerHTML = '<span>S</span>';
-      try { await sbClient.from('photos').delete().eq('Index', idxStr); } catch (e) {}
+      try {
+        await sbClient.from('photos').delete().eq('Index', idxStr);
+        showToast("Profile photo removed");
+      } catch (e) {
+        showToast("Failed to remove photo", true);
+      }
     }
     function handlePhotoChange(event) {
       var file = event.target.files[0]; if (!file) return;
@@ -3729,19 +3754,32 @@
           var canvas = document.createElement("canvas");
           canvas.width = 250; canvas.height = img.height * (250 / img.width);
           canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-          var comp = canvas.toDataURL("image/jpeg", 0.7);
+          var comp = canvas.toDataURL("image/jpeg", 0.72);
           document.getElementById("st-avatar-container").innerHTML = '<img src="' + comp + '" alt="Profile">';
           photosMap[idxStr] = comp;
-          try { await sbClient.from('photos').delete().eq('Index', idxStr); await sbClient.from('photos').insert([{ Index: idxStr, PhotoData: comp }]); } catch (err) {}
+          try { localStorage.setItem("photo_" + idxStr, comp); } catch (err) {}
+          try {
+            await sbClient.from('photos').delete().eq('Index', idxStr);
+            var ins = await sbClient.from('photos').insert([{ Index: idxStr, PhotoData: comp }]);
+            if (ins.error) throw ins.error;
+            showToast("Profile photo updated & synced");
+          } catch (err) {
+            showToast("Photo sync failed: " + (err.message || "Error"), true);
+          }
         };
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
+      event.target.value = "";
     }
     function loadStudentPhoto(idx, fullName) {
       var box = document.getElementById("st-avatar-container");
       var initial = fullName.replace(/^\d+[\s\.]+/, "").charAt(0).toUpperCase() || "S";
-      box.innerHTML = photosMap[idx] ? '<img src="' + photosMap[idx] + '" alt="Profile">' : '<span>' + initial + '</span>';
+      var pData = photosMap[idx];
+      if (!pData) {
+        try { pData = localStorage.getItem("photo_" + idx); } catch (e) {}
+      }
+      box.innerHTML = pData ? '<img src="' + pData + '" alt="Profile">' : '<span>' + initial + '</span>';
     }
     function triggerTeacherPhotoUpload() { document.getElementById("modal-teacher-photo-action").style.display = "flex"; }
     function actionUploadNewTeacherPhoto() { document.getElementById("modal-teacher-photo-action").style.display = "none"; document.getElementById("inp-teacher-file").click(); }
@@ -3752,8 +3790,10 @@
       reader.onload = function(e) {
         localStorage.setItem("photo_t_" + currentTeacherKey, e.target.result);
         loadTeacherPhoto(currentTeacherKey, currentTeacherName);
+        showToast("Teacher photo updated");
       };
       reader.readAsDataURL(file);
+      event.target.value = "";
     }
     function loadTeacherPhoto(tKey, fullName) {
       var local = localStorage.getItem("photo_t_" + tKey);
@@ -3822,6 +3862,28 @@
 
     function collapseRangeReport() { document.getElementById("range-report-wrapper").style.display = "none"; }
 
+    /* ===== FIX 3: APK-இல் PDF Download (AndroidBridge / Chrome fallback) ===== */
+    function savePdfSmart(doc, filename) {
+      try {
+        if (typeof window.AndroidBridge !== "undefined" && typeof window.AndroidBridge.downloadPdf === "function") {
+          var base64 = doc.output("datauristring");
+          window.AndroidBridge.downloadPdf(base64, filename);
+          showToast("Saving PDF to Downloads...");
+          return;
+        }
+        doc.save(filename);
+        showToast("PDF Downloaded");
+      } catch (err) {
+        try {
+          var blobUrl = doc.output("bloburl");
+          window.open(blobUrl, "_blank");
+          showToast("Opening PDF in Browser...");
+        } catch (e2) {
+          showToast("PDF Download Error", true);
+        }
+      }
+    }
+
     function downloadSingleDatePDF() {
       if (!currentLoadedSingleReport || !currentLoadedSingleReport.length) {
         showToast("No report data to download", true);
@@ -3844,8 +3906,7 @@
         styles: { fontSize: 9 },
         headStyles: { fillColor: [24, 10, 52] }
       });
-      doc.save("Attendance_" + dateVal + ".pdf");
-      showToast("PDF Downloaded");
+      savePdfSmart(doc, "Attendance_" + dateVal + ".pdf");
     }
 
     function downloadRangePDF() {
@@ -3871,8 +3932,7 @@
         styles: { fontSize: 9 },
         headStyles: { fillColor: [24, 10, 52] }
       });
-      doc.save("Range_Report_" + sDate + "_to_" + eDate + ".pdf");
-      showToast("Range PDF Downloaded");
+      savePdfSmart(doc, "Range_Report_" + sDate + "_to_" + eDate + ".pdf");
     }
 
     async function doSelectPrayer(prayerName) {
@@ -3963,7 +4023,6 @@
         return;
       }
 
-      // Strictly for Marking submit
       var lockHostel = isTeacherSave ? "ALL" : hostelName;
       var lockKey = dateVal + "|" + normalizeHostel(lockHostel) + "|" + prayerName;
       pendingLocks[lockKey] = true;
@@ -4031,7 +4090,6 @@
       origLogin = handleLogin, origLogout = doLogout;
   function $(id) { return document.getElementById(id); }
 
-  /* ---- Dashboard பெயர் + Menu-வில் முதல் option ---- */
   ["bnav-o-self", "bnav-m-self", "bnav-s-self"].forEach(function (id) {
     $(id).querySelector("span").textContent = "Dashboard";
   });
@@ -4043,7 +4101,6 @@
   var drawer = $("admin-side-drawer");
   drawer.insertBefore(dash, drawer.querySelector(".drawer-menu-btn"));
 
-  /* ---- Screen history ---- */
   function isHome(v) {
     if (hostelMode) return v === "v-prayers";
     if (isOwnerBrowsingTeacher || isAdminViewingStudentProfile) return false;
@@ -4057,8 +4114,6 @@
   function key(x) { return [x.v, x.t, x.t ? x.k : "", x.s ? x.s.index : ""].join("|"); }
   function depth() { return (history.state && history.state.d) || 0; }
   function push() { try { history.pushState({ g: 1, d: depth() + 1 }, ""); } catch (e) {} }
-  /* Chrome/Android: CloseWatcher receives the phone's Back button directly,
-     so the page is not left. Older browsers and WebViews use history below. */
   var watcher = null;
   function armBack() {
     if (!window.CloseWatcher || watcher || userRole === "GUEST") return;
@@ -4128,14 +4183,12 @@
 
   returnToOwnerPortal = function () { goHome(); };
 
-  /* Menu-வில் இருந்து செல்லும் பக்கங்களில் bottom bar வராது */
   ["openAdminStudentNameList", "openAdminStudentCredsList", "openAdminDataManager",
    "adminSelectHostelMonitor", "adminOpenTeacherDirect"].forEach(function (n) {
     var f = window[n];
     window[n] = function () { fromDrawer = true; viaDrawer = true; return f.apply(this, arguments); };
   });
 
-  /* ---- Phone Back button ---- */
   window.appBack = function () {
     if (userRole === "GUEST") return false;
     var open = Array.prototype.filter.call(document.querySelectorAll(".modal-overlay"),
@@ -4147,7 +4200,6 @@
     else goBackScreen();
     return true;
   };
-  /* keep spare history entries, so Back always reaches this page and never leaves it */
   window.addEventListener("popstate", function () {
     window.appBack();
     push();
@@ -4158,7 +4210,6 @@
     for (var i = depth(); i < 12; i++) push();
   }, true);
 
-  /* ---- Popup scroll செய்யும்போது பின்னணி நகராது ---- */
   var modals = document.querySelectorAll(".modal-overlay");
   var watch = new MutationObserver(function () {
     var any = Array.prototype.some.call(modals, function (m) { return m.style.display === "flex"; });
@@ -4171,7 +4222,6 @@
     }, { passive: false });
   });
 
-  /* ---- Password save + auto login ---- */
   function saved() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
   async function loginHostelMonitor(idx) {
     var info = OFFICIAL_MONITORS[idx];
@@ -4218,7 +4268,6 @@
 </script>
 <script>
 (function () {
-  /* 1. Auto-login முடிந்ததும் அல்லது Logout ஆகும்போது Splash Screen-ஐ மறைப்பது */
   var splash = document.getElementById("niis-splash");
   var _origGoto = window.gotoView;
   window.gotoView = function (v, o) {
@@ -4231,11 +4280,9 @@
     }, 3500);
   });
 
-  /* 2. Pull-to-Refresh வசதி */
+  /* Pull-to-Refresh: சுழலும் அம்புக்குறி (Spinner) மட்டும் */
   var ptrBox = document.createElement("div");
   ptrBox.id = "niis-ptr";
-  ptrBox.style.cssText = "position:fixed;top:-54px;left:50%;transform:translateX(-50%);z-index:150000;background:#180a34;color:#fde68a;border:1.5px solid #f5b82e;border-radius:20px;padding:7px 16px;font-size:12px;font-weight:800;transition:top 0.18s ease;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,0.45);";
-  ptrBox.textContent = "↻ Refreshing...";
   document.body.appendChild(ptrBox);
 
   var startY = 0, pulling = false;
