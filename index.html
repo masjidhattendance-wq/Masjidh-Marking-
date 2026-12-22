@@ -1525,6 +1525,8 @@
     .pray-chip input:checked + span { background:linear-gradient(135deg,#ffd15c,#f5b82e 55%,#c9820a); color:#090414; border-color:#ffd15c; }
     .pray-chip input:checked + span::before { content:"✓ "; }
   </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 </head>
 <body>
   <!-- LOGIN VIEW -->
@@ -3933,18 +3935,64 @@
   .modal-card { max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px);
     overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
   html.modal-lock, html.modal-lock body { overflow: hidden !important; }
+
+  /* Auto-Login Logo Splash Screen */
+  #app-splash-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 200000;
+    background: linear-gradient(180deg, #040b1c 0%, #120726 100%);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+  }
+  #app-splash-screen .splash-logo {
+    width: 126px;
+    height: 126px;
+    border-radius: 50%;
+    border: 3px solid #f5b82e;
+    overflow: hidden;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.7);
+    background: #040b1c;
+  }
+  #app-splash-screen .splash-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.06);
+  }
+  .splash-spinner {
+    width: 34px;
+    height: 34px;
+    border: 3.5px solid rgba(245, 184, 46, 0.25);
+    border-top-color: #f5b82e;
+    border-radius: 50%;
+    animation: splashSpin 0.8s linear infinite;
+  }
+  @keyframes splashSpin {
+    to { transform: rotate(360deg); }
+  }
 </style>
+
+<div id="app-splash-screen">
+  <div class="splash-logo">
+    <img src="https://i.ibb.co/WWcJzsck/1795289576065.jpg" alt="Jamiah Naleemiah" />
+  </div>
+  <div class="splash-spinner"></div>
+</div>
+
 <script>
 (function () {
   var KEY = "niis_saved_login";
   var stack = [], cur = null, restoring = false, fromDrawer = false, shown = null, viaDrawer = false, hostelMode = false;
-  var origGoto = gotoView, origShow = showStudentPortal,
-      origLogin = handleLogin, origLogout = doLogout;
+  var origGoto = gotoView, origShow = showStudentPortal, origLogin = handleLogin, origLogout = doLogout;
   function $(id) { return document.getElementById(id); }
 
-  /* ---- Dashboard பெயர் + Menu-வில் முதல் option ---- */
+  /* ---- 1. Dashboard label + Menu-வில் முதல் option ---- */
   ["bnav-o-self", "bnav-m-self", "bnav-s-self"].forEach(function (id) {
-    $(id).querySelector("span").textContent = "Dashboard";
+    if ($(id)) $(id).querySelector("span").textContent = "Dashboard";
   });
   var dash = document.createElement("button");
   dash.type = "button";
@@ -3954,22 +4002,23 @@
   var drawer = $("admin-side-drawer");
   drawer.insertBefore(dash, drawer.querySelector(".drawer-menu-btn"));
 
-  /* ---- Screen history ---- */
+  /* ---- 2. Back button & Step-by-step history ---- */
   function isHome(v) {
     if (hostelMode) return v === "v-prayers";
     if (isOwnerBrowsingTeacher || isAdminViewingStudentProfile) return false;
     return v === (userRole === "TEACHER" ? "v-sir-menu" : "v-student");
   }
   function snap(v) {
-    return { v: v, t: isOwnerBrowsingTeacher, k: currentTeacherKey,
-             a: isAdminViewingStudentProfile, d: fromDrawer,
-             s: v === "v-student" ? shown : null };
+    return {
+      v: v, t: isOwnerBrowsingTeacher, k: currentTeacherKey,
+      a: isAdminViewingStudentProfile, d: fromDrawer,
+      s: v === "v-student" ? shown : null
+    };
   }
   function key(x) { return [x.v, x.t, x.t ? x.k : "", x.s ? x.s.index : ""].join("|"); }
   function depth() { return (history.state && history.state.d) || 0; }
   function push() { try { history.pushState({ g: 1, d: depth() + 1 }, ""); } catch (e) {} }
-  /* Chrome/Android: CloseWatcher receives the phone's Back button directly,
-     so the page is not left. Older browsers and WebViews use history below. */
+
   var watcher = null;
   function armBack() {
     if (!window.CloseWatcher || watcher || userRole === "GUEST") return;
@@ -3982,9 +4031,12 @@
 
   function applyNav() {
     if (fromDrawer && !isOwnerBrowsingTeacher) hideAllBottomNavs();
-    $("bnav-m-self").style.display = hostelMode ? "none" : "";
-    if (hostelMode) { $("btn-prayers-back").style.display = "none"; setMonitorNavActive("MARK"); }
-    $("bnav-m-mark").onclick = hostelMode ? goHome : promptDirectMonitorAuth;
+    if ($("bnav-m-self")) $("bnav-m-self").style.display = hostelMode ? "none" : "";
+    if (hostelMode) {
+      $("btn-prayers-back").style.display = "none";
+      setMonitorNavActive("MARK");
+    }
+    if ($("bnav-m-mark")) $("bnav-m-mark").onclick = hostelMode ? goHome : promptDirectMonitorAuth;
   }
 
   gotoView = function (v, o) {
@@ -4039,14 +4091,12 @@
 
   returnToOwnerPortal = function () { goHome(); };
 
-  /* Menu-வில் இருந்து செல்லும் பக்கங்களில் bottom bar வராது */
   ["openAdminStudentNameList", "openAdminStudentCredsList", "openAdminDataManager",
    "adminSelectHostelMonitor", "adminOpenTeacherDirect"].forEach(function (n) {
     var f = window[n];
     window[n] = function () { fromDrawer = true; viaDrawer = true; return f.apply(this, arguments); };
   });
 
-  /* ---- Phone Back button ---- */
   window.appBack = function () {
     if (userRole === "GUEST") return false;
     var open = Array.prototype.filter.call(document.querySelectorAll(".modal-overlay"),
@@ -4058,18 +4108,20 @@
     else goBackScreen();
     return true;
   };
-  /* keep spare history entries, so Back always reaches this page and never leaves it */
+
   window.addEventListener("popstate", function () {
+    if (userRole === "GUEST") return;
     window.appBack();
     push();
   });
+
   document.addEventListener("click", function () {
     if (userRole === "GUEST") return;
     armBack();
-    for (var i = depth(); i < 12; i++) push();
+    for (var i = depth(); i < 15; i++) push();
   }, true);
 
-  /* ---- Popup scroll செய்யும்போது பின்னணி நகராது ---- */
+  /* ---- 3. Modal background scroll lock ---- */
   var modals = document.querySelectorAll(".modal-overlay");
   var watch = new MutationObserver(function () {
     var any = Array.prototype.some.call(modals, function (m) { return m.style.display === "flex"; });
@@ -4082,8 +4134,168 @@
     }, { passive: false });
   });
 
-  /* ---- Password save + auto login ---- */
+  /* ---- 4. Teacher Profile Photo Sync with Supabase ---- */
+  loadTeacherPhoto = async function (tKey, fullName) {
+    var box = $("teacher-avatar-container");
+    var dbKey = "t_" + String(tKey || "").trim().toLowerCase();
+    var initial = (fullName || "T").replace(/^Ash\s*-\s*Sheikh\s*(Dr\.\s*)?/i, "").trim().charAt(0).toUpperCase() || "T";
+    var cached = photosMap[dbKey] || localStorage.getItem("photo_" + dbKey);
+    box.innerHTML = cached ? '<img src="' + cached + '" alt="Teacher">' : '<span>' + initial + '</span>';
+
+    try {
+      var res = await sbClient.from('photos').select('PhotoData').eq('Index', dbKey).maybeSingle();
+      if (!res.error && res.data && res.data.PhotoData) {
+        photosMap[dbKey] = res.data.PhotoData;
+        try { localStorage.setItem("photo_" + dbKey, res.data.PhotoData); } catch (e) {}
+        box.innerHTML = '<img src="' + res.data.PhotoData + '" alt="Teacher">';
+      }
+    } catch (e) {}
+  };
+
+  actionRemoveTeacherPhoto = async function () {
+    $("modal-teacher-photo-action").style.display = "none";
+    var dbKey = "t_" + String(currentTeacherKey || "").trim().toLowerCase();
+    delete photosMap[dbKey];
+    try { localStorage.removeItem("photo_" + dbKey); } catch (e) {}
+    loadTeacherPhoto(currentTeacherKey, currentTeacherName);
+    try { await sbClient.from('photos').delete().eq('Index', dbKey); showToast("Teacher photo removed"); } catch (e) {}
+  };
+
+  handleTeacherPhotoChange = function (event) {
+    var file = event.target.files && event.target.files[0];
+    if (!file) return;
+    var dbKey = "t_" + String(currentTeacherKey || "").trim().toLowerCase();
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      var img = new Image();
+      img.onload = async function () {
+        var canvas = document.createElement("canvas");
+        var w = 260, h = Math.round(img.height * (w / img.width));
+        canvas.width = w; canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        var comp = canvas.toDataURL("image/jpeg", 0.72);
+        photosMap[dbKey] = comp;
+        try { localStorage.setItem("photo_" + dbKey, comp); } catch (err) {}
+        $("teacher-avatar-container").innerHTML = '<img src="' + comp + '" alt="Teacher">';
+        try {
+          await sbClient.from('photos').delete().eq('Index', dbKey);
+          await sbClient.from('photos').insert([{ Index: dbKey, PhotoData: comp }]);
+          showToast("Teacher photo saved");
+        } catch (err) {
+          showToast("Photo save failed", true);
+        }
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+    event.target.value = "";
+  };
+
+  /* ---- 5. Clean PDF Download (APK Friendly) ---- */
+  function savePdfFile(doc, filename) {
+    try {
+      doc.save(filename);
+      showToast("PDF downloaded: " + filename);
+    } catch (e) {
+      try {
+        var blob = doc.output("blob");
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+        showToast("PDF saved: " + filename);
+      } catch (err) {
+        showToast("PDF download failed in WebView", true);
+      }
+    }
+  }
+
+  downloadSingleDatePDF = function () {
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+      showToast("PDF library not loaded. Check internet.", true);
+      return;
+    }
+    var dateVal = $("inp-sir-single-date").value || "report";
+    if (!currentLoadedSingleReport || !currentLoadedSingleReport.length) {
+      showToast("No records to download", true);
+      return;
+    }
+    var doc = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+    doc.setFontSize(15);
+    doc.text("JAMIAH NALEEMIAH - 4th Year", 105, 14, { align: "center" });
+    doc.setFontSize(11);
+    doc.text("Five Times Prayer Attendance Report (" + dateVal + ")", 105, 21, { align: "center" });
+
+    var rows = currentLoadedSingleReport.map(function (r, idx) {
+      return [
+        idx + 1,
+        r.name,
+        r.fajr,
+        r.dhuhr === "الجمعة" ? "Jummah" : r.dhuhr,
+        r.asr,
+        r.maghrib,
+        r.isha
+      ];
+    });
+
+    doc.autoTable({
+      startY: 27,
+      head: [["#", "Student Name", "Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"]],
+      body: rows,
+      theme: "grid",
+      headStyles: { fillColor: [24, 10, 52], textColor: [245, 184, 46], halign: "center" },
+      styles: { fontSize: 9, cellPadding: 2.5, halign: "center" },
+      columnStyles: { 1: { halign: "left" } }
+    });
+
+    savePdfFile(doc, "Prayer_Report_" + dateVal + ".pdf");
+  };
+
+  downloadRangePDF = function () {
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+      showToast("PDF library not loaded. Check internet.", true);
+      return;
+    }
+    var sDate = $("inp-sir-start-date").value || "";
+    var eDate = $("inp-sir-end-date").value || "";
+    if (!currentLoadedRangeReport || !currentLoadedRangeReport.length) {
+      showToast("Load the range report first", true);
+      return;
+    }
+    var doc = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+    doc.setFontSize(15);
+    doc.text("JAMIAH NALEEMIAH - 4th Year", 105, 14, { align: "center" });
+    doc.setFontSize(11);
+    doc.text("Attendance Percentage Report (" + sDate + " to " + eDate + ")", 105, 21, { align: "center" });
+
+    var rows = currentLoadedRangeReport.map(function (r, idx) {
+      return [idx + 1, r.name, r.percent];
+    });
+
+    doc.autoTable({
+      startY: 27,
+      head: [["#", "Student Name", "Attendance %"]],
+      body: rows,
+      theme: "grid",
+      headStyles: { fillColor: [24, 10, 52], textColor: [245, 184, 46], halign: "center" },
+      styles: { fontSize: 9.5, cellPadding: 2.8, halign: "center" },
+      columnStyles: { 1: { halign: "left" } }
+    });
+
+    savePdfFile(doc, "Attendance_Percentage_" + sDate + "_to_" + eDate + ".pdf");
+  };
+
+  /* ---- 6. Auto-Login with Logo Splash Screen ---- */
   function saved() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
+  function showSplash(on) {
+    var sp = $("app-splash-screen");
+    if (sp) sp.style.display = on ? "flex" : "none";
+  }
+
   async function loginHostelMonitor(idx) {
     var info = OFFICIAL_MONITORS[idx];
     if (!info) { setLoginError("Your username or password is incorrect."); return; }
@@ -4100,12 +4312,14 @@
     $("disp-monitor-title").innerText = curMonitor + " (" + curHostel + ")";
     goHome();
   }
+
   function remember(u, p) {
     try { localStorage.setItem(KEY, JSON.stringify({ u: u, p: p })); } catch (e) {}
     if (window.PasswordCredential) {
       navigator.credentials.store(new PasswordCredential({ id: u, password: p })).catch(function () {});
     }
   }
+
   handleLogin = async function () {
     var u = $("loginUsername").value.trim(), p = $("loginPassword").value.trim();
     var s = saved();
@@ -4113,17 +4327,25 @@
     else await origLogin();
     if (userRole !== "GUEST" && !(s && s.u === u && s.p === p)) remember(u, p);
   };
+
   doLogout = function () {
     try { localStorage.removeItem(KEY); } catch (e) {}
     stack = []; cur = null; fromDrawer = false; hostelMode = false;
+    showSplash(false);
     origLogout();
   };
-  window.addEventListener("load", function () {
+
+  window.addEventListener("load", async function () {
     var s = saved();
     if (!s) return;
+    showSplash(true);
     $("loginUsername").value = s.u;
     $("loginPassword").value = s.p;
-    handleLogin();
+    try {
+      await handleLogin();
+    } finally {
+      setTimeout(function () { showSplash(false); }, 350);
+    }
   });
 })();
 </script>
