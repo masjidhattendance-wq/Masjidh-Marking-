@@ -1,46 +1,2875 @@
-      host.appendChild(box);
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, minimum-scale=0.5, user-scalable=yes, viewport-fit=cover">
+  <title>Masjidh Attendance NIIS - 4th Year</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Aref+Ruqaa:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+
+  <style>
+    :root {
+      --navy-deep: #040b1c;
+      --gold: #f5b82e;
+      --glass-card-bg: rgba(5, 14, 34, 0.34);
+      --glass-input-bg: rgba(5, 14, 34, 0.44);
+      --glass-input-focus: rgba(5, 14, 34, 0.62);
+      --glass-border: rgba(255, 255, 255, 0.34);
+
+      --purple-bg: #120726;
+      --glass-surface: rgba(22, 10, 46, 0.84);
+      --glass-border-purple: rgba(245, 184, 46, 0.42);
+      --glass-border-soft: rgba(255, 255, 255, 0.22);
     }
-    box.innerHTML = "<div style='font-size:13px;font-weight:800;color:#fde68a;margin-bottom:8px;'>LOGIN ACCESS (BLOCK / UNBLOCK)</div>";
-    people().forEach(function (m) {
-      var off = isBlocked(m.key);
-      var row = document.createElement("div");
-      row.style.cssText = "display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid rgba(255,255,255,0.12);";
-      var label = document.createElement("div");
-      label.style.cssText = "flex:1;min-width:0;font-size:11.5px;font-weight:700;color:#fff;";
-      label.textContent = m.name;
-      var sub = document.createElement("div");
-      sub.style.cssText = "font-size:10px;color:" + (off ? "#f87171" : "#4ade80") + ";";
-      sub.textContent = m.role + " • " + (off ? "Blocked" : "Active");
-      label.appendChild(sub);
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.textContent = off ? "Unblock" : "Block";
-      btn.style.cssText = "width:82px;flex:none;border:0;border-radius:9px;padding:8px 0;font-weight:800;font-size:11px;color:#fff;background:" + (off ? "#15803d" : "#b91c1c") + ";";
-      btn.onclick = async function () {
-        btn.disabled = true;
-        try {
-          var id = "blk_" + m.key;
-          var r = off ? await sbClient.from("recycle_bin").delete().eq("bin_id", id)
-                      : await sbClient.from("recycle_bin").insert([{ bin_id: id, item: { type: "block", binId: id } }]);
-          if (r.error) throw r.error;
-          await loadBlocked();
-          showToast(off ? "Unblocked" : "Blocked");
-        } catch (e) { showToast("Could not save. Check connection.", true); }
-        render();
-      };
-      row.appendChild(label);
-      row.appendChild(btn);
-      box.appendChild(row);
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      width: 100%;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      color: #ffffff;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body.drawer-open {
+      overflow: hidden !important;
+      height: 100vh !important;
+      touch-action: none;
+    }
+
+    body.drawer-open .bottom-nav-bar {
+      display: none !important;
+    }
+
+    /* Splash Screen (Auto-login-இன் போது Login page flash ஆகாமல் தடுக்கும்) */
+    #niis-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 200000;
+      background: #040b1c;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+    #niis-splash.show {
+      display: flex;
+    }
+    #niis-splash img {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      border: 3px solid #f5b82e;
+      object-fit: cover;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Primary Login Mode */
+    body:not(.portal-active) {
+      background-color: var(--navy-deep);
+    }
+
+    .login-bg-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background-color: var(--navy-deep);
+    }
+
+    .login-bg-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    .login-bg-tint {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(4, 11, 28, 0.14) 0%, rgba(4, 11, 28, 0.28) 100%);
+    }
+
+    .login-shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    #v-login {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto;
+      background: var(--glass-card-bg);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+      border: 1.5px solid rgba(245, 184, 46, 0.55);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      border-radius: 26px;
+      padding: 26px 22px;
+      color: #ffffff;
+    }
+
+    @media (min-width: 768px) {
+      .login-card {
+        max-width: 520px;
+        padding: 34px 36px;
+      }
+    }
+
+    .logo-badge-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .logo-badge {
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      background-color: var(--navy-deep);
+      border: 3px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.62);
+    }
+
+    .logo-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      border-radius: 50%;
+      transform: scale(1.06);
+      display: block;
+    }
+
+    .header-stack {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .bismillah-calligraphy {
+      font-family: "Aref Ruqaa", "Amiri", serif;
+      font-size: clamp(1.7rem, 4vw, 2.3rem);
+      color: var(--gold);
+      line-height: 1.35;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+      margin-bottom: 4px;
+    }
+
+    .title-prayer-marking {
+      font-size: clamp(0.92rem, 2.1vw, 1.18rem);
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #ffffff;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+      text-transform: uppercase;
+    }
+
+    .title-institution {
+      font-size: clamp(1.1rem, 2.5vw, 1.42rem);
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      color: var(--gold);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+      margin-top: 2px;
+      text-transform: uppercase;
+    }
+
+    .title-year {
+      font-size: clamp(0.9rem, 1.8vw, 1.02rem);
+      font-weight: 700;
+      color: #f1f5f9;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+      margin-top: 2px;
+    }
+
+    .login-form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .login-card .input-control {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--glass-border);
+      background: var(--glass-input-bg);
+      color: #ffffff;
+      font-size: 0.96rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .login-card .input-control::placeholder {
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .login-card .input-control:focus {
+      background: var(--glass-input-focus);
+      border-color: var(--gold);
+    }
+
+    .password-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-wrap .input-control {
+      padding-right: 46px;
+    }
+
+    .eye-btn {
+      position: absolute;
+      right: 10px;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+    }
+
+    .eye-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .btn-login-pro {
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #ffd15c 0%, #f5b82e 48%, #c9820a 100%);
+      color: #040b1c;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      border: 1px solid rgba(255, 245, 200, 0.75);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+    }
+
+    .btn-login-pro:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .login-plain-error {
+      margin-top: 12px;
+      color: #ff4d4d;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-align: center;
+      min-height: 20px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+    }
+
+    /* Post-Login Portal Mode */
+    body.portal-active {
+      background-color: var(--purple-bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    body.portal-active .login-bg-stage,
+    body.portal-active .login-bg-tint,
+    body.portal-active .login-shell {
+      display: none !important;
+    }
+
+    .portal-fixed-bg {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+      transform: translate3d(0, 0, 0);
+      background-color: var(--purple-bg);
+      background-image: url("https://i.ibb.co/gLVLypLy/077c628d7c384be05b5bd40bb47182e1.jpg");
+      background-repeat: no-repeat;
+      background-position: center center;
+      background-size: cover;
+    }
+
+    body.portal-active .portal-fixed-bg {
+      display: block;
+    }
+
+    .app-wrapper {
+      display: none;
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      flex-direction: column;
+      align-items: center;
+      margin: 0 auto;
+      padding-bottom: 86px;
+      position: relative;
+      z-index: 2;
+    }
+
+    body.portal-active .app-wrapper {
+      display: flex;
+    }
+
+    .nav-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 13px 16px;
+      background: rgba(24, 10, 52, 0.9);
+      border-bottom: 1.5px solid rgba(245, 184, 46, 0.42);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+      position: sticky;
+      top: 0;
+      z-index: 900;
+    }
+
+    .nav-bar.has-admin-menu {
+      justify-content: flex-start;
+      gap: 14px;
+    }
+
+    .btn-top-menu {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(245, 184, 46, 0.18);
+      border: 1px solid rgba(245, 184, 46, 0.55);
+      color: #fde68a;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .nav-title {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      color: #fbbf24;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+    }
+
+    .content-area {
+      width: 100%;
+      padding: 14px 10px 20px 10px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .card {
+      background: var(--glass-surface);
+      border: 1.5px solid var(--glass-border-purple);
+      border-radius: 24px;
+      padding: 20px 14px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48);
+      width: 95%;
+      max-width: 405px;
+      margin: 0 auto 12px auto;
+      color: #ffffff;
+      transform: translateZ(0);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+      text-align: left;
+      width: 100%;
+      position: relative;
+    }
+
+    .card label, .modal-card label {
+      font-weight: 800;
+      color: #fde68a;
+      display: block;
+      margin-bottom: 5px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .card input[type="text"],
+    .card input[type="password"],
+    .card input[type="date"],
+    .card select,
+    .modal-card input[type="text"],
+    .modal-card input[type="password"],
+    .modal-card select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid var(--glass-border-soft);
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffffff;
+      outline: none;
+      background: rgba(14, 6, 30, 0.72);
+    }
+
+    .card input[type="date"] {
+      color-scheme: dark;
+    }
+
+    .card input:focus, .modal-card input:focus, .card select:focus, .modal-card select:focus {
+      border-color: var(--gold);
+      background: rgba(20, 9, 42, 0.88);
+    }
+
+    .date-row-flex {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .date-day-badge {
+      flex-shrink: 0;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: rgba(245, 184, 46, 0.18);
+      border: 1.5px solid rgba(245, 184, 46, 0.52);
+      color: #fde68a;
+      font-size: 12px;
+      font-weight: 800;
+      min-width: 98px;
+      text-align: center;
+    }
+
+    .nav-svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      margin-bottom: 3px;
+    }
+
+    .stat-svg {
+      width: 14px;
+      height: 14px;
+      display: block;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .btn-login {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, #ffd15c 0%, #f5b82e 50%, #c9820a 100%);
+      color: #090414;
+      border: 1px solid rgba(255, 245, 200, 0.7);
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      margin-top: 6px;
+      letter-spacing: 0.5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-danger {
+      width: 100%;
+      padding: 11px 12px;
+      background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+      color: #ffffff;
+      border: 1px solid rgba(254, 202, 202, 0.38);
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 6px;
+      letter-spacing: 0.4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-mini-edit {
+      background: rgba(245, 184, 46, 0.18);
+      border: 1px solid rgba(245, 184, 46, 0.55);
+      color: #fde68a;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-mini-del {
+      background: rgba(220, 38, 38, 0.24);
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      color: #fca5a5;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-mini-restore {
+      background: rgba(16, 185, 129, 0.22);
+      border: 1px solid rgba(52, 211, 153, 0.55);
+      color: #86efac;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .modern-hero-card {
+      background-color: #1c093b;
+      background-image: linear-gradient(135deg, rgba(16, 5, 34, 0.86) 0%, rgba(36, 11, 74, 0.82) 55%, rgba(15, 5, 32, 0.9) 100%), url("https://i.ibb.co/GKCMF0J/background-luxury-modern-3d-gradient-abstract-purple-color-343694-2755.jpg");
+      background-repeat: no-repeat;
+      background-position: center center;
+      background-size: cover;
+      border-radius: 22px;
+      padding: 17px 14px;
+      color: #ffffff;
+      margin-bottom: 12px;
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.54);
+      width: 100%;
+      text-align: left;
+      position: relative;
+      border: 1.5px solid rgba(245, 184, 46, 0.55);
+      transform: translateZ(0);
+    }
+
+    .teacher-wide-hero {
+      padding: 19px 16px;
+      border-radius: 24px;
+    }
+
+    .hero-top-flex {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .avatar-wrapper {
+      position: relative;
+      width: 66px;
+      height: 66px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .hero-avatar {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      border: 2px solid #fbbf24;
+      background: rgba(12, 4, 26, 0.88);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 800;
+      color: #ffffff;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+
+    .hero-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .camera-badge {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      background: #f5b82e;
+      color: #090414;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #ffffff;
+    }
+
+    .hero-text-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .hero-greeting-sub {
+      font-size: 10.5px;
+      color: #e9d5ff;
+      font-weight: 600;
+    }
+
+    .hero-student-name {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.22;
+      text-transform: uppercase;
+    }
+
+    .hero-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 3px;
+    }
+
+    .modern-pill {
+      background: rgba(12, 4, 28, 0.76);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 3px 7px;
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .modern-monitor-pill {
+      background: rgba(12, 4, 28, 0.8);
+      border: 1px solid rgba(251, 191, 36, 0.48);
+      color: #fde68a;
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 10px;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .photo-hint-text {
+      font-size: 8.5px;
+      color: #f3e8ff;
+      text-align: center;
+      margin-top: 5px;
+      font-weight: 600;
+    }
+
+    .att-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      width: 100%;
+      margin-bottom: 12px;
+    }
+
+    .stat-card {
+      background: var(--glass-surface);
+      border-radius: 14px;
+      padding: 10px 9px;
+      border: 1px solid var(--glass-border-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+      transform: translateZ(0);
+    }
+
+    .stat-card-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+      width: 100%;
+    }
+
+    .stat-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .stat-label {
+      font-size: 9px;
+      font-weight: 800;
+      color: #e2e8f0;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .stat-val {
+      font-size: 17px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .pct-status-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .status-tag-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .tag-safe {
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.22);
+      border: 1px solid rgba(74, 222, 128, 0.45);
+    }
+
+    .tag-danger {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.24);
+      border: 1px solid rgba(248, 113, 113, 0.5);
+    }
+
+    .gate-pass-lines {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-top: 2px;
+    }
+
+    .gate-pass-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(15, 7, 34, 0.52);
+    }
+
+    .bottom-nav-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: rgba(18, 8, 40, 0.94);
+      border-top: 1.5px solid rgba(245, 184, 46, 0.38);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 99999;
+      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.42);
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    .b-nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+      font-size: 9.5px;
+      font-weight: 700;
+      cursor: pointer;
+      flex: 1;
+      height: 100%;
+      transition: color 0.14s ease;
+    }
+
+    .b-nav-item.active {
+      color: #fbbf24;
+    }
+
+    .teacher-photo-card {
+      width: 100%;
+      padding: 14px 13px;
+      margin-bottom: 10px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(24, 9, 50, 0.84);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+      border: 1.5px solid rgba(245, 184, 46, 0.36);
+      color: #ffffff;
+    }
+
+    .prayer-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 10px;
+      width: 100%;
+    }
+
+    .prayer-box {
+      background: linear-gradient(145deg, rgba(107, 33, 168, 0.65) 0%, rgba(46, 16, 101, 0.84) 100%);
+      border: 1.5px solid rgba(245, 184, 46, 0.55);
+      padding: 16px 10px;
+      border-radius: 16px;
+      text-align: center;
+      cursor: pointer;
+      font-weight: 800;
+      color: #ffffff;
+      font-size: 14.5px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36);
+      transition: transform 0.12s ease;
+    }
+
+    .prayer-box:active {
+      transform: scale(0.96);
+    }
+
+    .prayer-box.jummah-box {
+      background: linear-gradient(145deg, rgba(120, 53, 15, 0.68) 0%, rgba(59, 7, 100, 0.82) 100%);
+      border-color: rgba(251, 191, 36, 0.72);
+      cursor: default;
+    }
+
+    .prayer-ar {
+      font-family: 'Amiri', serif;
+      font-size: 20px;
+      font-weight: bold;
+      color: #fbbf24;
+      display: block;
+      margin-top: 3px;
+    }
+
+    /* Fast-Scroll Glass Student Marking Boxes - Default Red (Absent) */
+    .student-box {
+      background: rgba(127, 29, 29, 0.56);
+      border: 1.5px solid rgba(248, 113, 113, 0.62);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+      color: #fecaca;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
+      transform: translateZ(0);
+    }
+
+    .st-present {
+      background: rgba(6, 78, 59, 0.64);
+      color: #a7f3d0;
+      border-color: rgba(52, 211, 153, 0.65);
+    }
+
+    .st-absent {
+      background: rgba(127, 29, 29, 0.56);
+      color: #fecaca;
+      border-color: rgba(248, 113, 113, 0.65);
+    }
+
+    .st-sp {
+      background: rgba(120, 53, 15, 0.62);
+      color: #fde68a;
+      border-color: rgba(251, 191, 36, 0.65);
+    }
+
+    .st-lp {
+      background: rgba(76, 29, 149, 0.65);
+      color: #ddd6fe;
+      border-color: rgba(167, 139, 250, 0.65);
+    }
+
+    .st-sick {
+      background: rgba(14, 116, 144, 0.62);
+      color: #cffafe;
+      border-color: rgba(34, 211, 238, 0.65);
+    }
+
+    .st-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      gap: 6px;
+    }
+
+    .st-info-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 72%;
+    }
+
+    .st-name-text {
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #ffffff;
+    }
+
+    .st-avatar-mini {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(15, 7, 34, 0.78);
+      color: #fde68a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 10px;
+      overflow: hidden;
+      border: 1.5px solid #fbbf24;
+      flex-shrink: 0;
+    }
+
+    .st-avatar-mini img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .status-btn-group {
+      display: flex;
+      gap: 3px;
+      background: rgba(10, 5, 22, 0.64);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 3px;
+      border-radius: 8px;
+    }
+
+    .s-btn {
+      border: none;
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+      background: transparent;
+      color: #e2e8f0;
+    }
+
+    .s-btn.active-a { background: #dc2626; color: #ffffff; }
+    .s-btn.active-p { background: #16a34a; color: #ffffff; }
+    .s-btn.active-sp { background: #d97706; color: #ffffff; }
+    .s-btn.active-lp { background: #7c3aed; color: #ffffff; }
+    .s-btn.active-s { background: #0891b2; color: #ffffff; }
+
+    .btn-back {
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 12px;
+      border-radius: 12px;
+      width: 100%;
+      margin-top: 8px;
+      font-weight: 800;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      font-size: 13px;
+    }
+
+    .btn-pdf {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.9) 0%, rgba(180, 83, 9, 0.94) 100%);
+      color: #ffffff;
+      border: 1px solid rgba(245, 184, 46, 0.5);
+      padding: 12px;
+      border-radius: 12px;
+      width: 100%;
+      margin-top: 8px;
+      font-weight: 800;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .history-card {
+      background: var(--glass-surface);
+      border-radius: 18px;
+      padding: 12px 10px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      border: 1.5px solid var(--glass-border-soft);
+      width: 100%;
+      margin-bottom: 12px;
+      color: #ffffff;
+      transform: translateZ(0);
+    }
+
+    .h-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10.5px;
+      text-align: center;
+      margin-top: 4px;
+      color: #ffffff;
+    }
+
+    .h-table th {
+      background: rgba(88, 28, 135, 0.72);
+      color: #fde68a;
+      padding: 6px 2px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .h-table td {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 5px 2px;
+      font-weight: 700;
+    }
+
+    .val-p { color: #4ade80; font-weight: 800; }
+    .val-a { color: #f87171; font-weight: 800; }
+    .val-sp { color: #fbbf24; font-weight: 800; }
+    .val-lp { color: #c084fc; font-weight: 800; }
+    .val-s { color: #22d3ee; font-weight: 800; }
+    .val-jummah { color: #fde68a; font-family: 'Amiri', serif; font-size: 13px; font-weight: 700; }
+
+    /* ===== FIX 1: APK-இல் பெயர்கள் ஒரே வரிசையில் (Single Line) வர ===== */
+    .report-table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin-top: 8px;
+      background: rgba(15, 7, 34, 0.65);
+      border: 1.5px solid rgba(245, 184, 46, 0.32);
+      border-radius: 12px;
+    }
+
+    .report-table {
+      width: 100%;
+      min-width: 100%;
+      border-collapse: collapse;
+      font-size: 10.5px;
+      color: #ffffff;
+      table-layout: auto;
+    }
+
+    .report-table th {
+      background: rgba(88, 28, 135, 0.76);
+      color: #fde68a;
+      padding: 6px 4px;
+      font-weight: 800;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      white-space: nowrap !important;
+    }
+
+    .report-table th.ar-th {
+      font-family: 'Amiri', serif;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .report-table td {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 6px 5px;
+      text-align: center;
+      font-weight: 700;
+      white-space: nowrap !important;
+      word-break: keep-all !important;
+    }
+
+    /* Admin Matte Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 2, 12, 0.72);
+      z-index: 95000;
+      display: none;
+      touch-action: none;
+    }
+
+    .admin-side-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 78%;
+      max-width: 310px;
+      background: #1b1429;
+      border-right: 1.5px solid rgba(245, 184, 46, 0.45);
+      box-shadow: 14px 0 38px rgba(0, 0, 0, 0.65);
+      z-index: 96000;
+      padding: 18px 14px 28px 14px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      display: none;
+      color: #ffffff;
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .drawer-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fde68a;
+      letter-spacing: 0.6px;
+    }
+
+    .drawer-close-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .drawer-menu-btn {
+      width: 100%;
+      padding: 12px 12px;
+      border-radius: 12px;
+      background: #261d38;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .drawer-menu-btn:hover {
+      border-color: #fbbf24;
+      color: #fde68a;
+    }
+
+    .drawer-sub-panel {
+      display: none;
+      margin: -2px 0 10px 0;
+      padding: 8px;
+      border-radius: 12px;
+      background: #140e20;
+      border: 1px solid rgba(245, 184, 46, 0.28);
+    }
+
+    .drawer-sub-item {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: #231a34;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .drawer-sub-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .admin-list-row {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .admin-student-click {
+      cursor: pointer;
+    }
+
+    .admin-student-click:hover {
+      border-color: #fbbf24;
+      background: rgba(245, 184, 46, 0.14);
+    }
+
+    .admin-section-box {
+      background: rgba(14, 6, 30, 0.62);
+      border: 1px solid rgba(245, 184, 46, 0.35);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .admin-section-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #fde68a;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cred-meta {
+      font-size: 10.5px;
+      color: #e2e8f0;
+      margin-top: 3px;
+      font-weight: 700;
+    }
+
+    .cred-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(245, 184, 46, 0.16);
+      border: 1px solid rgba(245, 184, 46, 0.35);
+      color: #fde68a;
+      font-size: 10.5px;
+      font-weight: 800;
+      margin-right: 6px;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 2, 16, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100000;
+      padding: 14px;
+      overflow-y: auto;
+    }
+
+    .modal-card {
+      background: rgba(25, 11, 52, 0.96);
+      border: 1.5px solid rgba(245, 184, 46, 0.55);
+      border-radius: 20px;
+      padding: 20px 16px;
+      width: 100%;
+      max-width: 340px;
+      color: #ffffff;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Normal Toast Notification (For Admin edits, deletes, restores) */
+    .toast-bar {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(16, 185, 129, 0.95);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+      z-index: 120000;
+      display: none;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    /* White SAVED Popup: STRICTLY FOR MARKING SUBMIT ONLY */
+    .saved-white-card {
+      background: #ffffff;
+      color: #065f46;
+      border-radius: 22px;
+      padding: 22px 20px 18px 20px;
+      width: 100%;
+      max-width: 245px;
+      text-align: center;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.58);
+      border: 2px solid #22c55e;
+    }
+
+    .saved-ring-wrap {
+      position: relative;
+      width: 86px;
+      height: 86px;
+      margin: 0 auto 8px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .saved-ring-svg {
+      position: absolute;
+      inset: 0;
+      width: 86px;
+      height: 86px;
+    }
+
+    .saved-ring-circle {
+      fill: none;
+      stroke: #16a34a;
+      stroke-width: 4.2;
+      stroke-linecap: round;
+      stroke-dasharray: 214;
+      stroke-dashoffset: 214;
+      transform: rotate(-90deg);
+      transform-origin: 43px 43px;
+    }
+
+    .saved-ring-arrow {
+      fill: none;
+      stroke: #16a34a;
+      stroke-width: 4.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0;
+    }
+
+    .saved-check-svg {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      z-index: 2;
+    }
+
+    .saved-check-path {
+      fill: none;
+      stroke: #16a34a;
+      stroke-width: 3.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 34;
+      stroke-dashoffset: 34;
+    }
+
+    .modal-overlay.is-animating .saved-ring-circle {
+      animation: drawFullCircle 0.65s ease-out forwards;
+    }
+
+    .modal-overlay.is-animating .saved-ring-arrow {
+      animation: showArrowOnce 0.65s ease-out forwards;
+    }
+
+    .modal-overlay.is-animating .saved-check-path {
+      animation: drawCheckmark 0.32s ease-out 0.52s forwards;
+    }
+
+    @keyframes drawFullCircle {
+      0% { stroke-dashoffset: 214; }
+      100% { stroke-dashoffset: 26; }
+    }
+
+    @keyframes showArrowOnce {
+      0% { opacity: 0; }
+      75% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+
+    @keyframes drawCheckmark {
+      0% { stroke-dashoffset: 34; }
+      100% { stroke-dashoffset: 0; }
+    }
+
+    .saved-white-text {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      color: #16a34a;
+      margin-bottom: 12px;
+    }
+
+    .saved-ok-btn {
+      width: 100%;
+      padding: 9px 14px;
+      border-radius: 11px;
+      border: none;
+      background: #16a34a;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+    }
+
+    .modal-btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .modal-btn-ok {
+      flex: 1;
+      padding: 9px;
+      background: linear-gradient(135deg, #ffd15c 0%, #f5b82e 55%, #c9820a 100%);
+      color: #090414;
+      border: none;
+      border-radius: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 12.5px;
+    }
+
+    .modal-btn-cancel {
+      flex: 1;
+      padding: 9px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 12.5px;
+    }
+
+    .prayer-edit-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      margin-bottom: 6px;
+    }
+
+    .prayer-edit-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #fde68a;
+    }
+
+    .ico-sm {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+    .pray-chips { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:8px; }
+    .card .pray-chip { margin:0; cursor:pointer; }
+    .pray-chip input { position:absolute; opacity:0; width:1px; height:1px; }
+    .pray-chip span { display:block; text-align:center; padding:10px 4px; border-radius:10px; font-size:11px;
+      color:#e2e8f0; background:rgba(14,6,30,0.72); border:1.5px solid var(--glass-border-soft); }
+    .pray-chip.all span { color:#fde68a; border-color:rgba(245,184,46,0.55); }
+    .pray-chip input:checked + span { background:linear-gradient(135deg,#ffd15c,#f5b82e 55%,#c9820a); color:#090414; border-color:#ffd15c; }
+    .pray-chip input:checked + span::before { content:"✓ "; }
+
+    /* ===== FIX 2: Pull-to-Refresh - எழுத்து இல்லாமல் சுழலும் அம்புக்குறி மட்டும் ===== */
+    @keyframes niisPtrSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    #niis-ptr {
+      position: fixed;
+      top: -54px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 150000;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(24, 10, 52, 0.96);
+      color: #fde68a;
+      border: 2px solid #f5b82e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: top 0.2s ease;
+      pointer-events: none;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+    }
+    #niis-ptr::before {
+      content: "\21BB";
+      font-size: 24px;
+      line-height: 1;
+    }
+    #niis-ptr.spin::before { animation: niisPtrSpin 0.75s linear infinite; }
+    body { overscroll-behavior-y: contain; }
+  </style>
+</head>
+<body>
+  <div id="niis-splash">
+    <img src="https://i.ibb.co/WWcJzsck/1795289576065.jpg" alt="Jamiah Naleemiah Logo" />
+    <div style="color:#f5b82e; font-size:13px; font-weight:800; letter-spacing:1.2px;">LOADING...</div>
+  </div>
+  <script>
+    try {
+      if (localStorage.getItem("niis_saved_login")) {
+        document.getElementById("niis-splash").classList.add("show");
+      }
+    } catch (e) {}
+  </script>
+
+  <!-- LOGIN VIEW -->
+  <div class="login-bg-stage" aria-hidden="true">
+    <img src="https://i.ibb.co/BkgQfmK/file-0000000078f88208a4dd3ccadf406555.png" alt="" />
+  </div>
+  <div class="login-bg-tint" aria-hidden="true"></div>
+
+  <main class="login-shell" id="login-shell">
+    <section id="v-login">
+      <div class="login-card">
+        <div class="logo-badge-wrap">
+          <div class="logo-badge">
+            <img src="https://i.ibb.co/WWcJzsck/1795289576065.jpg" alt="Jamiah Naleemiah Logo" />
+          </div>
+        </div>
+
+        <div class="header-stack">
+          <div class="bismillah-calligraphy" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+          <div class="title-prayer-marking">FIVE TIMES PRAYER MARKING</div>
+          <div class="title-institution">JAMIAH NALEEMIAH</div>
+          <div class="title-year">4th Year</div>
+        </div>
+
+        <form id="loginForm" method="post" autocomplete="on">
+          <div class="login-form-group">
+            <label class="form-label" for="loginUsername">Username / Index</label>
+            <input type="text" id="loginUsername" name="username" autocomplete="username" class="input-control" placeholder="Enter username or index" required autocapitalize="none" spellcheck="false" />
+          </div>
+
+          <div class="login-form-group">
+            <label class="form-label" for="loginPassword">Password</label>
+            <div class="password-wrap">
+              <input type="password" id="loginPassword" name="password" autocomplete="current-password" class="input-control" placeholder="Enter password" required />
+              <button type="button" class="eye-btn" id="togglePasswordBtn" aria-label="Show or hide password">
+                <svg id="eyeIconOpen" viewBox="0 0 24 24">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <svg id="eyeIconClosed" viewBox="0 0 24 24" style="display:none;">
+                  <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+                  <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-login-pro" id="loginSubmitBtn">LOGIN</button>
+          <div id="loginStatus" class="login-plain-error"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <div class="portal-fixed-bg" aria-hidden="true"></div>
+
+  <div class="app-wrapper" id="app-wrapper">
+    <div class="nav-bar" id="portal-nav-bar">
+      <button type="button" class="btn-top-menu" id="btn-admin-menu" onclick="toggleAdminDrawer(true)" title="Menu">
+        <span>☰</span>
+        <span>Menu</span>
+      </button>
+      <div class="nav-title">JAMIAH NALEEMIAH</div>
+    </div>
+
+    <div class="content-area">
+      <!-- STUDENT / MONITOR / ADMIN SELF VIEW -->
+      <div id="v-student" style="display:none; width:100%;">
+        <div class="modern-hero-card">
+          <div class="hero-top-flex">
+            <div class="avatar-wrapper" onclick="triggerPhotoUpload()">
+              <div class="hero-avatar" id="st-avatar-container">
+                <span id="st-avatar-text">S</span>
+              </div>
+              <div class="camera-badge">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                  <circle cx="12" cy="13" r="4"></circle>
+                </svg>
+              </div>
+            </div>
+
+            <div class="hero-text-block">
+              <span class="hero-greeting-sub" id="st-greeting-time">Good morning,</span>
+              <span class="hero-student-name" id="st-greeting-name">Student Name</span>
+              <div class="hero-pills-row">
+                <div class="modern-pill"><span id="st-index">INDEX</span></div>
+                <div class="modern-pill"><span id="st-hostel">HOSTEL</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="modern-monitor-pill">
+            <span id="st-monitor">MONITOR: NAME</span>
+          </div>
+
+          <div class="photo-hint-text">TAP PHOTO TO CHANGE OR REMOVE PICTURE</div>
+          <input type="file" id="inp-file" accept="image/*" style="display:none;" onchange="handlePhotoChange(event)">
+        </div>
+
+        <div class="att-grid">
+          <div class="stat-card" style="border-bottom: 3.5px solid #10b981;" onclick="filterStudentHistory('ALL')">
+            <div class="stat-card-header">
+              <div class="stat-icon" style="background:rgba(16, 185, 129, 0.22); color:#6ee7b7;">
+                <svg class="stat-svg" viewBox="0 0 24 24"><path d="M3 3v18h18"></path><path d="M18 17V9"></path><path d="M13 17V5"></path><path d="M8 17v-3"></path></svg>
+              </div>
+              <span class="stat-label">ATTENDANCE</span>
+            </div>
+            <div class="pct-status-row">
+              <div class="stat-val" id="st-pct">--%</div>
+              <span class="status-tag-badge" id="st-pct-badge"></span>
+            </div>
+          </div>
+
+          <div class="stat-card" style="border-bottom: 3.5px solid #34d399;" onclick="filterStudentHistory('P')">
+            <div class="stat-card-header">
+              <div class="stat-icon" style="background:rgba(52, 211, 153, 0.22); color:#a7f3d0;">
+                <svg class="stat-svg" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </div>
+              <span class="stat-label">PRESENT</span>
+            </div>
+            <div class="stat-val" id="st-present" style="color:#a7f3d0;">--</div>
+          </div>
+
+          <div class="stat-card" style="border-bottom: 3.5px solid #f87171;" onclick="filterStudentHistory('A')">
+            <div class="stat-card-header">
+              <div class="stat-icon" style="background:rgba(248, 113, 113, 0.22); color:#fca5a5;">
+                <svg class="stat-svg" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              </div>
+              <span class="stat-label">ABSENT</span>
+            </div>
+            <div class="stat-val" id="st-absent" style="color:#fca5a5;">--</div>
+          </div>
+
+          <div class="stat-card" style="border-bottom: 3.5px solid #c084fc;" onclick="filterStudentHistory('PASS')">
+            <div class="stat-card-header">
+              <div class="stat-icon" style="background:rgba(192, 132, 252, 0.22); color:#e9d5ff;">
+                <svg class="stat-svg" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"></rect><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+              </div>
+              <span class="stat-label">GATE PASSES</span>
+            </div>
+            <div class="gate-pass-lines">
+              <div class="gate-pass-line" style="color:#fde68a;">
+                <span>Short Pass</span>
+                <span id="st-sp-val">--</span>
+              </div>
+              <div class="gate-pass-line" style="color:#ddd6fe;">
+                <span>Long Pass</span>
+                <span id="st-lp-val">--</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="history-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <h4 style="color:#fde68a; font-size:12.5px; font-weight:800;">RECENT PRAYER RECORD</h4>
+            <span id="filter-indicator" style="font-size:10px; font-weight:700; color:#6ee7b7; background:rgba(16, 185, 129, 0.2); border:1px solid rgba(52, 211, 153, 0.4); padding:2px 6px; border-radius:6px; display:none;">Filtered: ALL</span>
+          </div>
+          <div id="box-student-history" style="overflow-x:auto;">Loading attendance records...</div>
+        </div>
+
+        <button class="btn-back" type="button" id="btn-back-to-admin-list" style="display:none; background:rgba(245, 184, 46, 0.22); border-color:rgba(245, 184, 46, 0.55); color:#fde68a;" onclick="goBackScreen()">BACK TO STUDENT LIST</button>
+      </div>
+
+      <!-- SELECT PRAYER VIEW -->
+      <div id="v-prayers" class="card" style="display:none;">
+        <h3 style="color:#fde68a; font-weight:800; font-size:14.5px;" id="disp-monitor-title">MONITOR</h3>
+        <div class="form-group" style="margin-top:10px;">
+          <label>DATE & DAY</label>
+          <div class="date-row-flex">
+            <input type="date" id="inp-date" onchange="handleMarkingDateChange()">
+            <div class="date-day-badge" id="disp-marking-day">Day</div>
+          </div>
+        </div>
+
+        <div id="hostel-lock-warning" style="display:none; background:rgba(239, 68, 68, 0.22); border:1px solid rgba(248, 113, 113, 0.5); color:#fecaca; padding:10px; border-radius:10px; font-size:12px; font-weight:800; text-align:center; margin-bottom:12px;">
+          Attendance for this prayer is already LOCKED for your hostel today!
+        </div>
+
+        <label>SELECT PRAYER</label>
+        <div class="prayer-grid">
+          <div class="prayer-box" id="pbox-Fajr" onclick="handlePrayerBoxClick('Fajr')">
+            <div>Fajr</div>
+            <span class="prayer-ar">الفجر</span>
+          </div>
+          <div class="prayer-box" id="pbox-Dhuhr" onclick="handlePrayerBoxClick('Dhuhr')">
+            <div id="dhuhr-label-en">Dhuhr</div>
+            <span class="prayer-ar" id="dhuhr-label-ar">الظهر</span>
+          </div>
+          <div class="prayer-box" id="pbox-Asr" onclick="handlePrayerBoxClick('Asr')">
+            <div>Asr</div>
+            <span class="prayer-ar">العصر</span>
+          </div>
+          <div class="prayer-box" id="pbox-Maghrib" onclick="handlePrayerBoxClick('Maghrib')">
+            <div>Maghrib</div>
+            <span class="prayer-ar">المغرب</span>
+          </div>
+          <div class="prayer-box" id="pbox-Isha" style="grid-column: span 2;" onclick="handlePrayerBoxClick('Isha')">
+            <div>Isha</div>
+            <span class="prayer-ar">العشاء</span>
+          </div>
+        </div>
+
+        <button class="btn-back" type="button" id="btn-prayers-back" style="display:none;" onclick="goBackScreen()">BACK</button>
+      </div>
+
+      <!-- MARKING LIST VIEW -->
+      <div id="v-marking" class="card" style="display:none;">
+        <h4 id="disp-marking-title" style="color:#fde68a; font-weight:800; margin-bottom:12px; font-size:13.5px;"></h4>
+        <div id="box-students" style="margin-bottom:12px;"></div>
+        <button class="btn-login" type="button" id="btn-save" onclick="doSave()">SUBMIT ATTENDANCE</button>
+        <button class="btn-back" type="button" onclick="goBackScreen()">BACK</button>
+      </div>
+
+      <!-- TEACHER DASHBOARD VIEW -->
+      <div id="v-sir-menu" class="card" style="display:none; max-width: 420px; width: 96%;">
+        <div class="modern-hero-card teacher-wide-hero" style="margin-bottom: 14px;">
+          <div class="hero-top-flex">
+            <div class="avatar-wrapper" onclick="triggerTeacherPhotoUpload()">
+              <div class="hero-avatar" id="teacher-avatar-container">
+                <span>T</span>
+              </div>
+              <div class="camera-badge">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                  <circle cx="12" cy="13" r="4"></circle>
+                </svg>
+              </div>
+            </div>
+
+            <div class="hero-text-block">
+              <span class="hero-greeting-sub" id="teacher-greeting-time">Good morning,</span>
+              <span class="hero-student-name" id="teacher-dash-title" style="font-size:14px;">Class Teacher</span>
+              <div class="hero-pills-row">
+                <div class="modern-pill">4TH YEAR CLASS TEACHER</div>
+              </div>
+            </div>
+          </div>
+          <div class="photo-hint-text" style="color:#fde68a;">TAP PHOTO TO CHANGE OR REMOVE PICTURE</div>
+          <input type="file" id="inp-teacher-file" accept="image/*" style="display:none;" onchange="handleTeacherPhotoChange(event)">
+        </div>
+
+        <div class="teacher-photo-card" style="border-color:rgba(245, 184, 46, 0.42);">
+          <div>
+            <div style="font-weight:800; color:#fde68a; font-size:13px;">Marking Profile</div>
+            <div style="font-size:10.5px; color:#e2e8f0; margin-top:2px;">Use Marking in bottom bar to mark students</div>
+          </div>
+        </div>
+
+        <div class="teacher-photo-card" style="border-color:rgba(245, 184, 46, 0.36);">
+          <div>
+            <div style="font-weight:800; color:#fde68a; font-size:13px;">Reports Profile</div>
+            <div style="font-size:10.5px; color:#e2e8f0; margin-top:2px;">Use Reports in bottom bar to view summaries</div>
+          </div>
+        </div>
+
+        <button class="btn-back" type="button" id="btn-return-owner-portal" style="display:none; background:rgba(245, 184, 46, 0.22); border-color:rgba(245, 184, 46, 0.5); color:#fde68a;" onclick="returnToOwnerPortal()">RETURN TO MY PORTAL</button>
+      </div>
+
+      <!-- REPORTS VIEW -->
+      <div id="v-sir" class="card" style="display:none;">
+        <h3 style="color:#fde68a; text-align:center; font-weight:800; margin-bottom:12px; font-size:14.5px;">STUDENT ATTENDANCE SUMMARY</h3>
+
+        <div class="form-group" style="margin-bottom:10px;">
+          <label style="font-size:10px;">SELECT DATE & DAY (TODAY'S REPORT)</label>
+          <div class="date-row-flex">
+            <input type="date" id="inp-sir-single-date" style="padding:8px; font-size:12px;" onchange="doLoadSingleDateReport()">
+            <div class="date-day-badge" id="disp-single-report-day">Day</div>
+          </div>
+        </div>
+
+        <div id="box-single-report">Loading single date report...</div>
+
+        <button class="btn-pdf" type="button" onclick="downloadSingleDatePDF()" style="margin-bottom:18px;">
+          DOWNLOAD TODAY'S REPORT PDF
+        </button>
+
+        <hr style="border:0; border-top:1.5px solid rgba(255,255,255,0.2); margin:14px 0;">
+
+        <h3 style="color:#fde68a; text-align:center; font-weight:800; margin-bottom:10px; font-size:13.5px;">DATE RANGE PERCENTAGE REPORT</h3>
+
+        <div style="display:flex; gap:6px; margin-bottom:10px;">
+          <div class="form-group" style="flex:1; margin-bottom:0;">
+            <label style="font-size:9.5px;">START DATE</label>
+            <input type="date" id="inp-sir-start-date" style="padding:8px 6px; font-size:11.5px;" onchange="updateDateDayLabel('inp-sir-start-date','disp-start-day')">
+            <div style="font-size:10px; color:#fde68a; font-weight:700; margin-top:3px;" id="disp-start-day"></div>
+          </div>
+          <div class="form-group" style="flex:1; margin-bottom:0;">
+            <label style="font-size:9.5px;">END DATE</label>
+            <input type="date" id="inp-sir-end-date" style="padding:8px 6px; font-size:11.5px;" onchange="updateDateDayLabel('inp-sir-end-date','disp-end-day')">
+            <div style="font-size:10px; color:#fde68a; font-weight:700; margin-top:3px;" id="disp-end-day"></div>
+          </div>
+        </div>
+        <button class="btn-login" type="button" style="padding:10px; margin-bottom:12px; font-size:12.5px;" onclick="doLoadRangeReport()">LOAD REPORT</button>
+
+        <div id="range-report-wrapper" style="display:none;">
+          <div id="report-range-header" style="font-size:11px; font-weight:800; color:#fde68a; text-align:center; margin-bottom:6px; background:rgba(255,255,255,0.12); border:1px solid rgba(245,184,46,0.35); padding:4px; border-radius:6px;"></div>
+          <div id="box-range-report"></div>
+
+          <button class="btn-pdf" type="button" id="btn-range-pdf" onclick="downloadRangePDF()">
+            DOWNLOAD RANGE PDF REPORT
+          </button>
+
+          <button class="btn-back" type="button" onclick="collapseRangeReport()" style="margin-top:8px;">LESS</button>
+        </div>
+
+        <button class="btn-back" type="button" onclick="goBackScreen()" style="margin-top:18px;">BACK</button>
+      </div>
+
+      <!-- ADMIN FULL SCREEN: STUDENT NAME LIST -->
+      <div id="v-admin-student-list" class="card" style="display:none;">
+        <h3 style="color:#fde68a; text-align:center; font-weight:800; margin-bottom:6px; font-size:14.5px;">STUDENT NAME LIST</h3>
+        <p style="font-size:11px; color:#e2e8f0; text-align:center; margin-bottom:12px;">Tap any student to open their personal portal directly</p>
+        <div id="box-admin-student-names"></div>
+        <button class="btn-back" type="button" onclick="goBackScreen()">BACK</button>
+      </div>
+
+      <!-- ADMIN FULL SCREEN: STUDENT USERNAME & PASSWORD -->
+      <div id="v-admin-student-creds" class="card" style="display:none;">
+        <h3 style="color:#fde68a; text-align:center; font-weight:800; margin-bottom:6px; font-size:14.5px;">STUDENT USERNAME & PASSWORD</h3>
+        <p style="font-size:11px; color:#e2e8f0; text-align:center; margin-bottom:12px;">Index Username & Supabase Password for each student</p>
+        <div id="box-admin-student-creds"></div>
+        <button class="btn-back" type="button" onclick="goBackScreen()">BACK</button>
+      </div>
+
+      <!-- ADMIN FULL SCREEN: DATA MANAGEMENT -->
+      <div id="v-admin-data-mgr" class="card" style="display:none;">
+        <h3 style="color:#fde68a; text-align:center; font-weight:800; margin-bottom:6px; font-size:14.5px;">DATA MANAGEMENT</h3>
+        <p style="font-size:10.5px; color:#cbd5e1; text-align:center; margin-bottom:12px;">Edit attendance, manage students, or safely move data to Recycle Bin</p>
+
+        <div class="admin-section-box">
+          <div class="admin-section-title">
+            <svg class="ico-sm" viewBox="0 0 24 24"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+            <span>1. Edit Date Records</span>
+          </div>
+          <div class="form-group" style="margin-bottom:8px;">
+            <label style="font-size:9.5px;">SELECT DATE</label>
+            <div class="date-row-flex">
+              <input type="date" id="adm-edit-date" style="padding:8px; font-size:12px;">
+              <button type="button" class="btn-mini-edit" style="padding:9px 12px;" onclick="adminLoadDateForEdit()">LOAD</button>
+            </div>
+          </div>
+
+          <input type="text" id="adm-date-search" placeholder="Search student name or index..." oninput="renderAdminDateStudentList()" style="display:none; margin-bottom:8px; padding:9px 10px; font-size:12px;">
+          <div id="adm-date-records-box" style="max-height:290px; overflow-y:auto;">
+            <p style="font-size:11px; color:#cbd5e1; text-align:center;">Select a date and tap LOAD.</p>
+          </div>
+        </div>
+
+        <div class="admin-section-box">
+          <div class="admin-section-title">
+            <svg class="ico-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            <span>2. Delete Data by Date Range</span>
+          </div>
+          <div style="display:flex; gap:6px; margin-bottom:8px;">
+            <div style="flex:1;">
+              <label style="font-size:9.5px;">START DATE</label>
+              <input type="date" id="adm-range-start" style="padding:8px 6px; font-size:11.5px;">
+            </div>
+            <div style="flex:1;">
+              <label style="font-size:9.5px;">END DATE</label>
+              <input type="date" id="adm-range-end" style="padding:8px 6px; font-size:11.5px;">
+            </div>
+          </div>
+          <label style="font-size:9.5px;">SELECT PRAYERS TO DELETE</label>
+          <div class="pray-chips">
+            <label class="pray-chip all"><input type="checkbox" id="rng-all" onchange="toggleRangeAll(this.checked)"><span>ALL</span></label><label class="pray-chip"><input type="checkbox" class="rng-p" value="Fajr" onchange="syncRangeAll()"><span>Fajr</span></label><label class="pray-chip"><input type="checkbox" class="rng-p" value="Dhuhr" onchange="syncRangeAll()"><span>Dhuhr</span></label><label class="pray-chip"><input type="checkbox" class="rng-p" value="Asr" onchange="syncRangeAll()"><span>Asr</span></label><label class="pray-chip"><input type="checkbox" class="rng-p" value="Maghrib" onchange="syncRangeAll()"><span>Maghrib</span></label><label class="pray-chip"><input type="checkbox" class="rng-p" value="Isha" onchange="syncRangeAll()"><span>Isha</span></label>
+          </div>
+          <button type="button" class="btn-danger" onclick="adminMoveRangeToRecycleBin()">
+            <svg class="ico-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
+            <span>Move Range Data to Recycle Bin</span>
+          </button>
+        </div>
+
+        <div class="admin-section-box">
+          <div class="admin-section-title">
+            <svg class="ico-sm" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            <span>3. Edit / Delete Students</span>
+          </div>
+          <input type="text" id="adm-search-student" placeholder="Search name or index..." oninput="renderAdminManageStudents()" style="margin-bottom:8px; padding:9px 10px; font-size:12px;">
+          <div id="adm-manage-students-box" style="max-height:280px; overflow-y:auto;"></div>
+        </div>
+
+        <button type="button" class="btn-login" style="background:rgba(30,41,59,0.92); color:#fde68a; border-color:rgba(245,184,46,0.5);" onclick="openRecycleBinView()">
+          <svg class="ico-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
+          <span>Open Recycle Bin (<span id="recycle-count-badge">0</span>)</span>
+        </button>
+
+        <button class="btn-back" type="button" onclick="goBackScreen()">BACK</button>
+      </div>
+
+      <!-- ADMIN FULL SCREEN: RECYCLE BIN -->
+      <div id="v-admin-recycle" class="card" style="display:none;">
+        <h3 style="color:#fde68a; text-align:center; font-weight:800; margin-bottom:6px; font-size:14.5px;">RECYCLE BIN</h3>
+        <p style="font-size:10.5px; color:#cbd5e1; text-align:center; margin-bottom:12px;">Restore deleted items back to Supabase or permanently delete them</p>
+        <div id="box-recycle-bin" style="max-height:420px; overflow-y:auto;"></div>
+        <button class="btn-back" type="button" onclick="goBackScreen()">BACK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN SIDE DRAWER -->
+  <div class="drawer-backdrop" id="drawer-backdrop" onclick="toggleAdminDrawer(false)"></div>
+  <aside class="admin-side-drawer" id="admin-side-drawer">
+    <div class="drawer-header">
+      <div class="drawer-title">ADMIN MENU</div>
+      <button type="button" class="drawer-close-btn" onclick="toggleAdminDrawer(false)">✕</button>
+    </div>
+
+    <button type="button" class="drawer-menu-btn" onclick="openAdminStudentNameList()">
+      <span>Student Name List</span>
+      <span>➔</span>
+    </button>
+
+    <button type="button" class="drawer-menu-btn" onclick="openAdminStudentCredsList()">
+      <span>Student Username & Password</span>
+      <span>➔</span>
+    </button>
+
+    <button type="button" class="drawer-menu-btn" onclick="toggleDrawerAccordion('drawer-teachers-panel')">
+      <span>Teachers Portal</span>
+      <span id="arrow-teachers">▾</span>
+    </button>
+    <div class="drawer-sub-panel" id="drawer-teachers-panel">
+      <button type="button" class="drawer-sub-item" onclick="adminOpenTeacherDirect('faleel')">
+        <span>Ash - Sheikh S. H. M. Faleel</span>
+        <span>➔</span>
+      </button>
+      <button type="button" class="drawer-sub-item" onclick="adminOpenTeacherDirect('arafath')">
+        <span>Ash - Sheikh Dr. Arafath Careem</span>
+        <span>➔</span>
+      </button>
+    </div>
+
+    <button type="button" class="drawer-menu-btn" onclick="toggleDrawerAccordion('drawer-hostels-panel')">
+      <span>Hostels</span>
+      <span id="arrow-hostels">▾</span>
+    </button>
+    <div class="drawer-sub-panel" id="drawer-hostels-panel">
+      <button type="button" class="drawer-sub-item" onclick="toggleHostelMonitorsSub('E-HOSTEL')">
+        <span>E-HOSTEL</span>
+        <span>▾</span>
+      </button>
+      <div class="drawer-sub-panel" id="panel-hostel-E-HOSTEL"></div>
+
+      <button type="button" class="drawer-sub-item" onclick="toggleHostelMonitorsSub('F-HOSTEL')">
+        <span>F-HOSTEL</span>
+        <span>▾</span>
+      </button>
+      <div class="drawer-sub-panel" id="panel-hostel-F-HOSTEL"></div>
+
+      <button type="button" class="drawer-sub-item" onclick="toggleHostelMonitorsSub('G-HOSTEL')">
+        <span>G-HOSTEL</span>
+        <span>▾</span>
+      </button>
+      <div class="drawer-sub-panel" id="panel-hostel-G-HOSTEL"></div>
+
+      <button type="button" class="drawer-sub-item" onclick="toggleHostelMonitorsSub('H-HOSTEL')">
+        <span>H-HOSTEL</span>
+        <span>▾</span>
+      </button>
+      <div class="drawer-sub-panel" id="panel-hostel-H-HOSTEL"></div>
+    </div>
+
+    <button type="button" class="drawer-menu-btn" style="border-color:rgba(245,184,46,0.45); background:#2c1d3d; margin-top:6px;" onclick="openAdminDataManager()">
+      <span>Data Management</span>
+      <span>➔</span>
+    </button>
+  </aside>
+
+  <!-- BOTTOM NAVIGATION BARS -->
+  <div id="bottom-bar-owner" class="bottom-nav-bar" style="display:none;">
+    <div class="b-nav-item active" id="bnav-o-self" onclick="navOwnerClick('SELF')">
+      <svg class="nav-svg" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+      <span>Dashboard</span>
+    </div>
+    <div class="b-nav-item" id="bnav-o-mon" onclick="navOwnerClick('MONITOR')">
+      <svg class="nav-svg" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect><path d="M9 14l2 2 4-4"></path></svg>
+      <span>Marking</span>
+    </div>
+    <div class="b-nav-item" id="bnav-o-rep" onclick="navOwnerClick('REPORT')">
+      <svg class="nav-svg" viewBox="0 0 24 24"><path d="M3 3v18h18"></path><path d="M18 17V9"></path><path d="M13 17V5"></path><path d="M8 17v-3"></path></svg>
+      <span>Reports</span>
+    </div>
+    <div class="b-nav-item" onclick="doLogout()">
+      <svg class="nav-svg" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+      <span>Logout</span>
+    </div>
+  </div>
+
+  <div id="bottom-bar-monitor" class="bottom-nav-bar" style="display:none;">
+    <div class="b-nav-item active" id="bnav-m-self" onclick="navMonitorClick('SELF')">
+      <svg class="nav-svg" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+      <span>Dashboard</span>
+    </div>
+    <div class="b-nav-item" id="bnav-m-mark" onclick="promptDirectMonitorAuth()">
+      <svg class="nav-svg" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect><path d="M9 14l2 2 4-4"></path></svg>
+      <span>Marking</span>
+    </div>
+    <div class="b-nav-item" onclick="doLogout()">
+      <svg class="nav-svg" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+      <span>Logout</span>
+    </div>
+  </div>
+
+  <div id="bottom-bar-teacher" class="bottom-nav-bar" style="display:none;">
+    <div class="b-nav-item active" id="bnav-t-dash" onclick="gotoView('v-sir-menu');">
+      <svg class="nav-svg" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"></path></svg>
+      <span>Dashboard</span>
+    </div>
+    <div class="b-nav-item" id="bnav-t-mark" onclick="openTeacherMarkingView()">
+      <svg class="nav-svg" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect><path d="M9 14l2 2 4-4"></path></svg>
+      <span>Marking</span>
+    </div>
+    <div class="b-nav-item" id="bnav-t-rep" onclick="openTeacherReportView()">
+      <svg class="nav-svg" viewBox="0 0 24 24"><path d="M3 3v18h18"></path><path d="M18 17V9"></path><path d="M13 17V5"></path><path d="M8 17v-3"></path></svg>
+      <span>Reports</span>
+    </div>
+    <div class="b-nav-item" onclick="doLogout()">
+      <svg class="nav-svg" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+      <span>Logout</span>
+    </div>
+  </div>
+
+  <div id="bottom-bar-student" class="bottom-nav-bar" style="display:none;">
+    <div class="b-nav-item active" id="bnav-s-self" onclick="navStudentClick('SELF')">
+      <svg class="nav-svg" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg>
+      <span>Dashboard</span>
+    </div>
+    <div class="b-nav-item" onclick="doLogout()">
+      <svg class="nav-svg" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+      <span>Logout</span>
+    </div>
+  </div>
+
+  <!-- MODALS -->
+  <div id="modal-edit-att-row" class="modal-overlay">
+    <div class="modal-card" style="text-align:left; max-width:340px;">
+      <h3 style="font-size:13.5px; font-weight:800; color:#fde68a; margin-bottom:4px; text-align:center;" id="edt-att-student-name">Student Name</h3>
+      <p style="font-size:10.5px; color:#cbd5e1; text-align:center; margin-bottom:12px;" id="edt-att-date-lbl">Date</p>
+      <div id="edt-att-prayers-container"></div>
+      <div class="modal-btn-row">
+        <button class="modal-btn-cancel" type="button" onclick="document.getElementById('modal-edit-att-row').style.display='none'">CANCEL</button>
+        <button class="modal-btn-ok" type="button" onclick="adminSaveSingleAttRow()">SAVE</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-edit-student" class="modal-overlay">
+    <div class="modal-card" style="text-align:left; max-width:340px;">
+      <h3 style="font-size:14px; font-weight:800; color:#fde68a; margin-bottom:10px; text-align:center;">EDIT STUDENT DETAILS</h3>
+      <div class="form-group" style="margin-bottom:8px;">
+        <label>Index Number</label>
+        <input type="text" id="edt-st-index" placeholder="e.g. 2246">
+      </div>
+      <div class="form-group" style="margin-bottom:8px;">
+        <label>Full Name (as in DB)</label>
+        <input type="text" id="edt-st-name" placeholder="e.g. 2246. S. Rasadh Ahammadh">
+      </div>
+      <div class="form-group" style="margin-bottom:8px;">
+        <label>Hostel</label>
+        <select id="edt-st-hostel">
+          <option value="E-HOSTEL">E-HOSTEL</option>
+          <option value="F-HOSTEL">F-HOSTEL</option>
+          <option value="G-HOSTEL">G-HOSTEL</option>
+          <option value="H-HOSTEL">H-HOSTEL</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:8px;">
+        <label>Monitor</label>
+        <input type="text" id="edt-st-monitor" placeholder="Monitor name / index">
+      </div>
+      <div class="form-group" style="margin-bottom:10px;">
+        <label>Password</label>
+        <input type="text" id="edt-st-pass" placeholder="Student password">
+      </div>
+      <div class="modal-btn-row">
+        <button class="modal-btn-cancel" type="button" onclick="closeEditStudentModal()">CANCEL</button>
+        <button class="modal-btn-ok" type="button" onclick="adminSaveEditedStudent()">SAVE CHANGES</button>
+      </div>
+      <button type="button" class="btn-danger" style="margin-top:10px;" onclick="adminMoveStudentToRecycleBin()">
+        Move Student to Recycle Bin
+      </button>
+    </div>
+  </div>
+
+  <div id="modal-safe-delete" class="modal-overlay">
+    <div class="modal-card" style="border-color:rgba(248,113,113,0.85); max-width:310px;">
+      <h3 style="font-size:14px; font-weight:800; color:#fca5a5; margin-bottom:6px;" id="safe-del-title">PERMANENT DELETE</h3>
+      <p style="font-size:11.5px; color:#fecaca; line-height:1.45; margin-bottom:10px;" id="safe-del-msg">This action cannot be undone.</p>
+      <div class="form-group" style="text-align:center; margin-bottom:8px;">
+        <label style="color:#fca5a5; font-size:10px;">TYPE <b style="color:#ffffff;">DELETE</b> TO CONFIRM</label>
+        <input type="text" id="safe-del-input" placeholder="DELETE" autocapitalize="characters" style="text-align:center; font-weight:800; letter-spacing:2px; border-color:rgba(248,113,113,0.6);">
+      </div>
+      <div class="modal-btn-row">
+        <button class="modal-btn-cancel" type="button" onclick="closeSafeDeleteModal()">CANCEL</button>
+        <button class="btn-danger" type="button" style="flex:1; margin-top:0; padding:9px;" onclick="executeSafeDeleteAction()">CONFIRM</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-alert" class="modal-overlay">
+    <div class="modal-card" style="border-color:rgba(248, 113, 113, 0.65); max-width:290px;">
+      <h3 style="font-size:14px; font-weight:800; color:#fca5a5; margin-bottom:6px;" id="alert-title">Notice</h3>
+      <p style="font-size:11.5px; color:#fecaca; line-height:1.4; margin-bottom:12px;" id="alert-message">Please check.</p>
+      <button class="modal-btn-ok" style="background:linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color:#ffffff;" type="button" onclick="document.getElementById('modal-alert').style.display='none'">OK</button>
+    </div>
+  </div>
+
+  <div id="modal-success" class="modal-overlay">
+    <div class="saved-white-card" onclick="event.stopPropagation()">
+      <div class="saved-ring-wrap">
+        <svg class="saved-ring-svg" viewBox="0 0 86 86">
+          <circle class="saved-ring-circle" cx="43" cy="43" r="34"></circle>
+          <polyline class="saved-ring-arrow" points="10.75,18.71 19.73,18.21 18.67,27.15"></polyline>
+        </svg>
+        <svg class="saved-check-svg" viewBox="0 0 24 24">
+          <path class="saved-check-path" d="M4 13 L10 19 L21 6"></path>
+        </svg>
+      </div>
+      <div class="saved-white-text">SAVED</div>
+      <button type="button" class="saved-ok-btn" onclick="closeSuccessModal()">OK</button>
+    </div>
+  </div>
+
+  <div id="modal-photo-action" class="modal-overlay">
+    <div class="modal-card" style="border-color:rgba(52, 211, 153, 0.65); max-width:290px;">
+      <h3 style="font-size:14px; font-weight:800; color:#fde68a; margin-bottom:6px;">Profile Photo</h3>
+      <p style="font-size:10.5px; color:#cbd5e1; margin-bottom:10px;">Choose action:</p>
+      <button class="modal-btn-ok" type="button" style="width:100%; margin-bottom:6px;" onclick="actionUploadNewPhoto()">UPLOAD NEW PHOTO</button>
+      <button type="button" style="width:100%; padding:9px; background:rgba(220, 38, 38, 0.85); color:white; border:1px solid rgba(254, 202, 202, 0.35); border-radius:10px; font-weight:800; cursor:pointer; font-size:11.5px; margin-bottom:6px;" onclick="actionRemovePhoto()">REMOVE PHOTO</button>
+      <button class="modal-btn-cancel" type="button" style="width:100%;" onclick="closePhotoActionModal()">CANCEL</button>
+    </div>
+  </div>
+
+  <div id="modal-teacher-photo-action" class="modal-overlay">
+    <div class="modal-card" style="border-color:rgba(52, 211, 153, 0.65); max-width:290px;">
+      <h3 style="font-size:14px; font-weight:800; color:#fde68a; margin-bottom:6px;">Teacher Profile Photo</h3>
+      <p style="font-size:10.5px; color:#cbd5e1; margin-bottom:10px;">Choose action:</p>
+      <button class="modal-btn-ok" type="button" style="width:100%; margin-bottom:6px;" onclick="actionUploadNewTeacherPhoto()">UPLOAD NEW PHOTO</button>
+      <button type="button" style="width:100%; padding:9px; background:rgba(220, 38, 38, 0.85); color:white; border:1px solid rgba(254, 202, 202, 0.35); border-radius:10px; font-weight:800; cursor:pointer; font-size:11.5px; margin-bottom:6px;" onclick="actionRemoveTeacherPhoto()">REMOVE PHOTO</button>
+      <button class="modal-btn-cancel" type="button" style="width:100%;" onclick="document.getElementById('modal-teacher-photo-action').style.display='none'">CANCEL</button>
+    </div>
+  </div>
+
+  <div id="toast-bar" class="toast-bar"></div>
+
+  <script>
+    var SUPABASE_URL = "https://rwqatahygqlrjdsmpnnp.supabase.co";
+    var SUPABASE_KEY = "sb_publishable_RyX9_AjnX4qgK__VfTZeZA_O-g7rxnX";
+    var sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    var studentDb = [];
+    var photosMap = {};
+    var isDataLoaded = false;
+    var lastDbError = "";
+    var curMonitor = "";
+    var curMonitorIndex = "";
+    var curHostel = "";
+    var curPrayer = "";
+    var attStatus = {};
+    var currentLoggedInIndex = "";
+    var currentLoggedInStudentObj = null;
+    var userRole = "GUEST";
+    var cachedStudentHistory = [];
+    var currentLoadedSingleReport = [];
+    var currentLoadedRangeReport = [];
+
+    var isSirDirectMarking = false;
+    var currentTeacherKey = "";
+    var currentTeacherName = "";
+    var isOwnerBrowsingTeacher = false;
+    var isAdminViewingStudentProfile = false;
+
+    var editingStudentOriginal = null;
+    var pendingSafeDeleteCallback = null;
+    var admLoadedDateRows = [];
+    var editingAttRow = null;
+
+    var navHistoryStack = [];
+    var isHandlingPopState = false;
+    var activeViewId = "v-login";
+
+    var OFFICIAL_MONITORS = {
+      "2246": { name: "S. Rasadh Ahammadh", hostel: "E-HOSTEL", pins: ["2246", "2246@466"] },
+      "2233": { name: "M.R.M Imadh", hostel: "E-HOSTEL", pins: ["2233", "2233@912"] },
+      "2221": { name: "M.F Ansak Ahamad", hostel: "F-HOSTEL", pins: ["2221", "2221@740"] },
+      "2241": { name: "Naveedh", hostel: "F-HOSTEL", pins: ["2241", "2241@375"] },
+      "2280": { name: "Ifham", hostel: "G-HOSTEL", pins: ["2280", "2280@306"] },
+      "2286": { name: "Maseeh", hostel: "G-HOSTEL", pins: ["2286", "2286@649", "2286@875"] },
+      "2237": { name: "Muflih", hostel: "H-HOSTEL", pins: ["2237", "2237@047"] },
+      "2228": { name: "Faslan", hostel: "H-HOSTEL", pins: ["2228", "2228@621"] }
+    };
+
+    var HOSTEL_MONITORS_LIST = {
+      "E-HOSTEL": ["2246", "2233"],
+      "F-HOSTEL": ["2221", "2241"],
+      "G-HOSTEL": ["2280", "2286"],
+      "H-HOSTEL": ["2237", "2228"]
+    };
+
+    var WEEKDAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+    function showToast(msg, isError) {
+      var bar = document.getElementById("toast-bar");
+      if (!bar) return;
+      bar.textContent = msg;
+      bar.style.background = isError ? "rgba(220, 38, 38, 0.96)" : "rgba(16, 185, 129, 0.96)";
+      bar.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(function() {
+        bar.style.display = "none";
+      }, 2400);
+    }
+
+    function getRecycleBin() {
+      try {
+        var raw = localStorage.getItem("niis_recycle_bin");
+        var arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveRecycleBin(arr) {
+      try { localStorage.setItem("niis_recycle_bin", JSON.stringify(arr)); } catch (e) {}
+      updateRecycleBadge();
+    }
+
+    function updateRecycleBadge() {
+      var b = document.getElementById("recycle-count-badge");
+      if (b) b.textContent = String(softBin.length + getRecycleBin().length);
+    }
+
+    document.getElementById("togglePasswordBtn").addEventListener("click", function() {
+      var pwInput = document.getElementById("loginPassword");
+      var openSvg = document.getElementById("eyeIconOpen");
+      var closedSvg = document.getElementById("eyeIconClosed");
+      var isHidden = pwInput.type === "password";
+      pwInput.type = isHidden ? "text" : "password";
+      openSvg.style.display = isHidden ? "none" : "block";
+      closedSvg.style.display = isHidden ? "block" : "none";
     });
-  }
-  var openMgr = openAdminDataManager;
-  openAdminDataManager = async function () {
-    await openMgr.apply(this, arguments);
-    if (userRole !== "OWNER") return;
-    await loadBlocked();
-    render();
-  };
-})();
-</script>
-</body>
-</html>
+
+    document.getElementById("loginForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+      await handleLogin();
+    });
+
+    function setLoginError(msg) {
+      var el = document.getElementById("loginStatus");
+      if (el) el.textContent = msg || "";
+    }
+
+    function activatePortalMode() {
+      setLoginError("");
+      document.body.classList.add("portal-active");
+    }
+
+    function deactivatePortalMode() {
+      document.body.classList.remove("portal-active");
+    }
+
+    function getParsedDateObj(dateStr) {
+      if (!dateStr) return null;
+      var parts = String(dateStr).trim().split("-");
+      if (parts.length !== 3) return null;
+      var dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      return isNaN(dt.getTime()) ? null : dt;
+    }
+
+    function isFridayDate(dateStr) {
+      var dt = getParsedDateObj(dateStr);
+      return dt ? dt.getDay() === 5 : false;
+    }
+
+    function updateDateDayLabel(inputId, labelId) {
+      var inp = document.getElementById(inputId);
+      var lbl = document.getElementById(labelId);
+      if (!inp || !lbl) return;
+      var dt = getParsedDateObj(inp.value);
+      lbl.textContent = dt ? WEEKDAY_NAMES[dt.getDay()] : "Day";
+    }
+
+    function applyFridayPrayerLabels() {
+      var dateVal = document.getElementById("inp-date").value;
+      var isFri = isFridayDate(dateVal);
+      var dhuhrEn = document.getElementById("dhuhr-label-en");
+      var dhuhrAr = document.getElementById("dhuhr-label-ar");
+      var dhuhrBox = document.getElementById("pbox-Dhuhr");
+      if (dhuhrEn) dhuhrEn.textContent = isFri ? "Jummah" : "Dhuhr";
+      if (dhuhrAr) dhuhrAr.textContent = isFri ? "الجمعة" : "الظهر";
+      if (dhuhrBox) {
+        if (isFri) dhuhrBox.classList.add("jummah-box");
+        else dhuhrBox.classList.remove("jummah-box");
+      }
+    }
+
+    function handleMarkingDateChange() {
+      updateDateDayLabel("inp-date", "disp-marking-day");
+      applyFridayPrayerLabels();
+      checkHostelPrayerLock();
+    }
+
+    function handlePrayerBoxClick(prayerName) {
+      var dateVal = document.getElementById("inp-date").value;
+      if (prayerName === "Dhuhr" && isFridayDate(dateVal)) return;
+      doSelectPrayer(prayerName);
+    }
+
+    function refreshAllDateLabels() {
+      updateDateDayLabel("inp-date", "disp-marking-day");
+      updateDateDayLabel("inp-sir-single-date", "disp-single-report-day");
+      updateDateDayLabel("inp-sir-start-date", "disp-start-day");
+      updateDateDayLabel("inp-sir-end-date", "disp-end-day");
+      applyFridayPrayerLabels();
+    }
+
+    function cleanNameForMatch(str) {
+      return String(str || "").trim().toLowerCase().replace(/[\u2019\x27\`\u2018]/g, "").replace(/\s+/g, " ");
+    }
+
+    function normalizeHostel(h) {
+      return String(h || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+    }
+
+    function containsIndexToken(text, indexStr) {
+      var cleanText = String(text || "");
+      var cleanIdx = String(indexStr || "").trim();
+      if (!cleanIdx) return false;
+      var escaped = cleanIdx.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      return new RegExp("(^|[^0-9])" + escaped + "([^0-9]|$)").test(cleanText);
+    }
+
+    function syncBottomNavForView(vId) {
+      if (isOwnerBrowsingTeacher) {
+        showTeacherBottomNav();
+        setTeacherNavActive(vId === "v-marking" || vId === "v-prayers" ? "MARK" : vId === "v-sir" ? "REP" : "DASH");
+        return;
+      }
+      if (userRole === "OWNER") {
+        showOwnerBottomNav();
+        setOwnerNavActive(vId === "v-marking" || vId === "v-prayers" ? "MONITOR" : vId === "v-sir" ? "REPORT" : "SELF");
+      } else if (userRole === "MONITOR") {
+        showMonitorBottomNav();
+        setMonitorNavActive(vId === "v-marking" || vId === "v-prayers" ? "MARK" : "SELF");
+      } else if (userRole === "TEACHER") {
+        showTeacherBottomNav();
+        setTeacherNavActive(vId === "v-marking" || vId === "v-prayers" ? "MARK" : vId === "v-sir" ? "REP" : "DASH");
+      } else if (userRole === "STUDENT") {
+        showStudentBottomNav();
+        setStudentNavActive("SELF");
+      }
+    }
+
+    function pushPortalHistoryBuffer() {
+      try { history.pushState({ portalGuard: true }, ""); } catch (e) {}
+    }
+
+    function seedPortalHistoryBase() {
+      navHistoryStack = [];
+      try { history.pushState({ portalGuard: true, root: true }, ""); } catch (e) {}
+    }
+
+    function gotoView(vId, options) {
+      var opts = options || {};
+      var previousView = activeViewId;
+
+      if (vId === "v-login") deactivatePortalMode();
+      else activatePortalMode();
+
+      if (!isHandlingPopState && !opts.replace && previousView && previousView !== vId && previousView !== "v-login") {
+        navHistoryStack.push(previousView);
+        pushPortalHistoryBuffer();
+      }
+
+      activeViewId = vId;
+      var views = [
+        'v-student', 'v-prayers', 'v-marking',
+        'v-sir-menu', 'v-sir', 'v-admin-student-list', 'v-admin-student-creds', 'v-admin-data-mgr', 'v-admin-recycle'
+      ];
+      views.forEach(function(v) {
+        var el = document.getElementById(v);
+        if (el) el.style.display = (v === vId) ? 'block' : 'none';
+      });
+
+      var isOwner = (userRole === "OWNER" && !isOwnerBrowsingTeacher && vId !== "v-login");
+      var adminMenuBtn = document.getElementById("btn-admin-menu");
+      var topNavBar = document.getElementById("portal-nav-bar");
+      if (adminMenuBtn) adminMenuBtn.style.display = isOwner ? "inline-flex" : "none";
+      if (topNavBar) {
+        if (isOwner) topNavBar.classList.add("has-admin-menu");
+        else topNavBar.classList.remove("has-admin-menu");
+      }
+
+      syncBottomNavForView(vId);
+      if (!opts.preserveScroll) window.scrollTo(0, 0);
+    }
+
+    function goBackScreen() {
+      toggleAdminDrawer(false);
+
+      if (activeViewId === "v-marking") {
+        isHandlingPopState = true;
+        refreshAllDateLabels();
+        checkHostelPrayerLock();
+        gotoView("v-prayers", { replace: true });
+        isHandlingPopState = false;
+        return;
+      }
+
+      if (activeViewId === "v-prayers") {
+        if (isOwnerBrowsingTeacher) {
+          isHandlingPopState = true;
+          gotoView("v-sir-menu", { replace: true });
+          isHandlingPopState = false;
+          return;
+        }
+        if (userRole === "OWNER" && currentLoggedInStudentObj) {
+          isAdminViewingStudentProfile = false;
+          isHandlingPopState = true;
+          showStudentPortal(currentLoggedInStudentObj, { replace: true });
+          isHandlingPopState = false;
+          return;
+        }
+        if (userRole === "MONITOR" && currentLoggedInStudentObj) {
+          isHandlingPopState = true;
+          showStudentPortal(currentLoggedInStudentObj, { replace: true });
+          isHandlingPopState = false;
+          return;
+        }
+        if (userRole === "TEACHER") {
+          isHandlingPopState = true;
+          gotoView("v-sir-menu", { replace: true });
+          isHandlingPopState = false;
+          return;
+        }
+      }
+
+      if (activeViewId === "v-admin-recycle") {
+        isHandlingPopState = true;
+        gotoView("v-admin-data-mgr", { replace: true });
+        isHandlingPopState = false;
+        return;
+      }
+
+      if (userRole === "OWNER" && !isOwnerBrowsingTeacher && activeViewId !== "v-student") {
+        isAdminViewingStudentProfile = false;
+        if (currentLoggedInStudentObj) {
+          isHandlingPopState = true;
+          showStudentPortal(currentLoggedInStudentObj, { replace: true });
+          isHandlingPopState = false;
+          return;
+        }
+      }
+
+      if (isOwnerBrowsingTeacher) {
+        returnToOwnerPortal();
+        return;
+      }
+
+      if (userRole === "TEACHER" && activeViewId !== "v-sir-menu") {
+        isHandlingPopState = true;
+        gotoView("v-sir-menu", { replace: true });
+        isHandlingPopState = false;
+        return;
+      }
+
+      doLogout();
+    }
+
+    window.onload = async function() {
+      var d = new Date().toISOString().split("T")[0];
+      document.getElementById("inp-date").value = d;
+      document.getElementById("inp-sir-single-date").value = d;
+      document.getElementById("inp-sir-start-date").value = d;
+      document.getElementById("inp-sir-end-date").value = d;
+      if (document.getElementById("adm-edit-date")) document.getElementById("adm-edit-date").value = d;
+      if (document.getElementById("adm-range-start")) document.getElementById("adm-range-start").value = d;
+      if (document.getElementById("adm-range-end")) document.getElementById("adm-range-end").value = d;
+      refreshAllDateLabels();
+      updateRecycleBadge();
+      fetchInitialData(null, false);
+    };
+
+    function showCustomAlert(title, message) {
+      document.getElementById("alert-title").innerText = title;
+      document.getElementById("alert-message").innerText = message;
+      document.getElementById("modal-alert").style.display = "flex";
+    }
+
+    async function fetchInitialData(callback, forceReload) {
+      if (!forceReload && isDataLoaded && studentDb.length > 0) {
+        if (callback) callback();
+        return;
+      }
+      lastDbError = "";
+      try {
+        var resStudents = await sbClient.from('students').select('*');
+        if (resStudents.error) throw resStudents.error;
+        var rows = resStudents.data || [];
+        studentDb = rows.map(function(r) {
+          var rawName = r.NAME !== undefined ? r.NAME : (r.name || "");
+          var rawHostel = r.HOSTEL !== undefined ? r.HOSTEL : (r.hostel || "");
+          var rawMonitor = r.MONITOR !== undefined ? r.MONITOR : (r.monitor || "");
+          var rawPassword = r.PASSWORD !== undefined ? r.PASSWORD : (r.password || "");
+
+          var fullColA = String(rawName).trim();
+          var matchIdx = fullColA.match(/^(\d+)/);
+          var indexNum = matchIdx ? matchIdx[1].trim() : fullColA.split(".")[0].trim();
+          return {
+            index: indexNum,
+            name: fullColA,
+            hostel: String(rawHostel).trim(),
+            monitor: String(rawMonitor).trim(),
+            password: String(rawPassword).trim()
+          };
+        }).filter(function(s) { return s.name !== "" || s.index !== ""; });
+
+        studentDb.sort(function(a, b) {
+          var numA = parseInt(a.index, 10);
+          var numB = parseInt(b.index, 10);
+          if (!isNaN(numA) && !isNaN(numB) && numA !== numB) return numA - numB;
+          return String(a.index).localeCompare(String(b.index));
+        });
+
+        var resPhotos = await sbClient.from('photos').select('*');
+        if (!resPhotos.error && resPhotos.data) {
+          resPhotos.data.forEach(function(p) {
+            if (p.Index && p.PhotoData) {
+              photosMap[String(p.Index).trim()] = p.PhotoData;
+              try { localStorage.setItem("photo_" + String(p.Index).trim(), p.PhotoData); } catch (e) {}
+            }
+          });
+        }
+        await loadSoftBin();
+        studentDb = studentDb.filter(function(s) {
+          return !softBin.some(function(x) { return x.type === "student" && x.student.NAME === s.name; });
+        });
+        isDataLoaded = studentDb.length > 0;
+      } catch (err) {
+        console.error("Supabase load error:", err);
+        lastDbError = err && err.message ? err.message : "Database connection failed";
+        isDataLoaded = false;
+      }
+      if (callback) callback();
+    }
+
+    function doLogout() {
+      toggleAdminDrawer(false);
+      navHistoryStack = [];
+      document.getElementById("loginUsername").value = "";
+      document.getElementById("loginPassword").value = "";
+      setLoginError("");
+      userRole = "GUEST";
+      isSirDirectMarking = false;
+      isOwnerBrowsingTeacher = false;
+      isAdminViewingStudentProfile = false;
+      currentLoggedInIndex = "";
+      currentLoggedInStudentObj = null;
+      hideAllBottomNavs();
+      isHandlingPopState = true;
+      gotoView('v-login', { replace: true });
+      isHandlingPopState = false;
+    }
+
+    function findHostelForMonitorIndex(idx) {
+      var cleanIdx = String(idx || "").trim();
+      for (var i = 0; i < studentDb.length; i++) {
+        if (containsIndexToken(studentDb[i].monitor, cleanIdx) && studentDb[i].hostel) return studentDb[i].hostel;
+      }
+      for (var j = 0; j < studentDb.length; j++) {
+        if (String(studentDb[j].index).trim() === cleanIdx && studentDb[j].hostel) return studentDb[j].hostel;
+      }
+      return OFFICIAL_MONITORS[cleanIdx] ? OFFICIAL_MONITORS[cleanIdx].hostel : "";
+    }
+
+    function findMonitorNameForIndex(idx) {
+      var cleanIdx = String(idx || "").trim();
+      for (var i = 0; i < studentDb.length; i++) {
+        if (String(studentDb[i].index).trim() === cleanIdx && studentDb[i].name) {
+          return studentDb[i].name.replace(/^[0-9]+[\.\s]+/, "");
+        }
+      }
+      return OFFICIAL_MONITORS[cleanIdx] ? OFFICIAL_MONITORS[cleanIdx].name : ("Monitor (" + cleanIdx + ")");
+    }
+
+    function isValidMonitorPin(idx, enteredPass) {
+      var monObj = OFFICIAL_MONITORS[String(idx || "").trim()];
+      return !!(monObj && Array.isArray(monObj.pins) && monObj.pins.indexOf(String(enteredPass || "").trim()) !== -1);
+    }
+
+    async function handleLogin() {
+      var rawU = (document.getElementById("loginUsername").value || "").trim();
+      var u = rawU.toLowerCase();
+      var p = (document.getElementById("loginPassword").value || "").trim();
+      var btn = document.getElementById("loginSubmitBtn");
+      setLoginError("");
+
+      if (!rawU || !p) {
+        setLoginError("Your username or password is incorrect.");
+        return;
+      }
+
+      if (u === "faleel" && p === "faleel650") {
+        seedPortalHistoryBase();
+        isOwnerBrowsingTeacher = false;
+        loginAsSpecificTeacher('faleel');
+        return;
+      }
+
+      if (u === "arafath" && p === "arafath760") {
+        seedPortalHistoryBase();
+        isOwnerBrowsingTeacher = false;
+        loginAsSpecificTeacher('arafath');
+        return;
+      }
+
+      if (!isDataLoaded || studentDb.length === 0) {
+        btn.textContent = "LOGGING IN...";
+        btn.disabled = true;
+        await fetchInitialData(null, true);
+        btn.textContent = "LOGIN";
+        btn.disabled = false;
+      }
+
+      authenticateUser(u, p);
+    }
+
+    function isStudentAMonitor(studentObj) {
+      if (!studentObj) return false;
+      var idx = String(studentObj.index).trim();
+      for (var i = 0; i < studentDb.length; i++) {
+        if (containsIndexToken(studentDb[i].monitor, idx)) return true;
+      }
+      return !!OFFICIAL_MONITORS[idx];
+    }
+
+    function authenticateUser(u, p) {
+      var matched = null;
+      for (var i = 0; i < studentDb.length; i++) {
+        if (String(studentDb[i].index).toLowerCase() === u) {
+          matched = studentDb[i];
+          break;
+        }
+      }
+
+      if (!matched) {
+        setLoginError("Your username or password is incorrect.");
+        return;
+      }
+
+      if (u === "2246") {
+        if (p === "2246@466" || p === String(matched.password).trim()) {
+          seedPortalHistoryBase();
+          userRole = "OWNER";
+          isOwnerBrowsingTeacher = false;
+          isAdminViewingStudentProfile = false;
+          currentLoggedInIndex = "2246";
+          currentLoggedInStudentObj = matched;
+          showOwnerBottomNav();
+          showStudentPortal(matched, { replace: true });
+          return;
+        } else {
+          setLoginError("Your username or password is incorrect.");
+          return;
+        }
+      }
+
+      if (isStudentAMonitor(matched)) {
+        if (p === String(matched.password || "").trim() || isValidMonitorPin(matched.index, p)) {
+          seedPortalHistoryBase();
+          userRole = "MONITOR";
+          curHostel = findHostelForMonitorIndex(matched.index) || matched.hostel;
+          curMonitor = matched.name ? matched.name.replace(/^[0-9]+[\.\s]+/, "") : "Monitor";
+          curMonitorIndex = String(matched.index).trim();
+          currentLoggedInIndex = curMonitorIndex;
+          currentLoggedInStudentObj = matched;
+          showMonitorBottomNav();
+          showStudentPortal(matched, { replace: true });
+          return;
+        } else {
+          setLoginError("Your username or password is incorrect.");
+          return;
+        }
+      }
+
+      if (p !== String(matched.password).trim()) {
+        setLoginError("Your username or password is incorrect.");
+        return;
+      }
+
+      seedPortalHistoryBase();
+      userRole = "STUDENT";
+      currentLoggedInStudentObj = matched;
+      showStudentBottomNav();
+      showStudentPortal(matched, { replace: true });
+    }
+
+    function loginAsSpecificTeacher(tKey, viewOpts) {
+      if (!isOwnerBrowsingTeacher) userRole = "TEACHER";
+      currentTeacherKey = tKey;
+      currentTeacherName = tKey === 'faleel' ? "Ash - Sheikh S. H. M. Faleel" : "Ash - Sheikh Dr. Arafath Careem";
+      showTeacherBottomNav();
+      document.getElementById("teacher-dash-title").innerText = currentTeacherName;
+      document.getElementById("teacher-greeting-time").innerText = getDynamicGreeting();
+      loadTeacherPhoto(tKey, currentTeacherName);
+      var returnBtn = document.getElementById("btn-return-owner-portal");
+      if (returnBtn) returnBtn.style.display = isOwnerBrowsingTeacher ? "block" : "none";
+      gotoView('v-sir-menu', viewOpts || { replace: true });
+    }
+
+    function returnToOwnerPortal() {
+      isOwnerBrowsingTeacher = false;
+      isAdminViewingStudentProfile = false;
+      userRole = "OWNER";
+      showOwnerBottomNav();
+      if (currentLoggedInStudentObj) showStudentPortal(currentLoggedInStudentObj, { replace: true });
+    }
+
+    function showOwnerBottomNav() {
+      document.getElementById("bottom-bar-owner").style.display = "flex";
+      document.getElementById("bottom-bar-monitor").style.display = "none";
+      document.getElementById("bottom-bar-teacher").style.display = "none";
+      document.getElementById("bottom-bar-student").style.display = "none";
+    }
+
+    function showMonitorBottomNav() {
+      document.getElementById("bottom-bar-owner").style.display = "none";
+      document.getElementById("bottom-bar-teacher").style.display = "none";
+      document.getElementById("bottom-bar-monitor").style.display = "flex";
+      document.getElementById("bottom-bar-student").style.display = "none";
+    }
+
+    function showTeacherBottomNav() {
+      document.getElementById("bottom-bar-owner").style.display = "none";
+      document.getElementById("bottom-bar-monitor").style.display = "none";
+      document.getElementById("bottom-bar-teacher").style.display = "flex";
+      document.getElementById("bottom-bar-student").style.display = "none";
+    }
+
+    function showStudentBottomNav() {
+      document.getElementById("bottom-bar-owner").style.display = "none";
+      document.getElementById("bottom-bar-monitor").style.display = "none";
+      document.getElementById("bottom-bar-teacher").style.display = "none";
+      document.getElementById("bottom-bar-student").style.display = "flex";
+    }
+
+    function hideAllBottomNavs() {
+      document.getElementById("bottom-bar-owner").style.display = "none";
+      document.getElementById("bottom-bar-monitor").style.display = "none";
+      document.getElementById("bottom-bar-teacher").style.display = "none";
+      document.getElementById("bottom-bar-student").style.display = "none";
+    }
+
+    function setOwnerNavActive(item) {
+      document.getElementById("bnav-o-self").className = "b-nav-item" + (item === 'SELF' ? ' active' : '');
+      document.getElementById("bnav-o-mon").className = "b-nav-item" + (item === 'MONITOR' ? ' active' : '');
+      document.getElementById("bnav-o-rep").className = "b-nav-item" + (item === 'REPORT' ? ' active' : '');
+    }
+
+    function setMonitorNavActive(item) {
+      document.getElementById("bnav-m-self").className = "b-nav-item" + (item === 'SELF' ? ' active' : '');
+      document.getElementById("bnav-m-mark").className = "b-nav-item" + (item === 'MARK' ? ' active' : '');
+    }
+
+    function setTeacherNavActive(item) {
+      document.getElementById("bnav-t-dash").className = "b-nav-item" + (item === 'DASH' ? ' active' : '');
+      document.getElementById("bnav-t-mark").className = "b-nav-item" + (item === 'MARK' ? ' active' : '');
+   
