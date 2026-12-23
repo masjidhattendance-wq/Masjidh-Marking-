@@ -394,11 +394,10 @@
       background: rgba(245, 184, 46, 0.18);
       border: 1px solid rgba(245, 184, 46, 0.55);
       color: #fde68a;
-      font-size: 20px;
+      font-size: 11px;
       font-weight: 800;
       cursor: pointer;
     }
-    .btn-top-menu span { line-height: 1; }
 
     .nav-title {
       font-size: 14px;
@@ -1516,10 +1515,7 @@
       border: 2.5px solid rgba(253, 230, 138, 0.25);
       border-top-color: #f5b82e;
       border-radius: 50%;
-      animation: none;
-    }
-    #niis-ptr.refreshing::before {
-      animation: niisPtrSpin 0.65s linear 2;
+      animation: niisPtrSpin 0.65s linear infinite;
     }
 
     /* ===== NEW: Block / Unblock Badge & Buttons ===== */
@@ -1606,8 +1602,9 @@
 
   <div class="app-wrapper" id="app-wrapper">
     <div class="nav-bar" id="portal-nav-bar">
-      <button type="button" class="btn-top-menu" id="btn-admin-menu" onclick="toggleAdminDrawer(true)" title="Open menu" aria-label="Open menu">
-        <span aria-hidden="true">☰</span>
+      <button type="button" class="btn-top-menu" id="btn-admin-menu" onclick="toggleAdminDrawer(true)" title="Menu">
+        <span>☰</span>
+        <span>Menu</span>
       </button>
       <div class="nav-title">JAMIAH NALEEMIAH</div>
     </div>
@@ -3413,4 +3410,982 @@
       try {
         var r1 = await sbClient.from('students')
           .update({ NAME: newName, HOSTEL: newHostel, MONITOR: newMonitor, PASSWORD: newPass })
-          .eq
+          .eq('NAME', oldName);
+        if (r1.error) throw r1.error;
+
+        if (oldName !== newName) {
+          await sbClient.from('attendance').update({ Student_Name: newName }).eq('Student_Name', oldName);
+        }
+        if (oldIndex !== newIndex) {
+          await sbClient.from('photos').update({ Index: newIndex }).eq('Index', oldIndex);
+        }
+
+        closeEditStudentModal();
+        await fetchInitialData(null, true);
+        renderAdminManageStudents();
+        showToast("Student details updated");
+      } catch (err) {
+        showToast(err.message || "Update failed", true);
+      }
+    }
+
+    async function adminMoveStudentToRecycleBin() {
+      if (userRole !== "OWNER" || !editingStudentOriginal) return;
+      var t = Object.assign({}, editingStudentOriginal);
+      closeEditStudentModal();
+      try {
+        await addSoftItem({ type: "student", student: { NAME: t.name }, index: String(t.index).trim(), label: "Student: " + t.name });
+        await fetchInitialData(null, true);
+        renderAdminManageStudents();
+        showToast("Student moved to Recycle Bin");
+      } catch (err) { showToast(err.message || "Failed", true); }
+    }
+
+    async function purgeSoftItem(item) {
+      function ok(r) { if (r.error) throw r.error; }
+      if (item.type === "student") {
+        ok(await sbClient.from('attendance').delete().eq('Student_Name', item.student.NAME));
+        ok(await sbClient.from('photos').delete().eq('Index', item.index));
+        ok(await sbClient.from('students').delete().eq('NAME', item.student.NAME));
+      } else {
+        if (item.prayers.length === 5) ok(await sbClient.from('attendance').delete().in('Date', item.dates));
+        else {
+          var blank = {};
+          item.prayers.forEach(function(p) { blank[p] = "-"; });
+          ok(await sbClient.from('attendance').update(blank).in('Date', item.dates));
+        }
+        ok(await sbClient.from('locks').delete().in('Date', item.dates).in('Prayer', item.prayers));
+        lockRows = {};
+      }
+      ok(await sbClient.from('recycle_bin').delete().eq('bin_id', item.binId));
+    }
+
+    async function openRecycleBinView() {
+      await loadSoftBin();
+      renderRecycleBin();
+      gotoView('v-admin-recycle');
+    }
+
+    function renderRecycleBin() {
+      var box = document.getElementById("box-recycle-bin");
+      var bin = softBin.concat(getRecycleBin());
+      updateRecycleBadge();
+      if (!bin.length) {
+        box.innerHTML = "<p style='text-align:center; padding:18px; color:#cbd5e1; font-size:12px;'>Recycle Bin is empty.</p>";
+        return;
+      }
+      var html = "";
+      bin.forEach(function(item) {
+        html += '<div class="admin-list-row" style="flex-direction:column; align-items:flex-start;">' +
+          '<div style="font-size:11.5px; font-weight:800; color:#ffffff;">' + item.label + '</div>' +
+          '<div style="font-size:9.5px; color:#94a3b8; margin:2px 0 6px 0;">Deleted: ' + item.deletedAt + '</div>' +
+          '<div style="display:flex; gap:6px; width:100%;">' +
+            '<button type="button" class="btn-mini-restore" style="flex:1; justify-content:center;" onclick="restoreRecycleItem(\'' + item.binId + '\')">Restore</button>' +
+            '<button type="button" class="btn-mini-del" style="flex:1; justify-content:center;" onclick="promptPermDeleteRecycleItem(\'' + item.binId + '\')">Delete Forever</button>' +
+          '</div></div>';
+      });
+      box.innerHTML = html;
+    }
+
+    async function restoreRecycleItem(binId) {
+      if (softBin.some(function(x) { return x.binId === binId; })) {
+        var r = await sbClient.from('recycle_bin').delete().eq('bin_id', binId);
+        if (r.error) { showToast(r.error.message, true); return; }
+        await loadSoftBin();
+        await fetchInitialData(null, true);
+        renderRecycleBin();
+        showToast("Restored");
+        return;
+      }
+      var bin = getRecycleBin();
+      var idx = bin.findIndex(function(x) { return x.binId === binId; });
+      if (idx === -1) return;
+      var item = bin[idx];
+      try {
+        if (item.type === "prayer_cells") {
+          var dates = item.rows.map(function(r) { return r.Date; }).sort();
+          var now = await fetchAllRows('attendance', function(q) { return q.gte('Date', dates[0]).lte('Date', dates[dates.length - 1]); });
+          if (now.error) throw now.error;
+          var have = {};
+          now.data.forEach(function(r) { have[r.Date + "|" + r.Student_Name] = r.id; });
+          for (var i = 0; i < item.rows.length; i++) {
+            var old = item.rows[i], vals = {}, id = have[old.Date + "|" + old.Student_Name];
+            item.prayers.forEach(function(p) { vals[p] = old[p] || "-"; });
+            var out;
+            if (id !== undefined) out = await sbClient.from('attendance').update(vals).eq('id', id);
+            else { var copy = Object.assign({}, old); delete copy.id; out = await sbClient.from('attendance').insert([copy]); }
+            if (out.error) throw out.error;
+          }
+          if (item.locks.length) {
+            var lk = await sbClient.from('locks').insert(item.locks.map(function(x) { var c = Object.assign({}, x); delete c.id; return c; }));
+            if (lk.error) throw lk.error;
+          }
+        } else if (item.type === "attendance_rows") {
+          if (item.rows && item.rows.length > 0) {
+            var cleanRows = item.rows.map(function(r) { var c = Object.assign({}, r); delete c.id; return c; });
+            await sbClient.from('attendance').insert(cleanRows);
+          }
+          if (item.locks && item.locks.length > 0) {
+            var cleanLocks = item.locks.map(function(l) { var c = Object.assign({}, l); delete c.id; return c; });
+            await sbClient.from('locks').insert(cleanLocks);
+          }
+        } else if (item.type === "student") {
+          await sbClient.from('students').insert([item.student]);
+          if (item.attendanceRows && item.attendanceRows.length > 0) {
+            var cAtt = item.attendanceRows.map(function(r) { var c = Object.assign({}, r); delete c.id; return c; });
+            await sbClient.from('attendance').insert(cAtt);
+          }
+          if (item.photoData && item.index) {
+            await sbClient.from('photos').insert([{ Index: item.index, PhotoData: item.photoData }]);
+          }
+          await fetchInitialData(null, true);
+        }
+        bin.splice(idx, 1);
+        saveRecycleBin(bin);
+        renderRecycleBin();
+        showToast("Restored to Supabase");
+      } catch (err) {
+        showToast(err.message || "Restore failed", true);
+      }
+    }
+
+    function promptPermDeleteRecycleItem(binId) {
+      openSafeDeleteModal(
+        "DELETE PERMANENTLY",
+        "This item will be removed forever from the Recycle Bin and cannot be restored.",
+        async function() {
+          var soft = softBin.find(function(x) { return x.binId === binId; });
+          if (soft) {
+            try { await purgeSoftItem(soft); } catch (err) { showToast(err.message || "Delete failed", true); return; }
+            await loadSoftBin();
+          }
+          var bin = getRecycleBin().filter(function(x) { return x.binId !== binId; });
+          saveRecycleBin(bin);
+          renderRecycleBin();
+          showToast("Deleted permanently");
+        }
+      );
+    }
+
+    function adminOpenStudentPortal(idxStr) {
+      var found = studentDb.find(function(s) { return String(s.index).trim() === String(idxStr).trim(); });
+      if (!found) return;
+      isAdminViewingStudentProfile = true;
+      showStudentPortal(found);
+    }
+
+    function openTeacherMarkingView() {
+      isSirDirectMarking = true;
+      curMonitor = "TEACHER";
+      curMonitorIndex = "";
+      curHostel = "ALL";
+      document.getElementById("disp-monitor-title").innerText = "ALL HOSTELS (Teacher Direct Mark)";
+      document.getElementById("btn-prayers-back").style.display = "block";
+      refreshAllDateLabels();
+      checkHostelPrayerLock();
+      gotoView('v-prayers');
+    }
+
+    function openTeacherReportView() {
+      gotoView('v-sir');
+      refreshAllDateLabels();
+      doLoadSingleDateReport();
+    }
+
+    var lockRows = {}, pendingLocks = {}, lockSeq = 0;
+
+    function paintPrayerLocks() {
+      var date = String(document.getElementById("inp-date").value || "").trim();
+      var mine = normalizeHostel(curHostel);
+      ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].forEach(function(p) {
+        var el = document.getElementById("pbox-" + p);
+        if (!el) return;
+        var locked = !isSirDirectMarking && !(p === "Dhuhr" && isFridayDate(date)) && (
+          pendingLocks[date + "|" + mine + "|" + p] || pendingLocks[date + "|ALL|" + p] ||
+          (lockRows[date] || []).some(function(l) {
+            var h = normalizeHostel(l.Hostel);
+            return String(l.Status || "").trim().toUpperCase() === "LOCKED" &&
+              String(l.Prayer || "").trim() === p && (h === "ALL" || h === mine);
+          }));
+        el.style.opacity = locked ? "0.32" : "1";
+        el.style.pointerEvents = locked ? "none" : "auto";
+        el.style.border = locked ? "2px solid #ef4444" : "";
+      });
+    }
+
+    async function checkHostelPrayerLock() {
+      var date = String(document.getElementById("inp-date").value || "").trim();
+      paintPrayerLocks();
+      if (!date || isSirDirectMarking) return;
+      var seq = ++lockSeq;
+      try {
+        var res = await sbClient.from('locks').select('*').eq('Date', date);
+        if (seq !== lockSeq || res.error) return;
+        lockRows[date] = res.data || [];
+        paintPrayerLocks();
+      } catch (e) {}
+    }
+
+    function setAllPrayerBoxesLocked(locked) {
+      document.querySelectorAll('.prayer-box').forEach(function(b) {
+        b.style.opacity = locked ? "0.32" : "1";
+        b.style.pointerEvents = locked ? "none" : "auto";
+      });
+    }
+
+    function getDynamicGreeting() {
+      var h = new Date().getHours();
+      return (h >= 4 && h < 12) ? "Good morning," : (h >= 12 && h < 17) ? "Good afternoon," : "Good evening,";
+    }
+
+    function showStudentPortal(s, viewOpts) {
+      if (userRole === "OWNER" && !isAdminViewingStudentProfile) {
+        currentLoggedInIndex = s.index;
+        currentLoggedInStudentObj = s;
+      }
+      document.getElementById("st-greeting-time").innerText = getDynamicGreeting();
+      document.getElementById("st-greeting-name").innerText = s.name.replace(/^[0-9]+[\.\s]+/, "").toUpperCase();
+      document.getElementById("st-index").innerText = s.index;
+      document.getElementById("st-hostel").innerText = s.hostel;
+
+      var backAdminBtn = document.getElementById("btn-back-to-admin-list");
+      if (userRole === "OWNER" && isAdminViewingStudentProfile) {
+        document.getElementById("st-monitor").innerText = "MONITOR: " + (s.monitor || "NOT ASSIGNED");
+        backAdminBtn.style.display = "block";
+      } else if (userRole === "OWNER" || isStudentAMonitor(s)) {
+        document.getElementById("st-monitor").innerText = "HOSTEL MONITOR PORTAL";
+        backAdminBtn.style.display = "none";
+      } else {
+        document.getElementById("st-monitor").innerText = "MONITOR: " + (s.monitor || "NOT ASSIGNED");
+        backAdminBtn.style.display = "none";
+      }
+
+      loadStudentPhoto(s.index, s.name);
+      gotoView('v-student', viewOpts);
+      loadStudentAttendanceDirect(s.name);
+    }
+
+    function applyPercentageStyle(pctValue) {
+      var pctEl = document.getElementById("st-pct");
+      var badgeEl = document.getElementById("st-pct-badge");
+      pctEl.innerText = pctValue + "%";
+      if (pctValue >= 85) {
+        pctEl.style.color = "#4ade80"; badgeEl.className = "status-tag-badge tag-safe"; badgeEl.innerHTML = 'Safe';
+      } else {
+        pctEl.style.color = "#f87171"; badgeEl.className = "status-tag-badge tag-danger"; badgeEl.innerHTML = 'Danger';
+      }
+    }
+
+    async function loadStudentAttendanceDirect(studentName) {
+      var hBox = document.getElementById("box-student-history");
+      hBox.innerHTML = "Loading attendance records...";
+      try {
+        historyName = studentName;
+        var res = await viewRows(function() { return true; }, function() {
+          if (historyName !== studentName || activeViewId !== "v-student") return;
+          document.getElementById("filter-indicator").style.display = "none";
+          loadStudentAttendanceDirect(studentName);
+        });
+        if (res.error) throw res.error;
+        var rows = res.data || [];
+        var history = [], present = 0, absent = 0, sp = 0, lp = 0, total = 0;
+        var cleanTarget = cleanNameForMatch(studentName);
+
+        rows.forEach(function(r) {
+          if (r && r.Student_Name && cleanNameForMatch(r.Student_Name) === cleanTarget) {
+            var dateVal = String(r.Date || "").trim().split("T")[0];
+            var fajr = r.Fajr || "-", dhuhr = isFridayDate(dateVal) ? "الجمعة" : (r.Dhuhr || "-"), asr = r.Asr || "-", maghrib = r.Maghrib || "-", isha = r.Isha || "-";
+            history.push({ date: dateVal, fajr: fajr, dhuhr: dhuhr, asr: asr, maghrib: maghrib, isha: isha });
+            [fajr, r.Dhuhr || "-", asr, maghrib, isha].forEach(function(val) {
+              if (val === 'P') { present++; total++; }
+              else if (val === 'A') { absent++; total++; }
+              else if (val === 'SP') { sp++; }
+              else if (val === 'LP') { lp++; }
+            });
+          }
+        });
+        history.sort(function(a, b) { return b.date.localeCompare(a.date); });
+        applyPercentageStyle(total > 0 ? Math.round((present / total) * 100) : 0);
+        document.getElementById("st-present").innerText = present;
+        document.getElementById("st-absent").innerText = absent;
+        document.getElementById("st-sp-val").innerText = sp;
+        document.getElementById("st-lp-val").innerText = lp;
+        cachedStudentHistory = history;
+        renderStudentHistoryTable(cachedStudentHistory);
+      } catch (err) {
+        hBox.innerHTML = "<p style='font-size:12px; color:#cbd5e1; padding:8px;'>No attendance records found yet.</p>";
+      }
+    }
+
+    function renderStudentHistoryTable(list) {
+      var hBox = document.getElementById("box-student-history");
+      if (!list || list.length === 0) { hBox.innerHTML = "<p style='font-size:12px; color:#cbd5e1; padding:8px;'>No attendance records found yet.</p>"; return; }
+      var html = "<table class='h-table'><tr><th>DATE</th><th>الفجر</th><th>الظهر</th><th>العصر</th><th>المغرب</th><th>العشاء</th></tr>";
+      list.forEach(function(h) {
+        html += "<tr><td><b>" + h.date + "</b></td>" +
+                "<td class='" + getStatusClass(h.fajr) + "'>" + h.fajr + "</td>" +
+                "<td class='" + getStatusClass(h.dhuhr) + "'>" + h.dhuhr + "</td>" +
+                "<td class='" + getStatusClass(h.asr) + "'>" + h.asr + "</td>" +
+                "<td class='" + getStatusClass(h.maghrib) + "'>" + h.maghrib + "</td>" +
+                "<td class='" + getStatusClass(h.isha) + "'>" + h.isha + "</td></tr>";
+      });
+      hBox.innerHTML = html + "</table>";
+    }
+
+    function filterStudentHistory(type) {
+      var ind = document.getElementById("filter-indicator");
+      if (type === 'ALL') { ind.style.display = "none"; renderStudentHistoryTable(cachedStudentHistory); return; }
+      ind.style.display = "inline-block"; ind.innerText = "Filtered: " + type;
+      renderStudentHistoryTable(cachedStudentHistory.filter(function(h) {
+        var vals = [h.fajr, h.dhuhr, h.asr, h.maghrib, h.isha];
+        return type === 'PASS' ? (vals.indexOf('SP') !== -1 || vals.indexOf('LP') !== -1) : vals.indexOf(type) !== -1;
+      }));
+    }
+
+    function getStatusClass(v) {
+      if (v === 'P') return 'val-p';
+      if (v === 'A') return 'val-a';
+      if (v === 'SP') return 'val-sp';
+      if (v === 'LP') return 'val-lp';
+      if (v === 'S') return 'val-s';
+      if (v === 'الجمعة' || v === 'Jummah') return 'val-jummah';
+      return '';
+    }
+
+    function triggerPhotoUpload() {
+      var targetIdx = document.getElementById("st-index").innerText.trim();
+      if (photosMap[targetIdx]) document.getElementById("modal-photo-action").style.display = "flex";
+      else document.getElementById("inp-file").click();
+    }
+    function closePhotoActionModal() { document.getElementById("modal-photo-action").style.display = "none"; }
+    function actionUploadNewPhoto() { closePhotoActionModal(); document.getElementById("inp-file").click(); }
+    async function actionRemovePhoto() {
+      closePhotoActionModal();
+      var idxStr = document.getElementById("st-index").innerText.trim();
+      delete photosMap[idxStr];
+      try { localStorage.removeItem("photo_" + idxStr); } catch (e) {}
+      document.getElementById("st-avatar-container").innerHTML = '<span>S</span>';
+      try {
+        await sbClient.from('photos').delete().eq('Index', idxStr);
+        showToast("Profile photo removed");
+      } catch (e) {
+        showToast("Failed to remove photo", true);
+      }
+    }
+    function handlePhotoChange(event) {
+      var file = event.target.files[0]; if (!file) return;
+      var idxStr = document.getElementById("st-index").innerText.trim();
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        var img = new Image();
+        img.onload = async function() {
+          var canvas = document.createElement("canvas");
+          canvas.width = 250; canvas.height = img.height * (250 / img.width);
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          var comp = canvas.toDataURL("image/jpeg", 0.72);
+          document.getElementById("st-avatar-container").innerHTML = '<img src="' + comp + '" alt="Profile">';
+          photosMap[idxStr] = comp;
+          try { localStorage.setItem("photo_" + idxStr, comp); } catch (err) {}
+          try {
+            await sbClient.from('photos').delete().eq('Index', idxStr);
+            var ins = await sbClient.from('photos').insert([{ Index: idxStr, PhotoData: comp }]);
+            if (ins.error) throw ins.error;
+            showToast("Profile photo updated & synced");
+          } catch (err) {
+            showToast("Photo sync failed: " + (err.message || "Error"), true);
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = "";
+    }
+    function loadStudentPhoto(idx, fullName) {
+      var box = document.getElementById("st-avatar-container");
+      var initial = fullName.replace(/^\d+[\s\.]+/, "").charAt(0).toUpperCase() || "S";
+      var pData = photosMap[idx];
+      if (!pData) { try { pData = localStorage.getItem("photo_" + idx); } catch (e) {} }
+      box.innerHTML = pData ? '<img src="' + pData + '" alt="Profile">' : '<span>' + initial + '</span>';
+    }
+    function triggerTeacherPhotoUpload() { document.getElementById("modal-teacher-photo-action").style.display = "flex"; }
+    function actionUploadNewTeacherPhoto() { document.getElementById("modal-teacher-photo-action").style.display = "none"; document.getElementById("inp-teacher-file").click(); }
+    function actionRemoveTeacherPhoto() { document.getElementById("modal-teacher-photo-action").style.display = "none"; localStorage.removeItem("photo_t_" + currentTeacherKey); loadTeacherPhoto(currentTeacherKey, currentTeacherName); }
+    function handleTeacherPhotoChange(event) {
+      var file = event.target.files[0]; if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(e) {
+        localStorage.setItem("photo_t_" + currentTeacherKey, e.target.result);
+        loadTeacherPhoto(currentTeacherKey, currentTeacherName);
+        showToast("Teacher photo updated");
+      };
+      reader.readAsDataURL(file);
+      event.target.value = "";
+    }
+    function loadTeacherPhoto(tKey, fullName) {
+      var local = localStorage.getItem("photo_t_" + tKey);
+      document.getElementById("teacher-avatar-container").innerHTML = local ? '<img src="' + local + '">' : '<span>' + (fullName.charAt(0) || 'T') + '</span>';
+    }
+
+    async function doLoadSingleDateReport() {
+      updateDateDayLabel("inp-sir-single-date", "disp-single-report-day");
+      var dateVal = document.getElementById("inp-sir-single-date").value;
+      var isFri = isFridayDate(dateVal);
+      var box = document.getElementById("box-single-report");
+      box.innerHTML = "<p style='text-align:center; padding:10px;'>Loading...</p>";
+      try {
+        var res = await viewRows(function(r) { return r.Date === dateVal; }, function() {
+          if (activeViewId === "v-sir") doLoadSingleDateReport();
+        });
+        if (res.error) throw res.error;
+        var map = {};
+        (res.data || []).forEach(function(r) { map[cleanNameForMatch(r.Student_Name)] = r; });
+        currentLoadedSingleReport = [];
+        studentDb.forEach(function(st) {
+          var rec = map[cleanNameForMatch(st.name)];
+          if (rec) currentLoadedSingleReport.push({ name: st.name, fajr: rec.Fajr || "-", dhuhr: isFri ? "الجمعة" : (rec.Dhuhr || "-"), asr: rec.Asr || "-", maghrib: rec.Maghrib || "-", isha: rec.Isha || "-" });
+        });
+        if (!currentLoadedSingleReport.length) { box.innerHTML = "<p style='text-align:center; padding:10px; color:#cbd5e1;'>No records for this date.</p>"; return; }
+        var html = "<div class='report-table-scroll'><table class='report-table'><thead><tr><th class='st-col-th'>STUDENT</th><th class='ar-th'>الفجر</th><th class='ar-th'>الظهر</th><th class='ar-th'>العصر</th><th class='ar-th'>المغرب</th><th class='ar-th'>العشاء</th></tr></thead><tbody>";
+        currentLoadedSingleReport.forEach(function(r) {
+          html += "<tr><td class='st-col-td'>" + r.name + "</td><td class='" + getStatusClass(r.fajr) + "'>" + r.fajr + "</td><td class='" + getStatusClass(r.dhuhr) + "'>" + r.dhuhr + "</td><td class='" + getStatusClass(r.asr) + "'>" + r.asr + "</td><td class='" + getStatusClass(r.maghrib) + "'>" + r.maghrib + "</td><td class='" + getStatusClass(r.isha) + "'>" + r.isha + "</td></tr>";
+        });
+        box.innerHTML = html + "</tbody></table></div>";
+      } catch (e) { box.innerHTML = "<p style='text-align:center; color:#fca5a5;'>Error loading report.</p>"; }
+    }
+
+    async function doLoadRangeReport() {
+      var sDate = document.getElementById("inp-sir-start-date").value;
+      var eDate = document.getElementById("inp-sir-end-date").value;
+      document.getElementById("range-report-wrapper").style.display = "block";
+      document.getElementById("report-range-header").innerText = sDate + " to " + eDate;
+      var box = document.getElementById("box-range-report");
+      box.innerHTML = "<p style='text-align:center; padding:10px;'>Loading...</p>";
+      try {
+        var res = await viewRows(function(r) { return r.Date >= sDate && r.Date <= eDate; }, function() {
+          if (activeViewId === "v-sir" && document.getElementById("range-report-wrapper").style.display === "block") doLoadRangeReport();
+        });
+        if (res.error) throw res.error;
+        var rows = res.data;
+        currentLoadedRangeReport = studentDb.map(function(st) {
+          var p = 0, t = 0, ct = cleanNameForMatch(st.name);
+          rows.forEach(function(r) {
+            if (cleanNameForMatch(r.Student_Name) === ct) {
+              [r.Fajr, isFridayDate(r.Date) ? null : r.Dhuhr, r.Asr, r.Maghrib, r.Isha].forEach(function(v) {
+                if (v === 'P') { p++; t++; } else if (v === 'A') t++;
+              });
+            }
+          });
+          var pct = t > 0 ? Math.round((p / t) * 100) : 0;
+          return { name: st.name, pctNum: pct, percent: pct + "%" };
+        }).sort(function(a, b) { return b.pctNum - a.pctNum; });
+        var html = "<div class='report-table-scroll'><table class='report-table'><thead><tr><th class='st-col-th' style='width:80%;'>STUDENT</th><th style='width:20%;'>%</th></tr></thead><tbody>";
+        currentLoadedRangeReport.forEach(function(r) {
+          html += "<tr><td class='st-col-td'>" + r.name + "</td><td style='color:" + (r.pctNum >= 85 ? "#4ade80" : "#f87171") + ";'>" + r.percent + "</td></tr>";
+        });
+        box.innerHTML = html + "</tbody></table></div>";
+      } catch (e) { box.innerHTML = "<p style='text-align:center; color:#fca5a5;'>Error loading range report.</p>"; }
+    }
+
+    function collapseRangeReport() { document.getElementById("range-report-wrapper").style.display = "none"; }
+
+    function savePdfSmart(doc, filename) {
+      try {
+        if (typeof window.AndroidBridge !== "undefined" && typeof window.AndroidBridge.downloadPdf === "function") {
+          var base64 = doc.output("datauristring");
+          window.AndroidBridge.downloadPdf(base64, filename);
+          showToast("Saving PDF to Downloads...");
+          return;
+        }
+        doc.save(filename);
+        showToast("PDF Downloaded");
+      } catch (err) {
+        try {
+          var blobUrl = doc.output("bloburl");
+          window.open(blobUrl, "_blank");
+          showToast("Opening PDF in Browser...");
+        } catch (e2) {
+          showToast("PDF Download Error", true);
+        }
+      }
+    }
+
+    function downloadSingleDatePDF() {
+      if (!currentLoadedSingleReport || !currentLoadedSingleReport.length) {
+        showToast("No report data to download", true);
+        return;
+      }
+      var dateVal = document.getElementById("inp-sir-single-date").value || "report";
+      var jsPDF = window.jspdf.jsPDF;
+      var doc = new jsPDF();
+      doc.setFontSize(14);
+      doc.text("JAMIAH NALEEMIAH - 4th Year", 14, 15);
+      doc.setFontSize(11);
+      doc.text("Daily Attendance Report: " + dateVal, 14, 22);
+      var rows = currentLoadedSingleReport.map(function(r, i) {
+        return [i + 1, r.name, r.fajr, r.dhuhr === "الجمعة" ? "Jummah" : r.dhuhr, r.asr, r.maghrib, r.isha];
+      });
+      doc.autoTable({
+        startY: 28,
+        head: [["#", "Student Name", "Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"]],
+        body: rows,
+        styles: { fontSize: 9 },
+        headStyles: { fillColor: [24, 10, 52] }
+      });
+      savePdfSmart(doc, "Attendance_" + dateVal + ".pdf");
+    }
+
+    function downloadRangePDF() {
+      if (!currentLoadedRangeReport || !currentLoadedRangeReport.length) {
+        showToast("Load range report first", true);
+        return;
+      }
+      var sDate = document.getElementById("inp-sir-start-date").value || "";
+      var eDate = document.getElementById("inp-sir-end-date").value || "";
+      var jsPDF = window.jspdf.jsPDF;
+      var doc = new jsPDF();
+      doc.setFontSize(14);
+      doc.text("JAMIAH NALEEMIAH - 4th Year", 14, 15);
+      doc.setFontSize(11);
+      doc.text("Range Percentage Report: " + sDate + " to " + eDate, 14, 22);
+      var rows = currentLoadedRangeReport.map(function(r, i) {
+        return [i + 1, r.name, r.percent];
+      });
+      doc.autoTable({
+        startY: 28,
+        head: [["#", "Student Name", "Attendance %"]],
+        body: rows,
+        styles: { fontSize: 9 },
+        headStyles: { fillColor: [24, 10, 52] }
+      });
+      savePdfSmart(doc, "Range_Report_" + sDate + "_to_" + eDate + ".pdf");
+    }
+
+    async function doSelectPrayer(prayerName) {
+      curPrayer = prayerName;
+      document.getElementById("disp-marking-title").innerText = curMonitor + " - " + prayerName + " (" + curHostel + ")";
+      var box = document.getElementById("box-students");
+      box.innerHTML = "<p style='text-align:center; padding:14px;'>Loading students...</p>";
+      gotoView('v-marking');
+
+      if (!isDataLoaded || studentDb.length === 0) await fetchInitialData(null, true);
+      var targetHostel = normalizeHostel(curHostel);
+      var targetMonitorIndex = String(curMonitorIndex || "").trim();
+
+      var filteredStudents = studentDb.filter(function(s) {
+        if (isSirDirectMarking || targetHostel === "ALL") return true;
+        if (targetMonitorIndex && containsIndexToken(s.monitor, targetMonitorIndex)) return true;
+        return normalizeHostel(s.hostel) === targetHostel;
+      });
+      if (!isSirDirectMarking && targetHostel !== "ALL" && targetMonitorIndex) {
+        var own = filteredStudents.filter(function(s) { return containsIndexToken(s.monitor, targetMonitorIndex); });
+        if (own.length > 0) filteredStudents = own;
+      }
+
+      attStatus = {};
+      var html = "";
+      filteredStudents.forEach(function(s, idx) {
+        var sName = s.name;
+        attStatus[sName] = 'A';
+        var initial = sName.replace(/^\d+[\s\.]+/, "").charAt(0).toUpperCase() || "S";
+        var avatarHtml = photosMap[s.index] ? '<div class="st-avatar-mini"><img src="' + photosMap[s.index] + '"></div>' : '<div class="st-avatar-mini">' + initial + '</div>';
+        var esc = sName.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+
+        html += '<div class="student-box st-absent" id="sbox-' + idx + '">' +
+                  '<div class="st-top-row">' +
+                    '<div class="st-info-left">' + avatarHtml + '<span class="st-name-text">' + (idx + 1) + '. ' + sName + '</span></div>' +
+                    '<div style="font-size:10.5px; font-weight:800; color:#fca5a5;" id="status-label-' + idx + '">Absent</div>' +
+                  '</div>' +
+                  '<div style="display:flex; justify-content:flex-end; width:100%;">' +
+                    '<div class="status-btn-group">' +
+                      '<button type="button" class="s-btn active-a" id="btn-a-' + idx + '" onclick="setStudentStatus(\'' + esc + '\', \'A\', ' + idx + ')">A</button>' +
+                      '<button type="button" class="s-btn" id="btn-p-' + idx + '" onclick="setStudentStatus(\'' + esc + '\', \'P\', ' + idx + ')">P</button>' +
+                      '<button type="button" class="s-btn" id="btn-sp-' + idx + '" onclick="setStudentStatus(\'' + esc + '\', \'SP\', ' + idx + ')">SP</button>' +
+                      '<button type="button" class="s-btn" id="btn-lp-' + idx + '" onclick="setStudentStatus(\'' + esc + '\', \'LP\', ' + idx + ')">LP</button>' +
+                      '<button type="button" class="s-btn" id="btn-s-' + idx + '" onclick="setStudentStatus(\'' + esc + '\', \'S\', ' + idx + ')">S</button>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>';
+      });
+      box.innerHTML = html;
+    }
+
+    function setStudentStatus(studentName, status, idx) {
+      attStatus[studentName] = status;
+      var box = document.getElementById("sbox-" + idx);
+      var lbl = document.getElementById("status-label-" + idx);
+      box.className = "student-box";
+      if (status === 'A') { box.classList.add("st-absent"); lbl.innerText = "Absent"; lbl.style.color = "#fca5a5"; }
+      else if (status === 'P') { box.classList.add("st-present"); lbl.innerText = "Present"; lbl.style.color = "#6ee7b7"; }
+      else if (status === 'SP') { box.classList.add("st-sp"); lbl.innerText = "Short Pass"; lbl.style.color = "#fde68a"; }
+      else if (status === 'LP') { box.classList.add("st-lp"); lbl.innerText = "Long Pass"; lbl.style.color = "#ddd6fe"; }
+      else if (status === 'S') { box.classList.add("st-sick"); lbl.innerText = "Sick"; lbl.style.color = "#67e8f9"; }
+
+      ['a', 'p', 'sp', 'lp', 's'].forEach(function(st) {
+        var btn = document.getElementById("btn-" + st + "-" + idx);
+        if (btn) {
+          btn.className = "s-btn";
+          if (st.toUpperCase() === status) btn.classList.add("active-" + st);
+        }
+      });
+    }
+
+    function triggerSavedPopupOnce() {
+      var overlay = document.getElementById("modal-success");
+      overlay.classList.remove("is-animating");
+      overlay.style.display = "flex";
+      void overlay.offsetWidth;
+      overlay.classList.add("is-animating");
+    }
+
+    function doSave() {
+      var dateVal = String(document.getElementById("inp-date").value || "").trim();
+      var prayerName = curPrayer;
+      var hostelName = curHostel;
+      var isTeacherSave = !!isSirDirectMarking;
+      var statusSnapshot = Object.assign({}, attStatus);
+      if (softBin.some(function(x) { return x.type === "prayers" && x.dates.indexOf(dateVal) !== -1 && x.prayers.indexOf(prayerName) !== -1; })) {
+        showCustomAlert("Notice", "This prayer is in the Recycle Bin. Restore it or delete it forever first.");
+        return;
+      }
+
+      var lockHostel = isTeacherSave ? "ALL" : hostelName;
+      var lockKey = dateVal + "|" + normalizeHostel(lockHostel) + "|" + prayerName;
+      pendingLocks[lockKey] = true;
+      paintPrayerLocks();
+      triggerSavedPopupOnce();
+
+      (async function() {
+        try {
+          var resExisting = await sbClient.from('attendance').select('id, Student_Name').eq('Date', dateVal);
+          if (resExisting.error) throw resExisting.error;
+          var existingMap = {};
+          (resExisting.data || []).forEach(function(r) { existingMap[cleanNameForMatch(r.Student_Name)] = r.id; });
+          var updatePromises = [], toInsert = [];
+          for (var sName in statusSnapshot) {
+            var st = statusSnapshot[sName];
+            var eid = existingMap[cleanNameForMatch(sName)];
+            if (eid !== undefined) {
+              var uObj = {}; uObj[prayerName] = st;
+              updatePromises.push(sbClient.from('attendance').update(uObj).eq('id', eid));
+            } else {
+              var nRow = { Date: dateVal, Student_Name: sName, Fajr: "-", Dhuhr: "-", Asr: "-", Maghrib: "-", Isha: "-" };
+              nRow[prayerName] = st;
+              toInsert.push(nRow);
+            }
+          }
+          var results = await Promise.all(updatePromises);
+          if (toInsert.length) results.push(await sbClient.from('attendance').insert(toInsert));
+          var bad = results.find(function(r) { return r && r.error; });
+          if (bad) throw bad.error;
+          var row = { Date: dateVal, Hostel: lockHostel, Prayer: prayerName, Status: "LOCKED" };
+          var lockRes = await sbClient.from('locks').insert([row]);
+          if (lockRes.error) throw lockRes.error;
+          lockSeq++;
+          (lockRows[dateVal] = lockRows[dateVal] || []).push(row);
+          delete pendingLocks[lockKey];
+          syncAttendance();
+        } catch (err) {
+          console.error(err);
+          delete pendingLocks[lockKey];
+          paintPrayerLocks();
+          showToast("Save failed. Please submit again.", true);
+        }
+      })();
+    }
+
+    function closeSuccessModal() {
+      var overlay = document.getElementById("modal-success");
+      overlay.classList.remove("is-animating");
+      overlay.style.display = "none";
+      checkHostelPrayerLock();
+      gotoView('v-prayers', { replace: true });
+    }
+  </script>
+<style>
+  .modal-overlay { overscroll-behavior: contain; }
+  .modal-card { max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px);
+    overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  html.modal-lock, html.modal-lock body { overflow: hidden !important; }
+</style>
+<script>
+/* ===== FIX: APK Back Button Full Guard (வெளியேறாமல் படிப்படியாக Dashboard-க்கு வரும்) ===== */
+(function () {
+  var KEY = "niis_saved_login";
+  var stack = [], cur = null, restoring = false, fromDrawer = false, shown = null, viaDrawer = false, hostelMode = false;
+  var origGoto = gotoView, origShow = showStudentPortal,
+      origLogin = handleLogin, origLogout = doLogout;
+  function $(id) { return document.getElementById(id); }
+
+  ["bnav-o-self", "bnav-m-self", "bnav-s-self"].forEach(function (id) {
+    $(id).querySelector("span").textContent = "Dashboard";
+  });
+  var dash = document.createElement("button");
+  dash.type = "button";
+  dash.className = "drawer-menu-btn";
+  dash.innerHTML = "<span>Dashboard</span><span>➔</span>";
+  dash.onclick = function () { toggleAdminDrawer(false); goHome(); };
+  var drawer = $("admin-side-drawer");
+  drawer.insertBefore(dash, drawer.querySelector(".drawer-menu-btn"));
+
+  function isHome(v) {
+    if (hostelMode) return v === "v-prayers";
+    if (isOwnerBrowsingTeacher || isAdminViewingStudentProfile) return false;
+    return v === (userRole === "TEACHER" ? "v-sir-menu" : "v-student");
+  }
+  function snap(v) {
+    return { v: v, t: isOwnerBrowsingTeacher, k: currentTeacherKey,
+             a: isAdminViewingStudentProfile, d: fromDrawer,
+             s: v === "v-student" ? shown : null };
+  }
+  function key(x) { return [x.v, x.t, x.t ? x.k : "", x.s ? x.s.index : ""].join("|"); }
+  function depth() { return (history.state && history.state.d) || 0; }
+  function push() { try { history.pushState({ g: 1, d: depth() + 1 }, ""); } catch (e) {} }
+  function refillHistoryBuffer() {
+    if (userRole === "GUEST") return;
+    try {
+      for (var i = 0; i < 6; i++) { history.pushState({ g: 1, d: depth() + 1 }, ""); }
+    } catch (e) {}
+  }
+
+  var watcher = null;
+  function armBack() {
+    if (!window.CloseWatcher || watcher || userRole === "GUEST") return;
+    try {
+      watcher = new CloseWatcher();
+      watcher.onclose = function () { watcher = null; window.appBack(); armBack(); };
+    } catch (e) {}
+  }
+  function disarmBack() { if (watcher) { watcher.destroy(); watcher = null; } }
+
+  function applyNav() {
+    if (fromDrawer && !isOwnerBrowsingTeacher) hideAllBottomNavs();
+    $("bnav-m-self").style.display = hostelMode ? "none" : "";
+    if (hostelMode) { $("btn-prayers-back").style.display = "none"; setMonitorNavActive("MARK"); }
+    $("bnav-m-mark").onclick = hostelMode ? goHome : promptDirectMonitorAuth;
+  }
+
+  gotoView = function (v, o) {
+    if (v !== "v-login" && isHome(v)) fromDrawer = false;
+    origGoto(v, Object.assign({}, o, { replace: true }));
+    if (v === "v-login") { stack = []; cur = null; fromDrawer = false; disarmBack(); return; }
+    armBack();
+    refillHistoryBuffer();
+    var s = snap(v);
+    if (!restoring) {
+      if (isHome(v)) stack = [];
+      else if (cur && key(cur) !== key(s)) {
+        if (stack.length && key(stack[stack.length - 1]) === key(s)) stack.pop();
+        else { stack.push(Object.assign({}, cur, { m: viaDrawer })); push(); }
+      }
+    }
+    viaDrawer = false;
+    cur = s;
+    applyNav();
+  };
+
+  showStudentPortal = function (s, o) { shown = s; origShow(s, o); };
+
+  function goHome() {
+    stack = [];
+    isOwnerBrowsingTeacher = false;
+    isAdminViewingStudentProfile = false;
+    fromDrawer = false;
+    if (hostelMode) { refreshAllDateLabels(); checkHostelPrayerLock(); gotoView("v-prayers"); return; }
+    if (userRole === "TEACHER") { gotoView("v-sir-menu"); return; }
+    if (currentLoggedInIndex === "2246") userRole = "OWNER";
+    var me = currentLoggedInStudentObj ||
+      studentDb.find(function (x) { return String(x.index) === currentLoggedInIndex; });
+    if (me) showStudentPortal(me);
+  }
+
+  goBackScreen = function () {
+    toggleAdminDrawer(false);
+    var x = stack.pop();
+    if (!x) { if (cur && !isHome(cur.v)) goHome(); return; }
+    restoring = true;
+    isOwnerBrowsingTeacher = x.t;
+    isAdminViewingStudentProfile = x.a;
+    fromDrawer = x.d;
+    if (x.v === "v-student" && x.s) showStudentPortal(x.s);
+    else if (x.v === "v-sir-menu") loginAsSpecificTeacher(x.k);
+    else gotoView(x.v);
+    if (x.v === "v-prayers") checkHostelPrayerLock();
+    restoring = false;
+    if (isHome(x.v)) stack = [];
+    if (x.m) toggleAdminDrawer(true);
+  };
+
+  returnToOwnerPortal = function () { goHome(); };
+
+  ["openAdminStudentNameList", "openAdminStudentCredsList", "openAdminDataManager",
+   "adminSelectHostelMonitor", "adminOpenTeacherDirect"].forEach(function (n) {
+    var f = window[n];
+    window[n] = function () { fromDrawer = true; viaDrawer = true; return f.apply(this, arguments); };
+  });
+
+  window.appBack = function () {
+    if (userRole === "GUEST") return false;
+    var open = Array.prototype.filter.call(document.querySelectorAll(".modal-overlay"),
+      function (m) { return m.style.display === "flex"; });
+    if (open.length) {
+      if (open[0].id === "modal-success") closeSuccessModal();
+      else open[0].style.display = "none";
+      return true;
+    } else if (drawer.style.display === "block") {
+      toggleAdminDrawer(false);
+      return true;
+    } else if (cur && !isHome(cur.v)) {
+      goBackScreen();
+      return true;
+    }
+    return false;
+  };
+  window.addEventListener("popstate", function () {
+    if (userRole === "GUEST") return;
+    window.appBack();
+    push();
+  });
+  document.addEventListener("touchstart", function () {
+    if (userRole !== "GUEST") { armBack(); if (depth() < 6) refillHistoryBuffer(); }
+  }, { passive: true });
+  document.addEventListener("click", function () {
+    if (userRole === "GUEST") return;
+    armBack();
+    if (depth() < 6) refillHistoryBuffer();
+  }, true);
+
+  var modals = document.querySelectorAll(".modal-overlay");
+  var watch = new MutationObserver(function () {
+    var any = Array.prototype.some.call(modals, function (m) { return m.style.display === "flex"; });
+    document.documentElement.classList.toggle("modal-lock", any);
+  });
+  modals.forEach(function (m) {
+    watch.observe(m, { attributes: true, attributeFilter: ["style"] });
+    m.addEventListener("touchmove", function (e) {
+      if (e.target === m) e.preventDefault();
+    }, { passive: false });
+  });
+
+  function saved() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
+  async function loginHostelMonitor(idx) {
+    var info = OFFICIAL_MONITORS[idx];
+    if (!info) { setLoginError("Your username or password is incorrect."); return; }
+    await loadBlockedUsers();
+    if (isAccountBlocked(idx)) { setLoginError("Your account has been blocked by Admin."); return; }
+    if (!isDataLoaded) await fetchInitialData(null, true);
+    seedPortalHistoryBase();
+    hostelMode = true;
+    userRole = "MONITOR";
+    currentLoggedInIndex = "";
+    currentLoggedInStudentObj = null;
+    isSirDirectMarking = false;
+    curMonitorIndex = idx;
+    curHostel = findHostelForMonitorIndex(idx) || info.hostel;
+    curMonitor = findMonitorNameForIndex(idx);
+    $("disp-monitor-title").innerText = curMonitor + " (" + curHostel + ")";
+    goHome();
+  }
+  function remember(u, p) {
+    try { localStorage.setItem(KEY, JSON.stringify({ u: u, p: p })); } catch (e) {}
+    if (window.PasswordCredential) {
+      navigator.credentials.store(new PasswordCredential({ id: u, password: p })).catch(function () {});
+    }
+  }
+  handleLogin = async function () {
+    var u = $("loginUsername").value.trim(), p = $("loginPassword").value.trim();
+    var s = saved();
+    if (u.toLowerCase() === "monitor") await loginHostelMonitor(p);
+    else await origLogin();
+    if (userRole !== "GUEST" && !(s && s.u === u && s.p === p)) remember(u, p);
+  };
+  doLogout = function () {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    stack = []; cur = null; fromDrawer = false; hostelMode = false;
+    origLogout();
+  };
+  window.addEventListener("load", function () {
+    var s = saved();
+    if (!s) return;
+    $("loginUsername").value = s.u;
+    $("loginPassword").value = s.p;
+    handleLogin();
+  });
+})();
+</script>
+<script>
+/* ===== FIX: Pull-to-Refresh 1-2 சுழற்சி (1.2 வினாடி) சுற்றிவிட்டு மறைந்துவிடும் ===== */
+(function () {
+  var splash = document.getElementById("niis-splash");
+  var _origGoto = window.gotoView;
+  window.gotoView = function (v, o) {
+    if (splash && v !== "v-login") splash.classList.remove("show");
+    return _origGoto.apply(this, arguments);
+  };
+  window.addEventListener("load", function () {
+    setTimeout(function () {
+      if (splash) splash.classList.remove("show");
+    }, 3500);
+  });
+
+  var ptrBox = document.createElement("div");
+  ptrBox.id = "niis-ptr";
+  document.body.appendChild(ptrBox);
+
+  var startY = 0, pulling = false, isRefreshing = false;
+  window.addEventListener("touchstart", function (e) {
+    if (!isRefreshing && window.scrollY <= 0 && document.body.classList.contains("portal-active") && !document.body.classList.contains("drawer-open")) {
+      startY = e.touches[0].clientY;
+      pulling = true;
+    } else {
+      pulling = false;
+    }
+  }, { passive: true });
+
+  window.addEventListener("touchmove", function (e) {
+    if (!pulling || isRefreshing) return;
+    var diff = e.touches[0].clientY - startY;
+    if (diff > 65) {
+      ptrBox.style.top = "14px";
+    }
+  }, { passive: true });
+
+  window.addEventListener("touchend", function (e) {
+    if (!pulling || isRefreshing) return;
+    pulling = false;
+    var diff = (e.changedTouches[0] ? e.changedTouches[0].clientY : startY) - startY;
+    if (diff > 80) {
+      isRefreshing = true;
+      ptrBox.style.top = "14px";
+
+      /* 1.2 வினாடிகளில் (2 சுழற்சி) கண்டிப்பாக மறைந்துவிடும் */
+      var hideTimer = setTimeout(function () {
+        ptrBox.style.top = "-54px";
+        isRefreshing = false;
+      }, 1200);
+
+      try {
+        if (typeof syncAttendance === "function") syncAttendance();
+        if (typeof syncLocks === "function") syncLocks();
+        if (typeof loadBlockedUsers === "function") loadBlockedUsers();
+        if (typeof activeViewId !== "undefined") {
+          if (activeViewId === "v-student" && typeof historyName !== "undefined" && historyName) {
+            loadStudentAttendanceDirect(historyName);
+          } else if (activeViewId === "v-sir") {
+            doLoadSingleDateReport();
+          } else if (activeViewId === "v-prayers") {
+            checkHostelPrayerLock();
+          }
+        }
+      } catch (err) {
+        clearTimeout(hideTimer);
+        ptrBox.style.top = "-54px";
+        isRefreshing = false;
+      }
+    } else {
+      ptrBox.style.top = "-54px";
+    }
+  }, { passive: true });
+})();
+</script>
+</body>
+</html>
