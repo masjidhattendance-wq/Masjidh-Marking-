@@ -1525,25 +1525,8 @@
     .pray-chip input:checked + span { background:linear-gradient(135deg,#ffd15c,#f5b82e 55%,#c9820a); color:#090414; border-color:#ffd15c; }
     .pray-chip input:checked + span::before { content:"✓ "; }
   </style>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
-  <style>
-    html, body { overscroll-behavior-y: contain; }
-    #niis-splash { position:fixed; inset:0; z-index:200000; background:#040b1c; display:none; flex-direction:column; align-items:center; justify-content:center; gap:16px; }
-    #niis-splash img { width:112px; height:112px; border-radius:50%; border:3px solid #f5b82e; }
-    #niis-splash i { width:120px; height:4px; border-radius:4px; background:linear-gradient(90deg,transparent,#f5b82e,transparent) 0 0/60px 4px no-repeat rgba(255,255,255,.12); animation:load 1s linear infinite; }
-    @keyframes load { from { background-position:-60px 0; } to { background-position:120px 0; } }
-    .report-table-scroll { overflow:hidden; }
-    .report-table { min-width:0 !important; }
-    .report-table th, .report-table td { white-space:nowrap; padding-left:3px; padding-right:3px; }
-    #niis-ptr { position:fixed; top:-50px; left:calc(50% - 19px); width:38px; height:38px; border-radius:50%; background:#fff; color:#6d28d9; font-size:24px; line-height:38px; text-align:center; z-index:150000; box-shadow:0 3px 12px rgba(0,0,0,.45); pointer-events:none; }
-    #niis-ptr.spin { animation:ptr .45s linear 2; }
-    @keyframes ptr { to { transform:rotate(360deg); } }
-  </style>
 </head>
 <body>
-  <div id="niis-splash"><img src="https://i.ibb.co/WWcJzsck/1795289576065.jpg" alt=""><i></i></div>
-  <script>try { if (localStorage.getItem("niis_saved_login")) document.getElementById("niis-splash").style.display = "flex"; } catch (e) {}</script>
   <!-- LOGIN VIEW -->
   <div class="login-bg-stage" aria-hidden="true">
     <img src="https://i.ibb.co/BkgQfmK/file-0000000078f88208a4dd3ccadf406555.png" alt="" />
@@ -1603,6 +1586,7 @@
     <div class="nav-bar" id="portal-nav-bar">
       <button type="button" class="btn-top-menu" id="btn-admin-menu" onclick="toggleAdminDrawer(true)" title="Menu">
         <span>☰</span>
+        <span>Menu</span>
       </button>
       <div class="nav-title">JAMIAH NALEEMIAH</div>
     </div>
@@ -1930,11 +1914,6 @@
         </div>
 
         <!-- 4. RECYCLE BIN BUTTON -->
-        <div class="admin-section-box">
-          <div class="admin-section-title"><span>4. Block / Unblock (Teachers &amp; Monitors)</span></div>
-          <div id="adm-block-box"></div>
-        </div>
-
         <button type="button" class="btn-login" style="background:rgba(30,41,59,0.92); color:#fde68a; border-color:rgba(245,184,46,0.5);" onclick="openRecycleBinView()">
           <svg class="ico-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
           <span>Open Recycle Bin (<span id="recycle-count-badge">0</span>)</span>
@@ -2414,12 +2393,12 @@
     }
 
     function pushPortalHistoryBuffer() {
-      
+      try { history.pushState({ portalGuard: true }, ""); } catch (e) {}
     }
 
     function seedPortalHistoryBase() {
       navHistoryStack = [];
-      
+      try { history.pushState({ portalGuard: true, root: true }, ""); } catch (e) {}
     }
 
     function gotoView(vId, options) {
@@ -2701,9 +2680,13 @@
     }
 
     function authenticateUser(u, p) {
-      /* two students can share an index: the password decides which one */
-      var same = studentDb.filter(function(x) { return String(x.index).toLowerCase() === u; });
-      var matched = same.find(function(x) { return String(x.password).trim() === p; }) || same[0] || null;
+      var matched = null;
+      for (var i = 0; i < studentDb.length; i++) {
+        if (String(studentDb[i].index).toLowerCase() === u) {
+          matched = studentDb[i];
+          break;
+        }
+      }
 
       if (!matched) {
         setLoginError("Your username or password is incorrect.");
@@ -3177,7 +3160,7 @@
     async function loadSoftBin() {
       try {
         var res = await sbClient.from('recycle_bin').select('*');
-        if (!res.error) softBin = (res.data || []).map(function(r) { return r.item; }).filter(function(x) { return x.type !== "blocked_users"; })
+        if (!res.error) softBin = (res.data || []).map(function(r) { return r.item; })
           .sort(function(a, b) { return b.binId.localeCompare(a.binId); });
       } catch (e) {}
       updateRecycleBadge();
@@ -3983,13 +3966,16 @@
              s: v === "v-student" ? shown : null };
   }
   function key(x) { return [x.v, x.t, x.t ? x.k : "", x.s ? x.s.index : ""].join("|"); }
-  function push() {}
+  function depth() { return (history.state && history.state.d) || 0; }
+  function push() { try { history.pushState({ g: 1, d: depth() + 1 }, ""); } catch (e) {} }
+  /* Chrome/Android: CloseWatcher receives the phone's Back button directly,
+     so the page is not left. Older browsers and WebViews use history below. */
   var watcher = null;
   function armBack() {
-    if (!window.CloseWatcher || watcher || !need()) return;
+    if (!window.CloseWatcher || watcher || userRole === "GUEST") return;
     try {
       watcher = new CloseWatcher();
-      watcher.onclose = function () { watcher = null; window.appBack(); syncBack(); };
+      watcher.onclose = function () { watcher = null; window.appBack(); armBack(); };
     } catch (e) {}
   }
   function disarmBack() { if (watcher) { watcher.destroy(); watcher = null; } }
@@ -4005,17 +3991,10 @@
     if (v !== "v-login" && isHome(v)) fromDrawer = false;
     origGoto(v, Object.assign({}, o, { replace: true }));
     if (v === "v-login") { stack = []; cur = null; fromDrawer = false; disarmBack(); return; }
+    armBack();
     var s = snap(v);
     if (!restoring) {
       if (isHome(v)) stack = [];
-      else if (tab) {
-        /* bottom bar: Back always returns to the dashboard of this portal */
-        var i = stack.map(function (x) { return x.v; }).lastIndexOf("v-sir-menu");
-        if (!isOwnerBrowsingTeacher) stack = [{ home: true }];
-        else if (v === "v-sir-menu") stack = stack.slice(0, Math.max(i, 0));
-        else if (i >= 0) stack = stack.slice(0, i + 1);
-        else stack.push(Object.assign({}, cur));
-      }
       else if (cur && key(cur) !== key(s)) {
         if (stack.length && key(stack[stack.length - 1]) === key(s)) stack.pop();
         else { stack.push(Object.assign({}, cur, { m: viaDrawer })); push(); }
@@ -4024,7 +4003,6 @@
     viaDrawer = false;
     cur = s;
     applyNav();
-    syncBack();
   };
 
   showStudentPortal = function (s, o) { shown = s; origShow(s, o); };
@@ -4045,7 +4023,6 @@
   goBackScreen = function () {
     toggleAdminDrawer(false);
     var x = stack.pop();
-    if (x && x.home) { goHome(); return; }
     if (!x) { if (cur && !isHome(cur.v)) goHome(); return; }
     restoring = true;
     isOwnerBrowsingTeacher = x.t;
@@ -4071,38 +4048,26 @@
 
   /* ---- Phone Back button ---- */
   window.appBack = function () {
-    var open = openModals();
-    if (!need()) return false;
+    if (userRole === "GUEST") return false;
+    var open = Array.prototype.filter.call(document.querySelectorAll(".modal-overlay"),
+      function (m) { return m.style.display === "flex"; });
     if (open.length) {
-      if (open[0].id === "modal-success") closeSuccessModal(); else open[0].style.display = "none";
+      if (open[0].id === "modal-success") closeSuccessModal();
+      else open[0].style.display = "none";
     } else if (drawer.style.display === "block") toggleAdminDrawer(false);
     else goBackScreen();
     return true;
   };
-  function openModals() {
-    return Array.prototype.filter.call(document.querySelectorAll(".modal-overlay"),
-      function (m) { return m.style.display === "flex"; });
-  }
-  function need() {
-    if (userRole === "GUEST") return 0;
-    return stack.length + (drawer.style.display === "block" ? 1 : 0) + (openModals().length ? 1 : 0);
-  }
-  var rewinding = false;
-  function syncBack() {
-    if (rewinding) return;
-    var n = need(), have = (history.state && history.state.d) || 0;
-    if (n > have) { for (var i = have; i < n; i++) history.pushState({ d: i + 1 }, ""); }
-    else if (n < have) { rewinding = true; history.go(n - have); }
-    if (n) armBack(); else disarmBack();
-  }
+  /* keep spare history entries, so Back always reaches this page and never leaves it */
   window.addEventListener("popstate", function () {
-    if (rewinding) rewinding = false; else window.appBack();
-    syncBack();
+    window.appBack();
+    push();
   });
-  var tab = false;
-  document.addEventListener("click", function (e) { tab = !!e.target.closest(".b-nav-item"); }, true);
-  document.addEventListener("click", function () { syncBack(); tab = false; });
-  new MutationObserver(syncBack).observe(drawer, { attributes: true, attributeFilter: ["style"] });
+  document.addEventListener("click", function () {
+    if (userRole === "GUEST") return;
+    armBack();
+    for (var i = depth(); i < 12; i++) push();
+  }, true);
 
   /* ---- Popup scroll செய்யும்போது பின்னணி நகராது ---- */
   var modals = document.querySelectorAll(".modal-overlay");
@@ -4112,7 +4077,6 @@
   });
   modals.forEach(function (m) {
     watch.observe(m, { attributes: true, attributeFilter: ["style"] });
-    new MutationObserver(syncBack).observe(m, { attributes: true, attributeFilter: ["style"] });
     m.addEventListener("touchmove", function (e) {
       if (e.target === m) e.preventDefault();
     }, { passive: false });
@@ -4154,353 +4118,14 @@
     stack = []; cur = null; fromDrawer = false; hostelMode = false;
     origLogout();
   };
-
-  /* ---- Block / Unblock ---- */
-  var BID = "niis_blocked_users_list", blocked = {}, who = "";
-  try { blocked = JSON.parse(localStorage.getItem("niis_blocked_accounts")) || {}; } catch (e) {}
-  async function loadBlocked() {
-    try {
-      var r = await sbClient.from("recycle_bin").select("*").eq("bin_id", BID);
-      if (r.error) return false;
-      blocked = (r.data[0] && r.data[0].item.map) || {};
-      localStorage.setItem("niis_blocked_accounts", JSON.stringify(blocked));
-      return true;
-    } catch (e) { return false; }
-  }
-  var ACC = [["faleel", "Ash - Sheikh S. H. M. Faleel"], ["arafath", "Ash - Sheikh Dr. Arafath Careem"]]
-    .concat(Object.keys(OFFICIAL_MONITORS).filter(function (k) { return k !== "2246"; })
-      .map(function (k) { return [k, OFFICIAL_MONITORS[k].name + " (" + k + ")"]; }));
-  function renderBlock() {
-    $("adm-block-box").innerHTML = ACC.map(function (a) {
-      var b = blocked[a[0]];
-      return '<div class="admin-list-row"><div style="font-size:11.5px;font-weight:800">' + a[1] +
-        '<div style="font-size:9.5px;color:' + (b ? "#fca5a5" : "#6ee7b7") + '">' + (b ? "BLOCKED" : "ACTIVE") + '</div></div>' +
-        '<button type="button" data-k="' + a[0] + '" class="' + (b ? "btn-mini-restore" : "btn-mini-del") + '">' + (b ? "Unblock" : "Block") + '</button></div>';
-    }).join("");
-  }
-  $("adm-block-box").addEventListener("click", async function (e) {
-    var k = e.target.getAttribute("data-k");
-    if (!k || userRole !== "OWNER") return;
-    if (!(await loadBlocked())) { showToast("No connection", true); return; }
-    var map = Object.assign({}, blocked);
-    if (map[k]) delete map[k]; else map[k] = true;
-    var d = await sbClient.from("recycle_bin").delete().eq("bin_id", BID);
-    var i = d.error ? d : await sbClient.from("recycle_bin").insert([{ bin_id: BID, item: { type: "blocked_users", map: map } }]);
-    if (i.error) showToast("Failed: " + i.error.message, true);
-    await loadBlocked(); renderBlock();
-  });
-  var openMgr = openAdminDataManager;
-  openAdminDataManager = async function () { await loadBlocked(); renderBlock(); return openMgr(); };
-  function refuse() {
-    doLogout();
-    setLoginError("Your account has been blocked by Admin.");
-  }
-  var login2 = handleLogin;
-  handleLogin = async function () {
-    var u = $("loginUsername").value.trim().toLowerCase(), p = $("loginPassword").value.trim();
-    var key = u === "monitor" ? p : u;
-    if (key !== "2246") {
-      await loadBlocked();
-      if (blocked[key]) { refuse(); return; }
-    }
-    await login2();
-    who = userRole === "GUEST" || userRole === "OWNER" ? "" : key;
-  };
-  setInterval(async function () {
-    if (who && !document.hidden && userRole !== "GUEST" && await loadBlocked() && blocked[who]) { who = ""; refuse(); }
-  }, 15000);
-
-  /* ---- Teacher photo shared through Supabase ---- */
-  var TID = { faleel: "900001", arafath: "900002" };
-  loadTeacherPhoto = async function (k, name) {
-    function paint(src) {
-      if (currentTeacherKey === k) $("teacher-avatar-container").innerHTML = src ? '<img src="' + src + '">' : "<span>" + name.charAt(0) + "</span>";
-    }
-    paint(localStorage.getItem("photo_t_" + k));
-    var r = await sbClient.from("photos").select("*").eq("Index", TID[k]);
-    if (r.error) return;
-    var src = r.data[0] && r.data[0].PhotoData;
-    if (src) localStorage.setItem("photo_t_" + k, src); else localStorage.removeItem("photo_t_" + k);
-    paint(src);
-  };
-  async function saveTeacherPhoto(k, src) {
-    var r = await sbClient.from("photos").delete().eq("Index", TID[k]);
-    if (!r.error && src) r = await sbClient.from("photos").insert([{ Index: TID[k], PhotoData: src }]);
-    if (r.error) showToast("Photo sync failed: " + r.error.message, true);
-    else showToast(src ? "Photo saved" : "Photo removed");
-    loadTeacherPhoto(k, currentTeacherName);
-  }
-  handleTeacherPhotoChange = function (ev) {
-    var f = ev.target.files[0], k = currentTeacherKey, img = new Image();
-    if (!f) return;
-    img.onload = function () {
-      var c = document.createElement("canvas");
-      c.width = 250; c.height = img.height * 250 / img.width;
-      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      saveTeacherPhoto(k, c.toDataURL("image/jpeg", 0.72));
-      URL.revokeObjectURL(img.src);
-    };
-    img.src = URL.createObjectURL(f);
-    ev.target.value = "";
-  };
-  actionRemoveTeacherPhoto = function () {
-    $("modal-teacher-photo-action").style.display = "none";
-    saveTeacherPhoto(currentTeacherKey, "");
-  };
-
-  /* ---- PDF ---- */
-  function pdf(name, title, head, body) {
-    if (!window.jspdf) { showToast("PDF library not loaded. Check internet.", true); return; }
-    var doc = new window.jspdf.jsPDF();
-    doc.setFontSize(14); doc.text("JAMIAH NALEEMIAH - 4th Year", 14, 15);
-    doc.setFontSize(10); doc.text(title, 14, 22);
-    doc.autoTable({ startY: 27, head: [head], body: body, theme: "grid",
-      styles: { fontSize: 8.5, cellPadding: 1.6, halign: "center" },
-      columnStyles: { 1: { halign: "left" } }, headStyles: { fillColor: [24, 10, 52] } });
-    if (window.AndroidBridge && window.AndroidBridge.downloadPdf) window.AndroidBridge.downloadPdf(doc.output("datauristring"), name);
-    else if (/; wv\)/.test(navigator.userAgent)) showCustomAlert("PDF", "This APK cannot save files. Open the website in Chrome to download.");
-    else doc.save(name);
-  }
-  downloadSingleDatePDF = function () {
-    var d = $("inp-sir-single-date").value;
-    if (!currentLoadedSingleReport.length) { showToast("No report data", true); return; }
-    pdf("Attendance_" + d + ".pdf", "Daily Attendance: " + d, ["#", "Student", "Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"],
-      currentLoadedSingleReport.map(function (r, i) {
-        return [i + 1, r.name, r.fajr, r.dhuhr === "الجمعة" ? "Jummah" : r.dhuhr, r.asr, r.maghrib, r.isha];
-      }));
-  };
-  downloadRangePDF = function () {
-    var a = $("inp-sir-start-date").value, b = $("inp-sir-end-date").value;
-    if (!currentLoadedRangeReport.length) { showToast("Load the report first", true); return; }
-    pdf("Range_" + a + "_to_" + b + ".pdf", "Percentage Report: " + a + " to " + b, ["#", "Student", "Attendance %"],
-      currentLoadedRangeReport.map(function (r, i) { return [i + 1, r.name, r.percent]; }));
-  };
-
-  /* ---- report table always fits the screen width ---- */
-  function fit() {
-    document.querySelectorAll(".report-table").forEach(function (t) {
-      var w = t.parentNode.clientWidth;
-      if (!w) return;
-      t.style.zoom = 1; t.style.width = "max-content";
-      var natural = t.offsetWidth;
-      if (natural > w) t.style.zoom = (w - 4) / natural; else t.style.width = "100%";
-    });
-  }
-  ["box-single-report", "box-range-report"].forEach(function (id) {
-    new MutationObserver(fit).observe($(id), { childList: true });
-  });
-  window.addEventListener("resize", fit);
-  if (document.fonts) document.fonts.ready.then(fit);
-
-  /* ---- pull to refresh: arrow follows the finger, two turns, gone ---- */
-  var ptr = document.createElement("div"), y0 = null, pull = 0;
-  ptr.id = "niis-ptr"; ptr.textContent = "↻";
-  document.body.appendChild(ptr);
-  function hidePtr() { ptr.className = ""; ptr.style.top = "-50px"; y0 = null; pull = 0; }
-  window.addEventListener("touchstart", function (e) {
-    y0 = window.scrollY <= 0 && userRole !== "GUEST" && !e.target.closest(".modal-overlay, .admin-side-drawer") ? e.touches[0].clientY : null;
-  }, { passive: true });
-  window.addEventListener("touchmove", function (e) {
-    if (y0 === null) return;
-    pull = e.touches[0].clientY - y0;
-    if (pull > 10) { ptr.style.top = Math.min(pull / 2 - 40, 60) + "px"; ptr.style.transform = "rotate(" + pull * 2 + "deg)"; }
-  }, { passive: true });
-  window.addEventListener("touchcancel", hidePtr);
-  window.addEventListener("touchend", function () {
-    if (y0 === null || pull < 110) { hidePtr(); return; }
-    y0 = null; pull = 0;
-    ptr.style.top = "60px"; ptr.className = "spin";
-    setTimeout(hidePtr, 900);
-    fetchInitialData(null, true);
-    syncLocks();
-    syncAttendance().then(function () {
-      if (activeViewId === "v-student" && historyName) loadStudentAttendanceDirect(historyName);
-      else if (activeViewId === "v-sir") doLoadSingleDateReport();
-    });
-  });
-
   window.addEventListener("load", function () {
-    var s = saved(), splash = $("niis-splash");
+    var s = saved();
     if (!s) return;
-    setTimeout(function () { splash.style.display = "none"; }, 8000);
     $("loginUsername").value = s.u;
     $("loginPassword").value = s.p;
-    handleLogin().finally(function () { splash.style.display = "none"; });
+    handleLogin();
   });
 })();
 </script>
-
-<!-- Android WebView compatibility and resilient file/PDF handlers -->
-<style id="android-webview-fixes">
-  html { height:100%; overflow-y:auto; overscroll-behavior-y:contain; }
-  body { min-height:100%; overflow-y:auto; -webkit-overflow-scrolling:touch; touch-action:pan-y; }
-  body.portal-active { min-height:100dvh; height:auto; overflow-y:auto; }
-  .app-wrapper { min-height:100dvh; height:auto; overflow:visible; }
-  .content-area { min-height:0; overflow:visible; }
-  .report-table-scroll, #adm-date-records-box { max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
-  button, input, select, textarea { touch-action:manipulation; }
-  input[type=file] { display:none !important; }
-</style>
-<script>
-(function () {
-  "use strict";
-
-  function niisToast(message, isError) {
-    try {
-      if (typeof showToast === "function") showToast(message, !!isError);
-      else alert(message);
-    } catch (e) { alert(message); }
-  }
-
-  function makeCompressedPhoto(file, maxSide, quality) {
-    return new Promise(function (resolve, reject) {
-      if (!file) return reject(new Error("No image selected."));
-      if (!/^image\//i.test(file.type || "")) return reject(new Error("Please select an image file."));
-      if (file.size > 12 * 1024 * 1024) return reject(new Error("Image is too large. Choose an image below 12 MB."));
-      var reader = new FileReader();
-      reader.onerror = function () { reject(new Error("Could not read the selected image.")); };
-      reader.onload = function () {
-        var img = new Image();
-        img.onerror = function () { reject(new Error("This image format could not be opened.")); };
-        img.onload = function () {
-          var scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-          var canvas = document.createElement("canvas");
-          canvas.width = Math.max(1, Math.round(img.width * scale));
-          canvas.height = Math.max(1, Math.round(img.height * scale));
-          var ctx = canvas.getContext("2d");
-          if (!ctx) return reject(new Error("Image processing is not supported."));
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          try { resolve(canvas.toDataURL("image/jpeg", quality)); }
-          catch (err) { reject(err); }
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
-    });
-  }
-
-  window.handlePhotoChange = async function (event) {
-    var input = event && event.target;
-    var file = input && input.files && input.files[0];
-    if (!file) return;
-    var idx = document.getElementById("st-index");
-    var idxStr = idx ? idx.textContent.trim() : "";
-    try {
-      if (!idxStr) throw new Error("Student profile was not identified. Reopen the profile and try again.");
-      var data = await makeCompressedPhoto(file, 700, 0.72);
-      var avatar = document.getElementById("st-avatar-container");
-      if (avatar) avatar.innerHTML = '<img src="' + data + '" alt="Profile photo">';
-      if (typeof photosMap !== "undefined") photosMap[idxStr] = data;
-      if (!window.sbClient) throw new Error("Database connection is unavailable.");
-      var del = await sbClient.from("photos").delete().eq("Index", idxStr);
-      if (del.error) throw del.error;
-      var ins = await sbClient.from("photos").insert([{ Index: idxStr, PhotoData: data }]);
-      if (ins.error) throw ins.error;
-      niisToast("Profile photo uploaded successfully.");
-    } catch (err) {
-      niisToast("Photo upload failed: " + (err && err.message ? err.message : "Please try again."), true);
-    } finally {
-      if (input) input.value = "";
-    }
-  };
-
-
-  function createPdfTable(doc, head, rows) {
-    if (typeof doc.autoTable === "function") {
-      doc.autoTable({
-        startY: 27, head: [head], body: rows, theme: "grid",
-        styles: { fontSize: 8, cellPadding: 1.5, overflow: "linebreak" },
-        headStyles: { fillColor: [24, 10, 52] },
-        margin: { left: 12, right: 12 }
-      });
-      return;
-    }
-    var y = 30, pageHeight = doc.internal.pageSize.getHeight();
-    var left = 12, widths = (doc.internal.pageSize.getWidth() - 24) / head.length;
-    function row(cells, bold) {
-      var x = left;
-      if (y > pageHeight - 15) { doc.addPage(); y = 18; }
-      doc.setFont("helvetica", bold ? "bold" : "normal");
-      doc.setFontSize(7);
-      cells.forEach(function (cell) {
-        var str = String(cell == null ? "" : cell);
-        var lines = doc.splitTextToSize(str, widths - 3);
-        doc.text(lines.slice(0, 3), x + 1, y);
-        x += widths;
-      });
-      y += 8;
-      doc.setDrawColor(180);
-      doc.line(left, y - 5, doc.internal.pageSize.getWidth() - left, y - 5);
-    }
-    row(head, true);
-    rows.forEach(function (r) { row(r, false); });
-  }
-
-  window.pdf = function (name, title, head, body) {
-    try {
-      if (!window.jspdf || !window.jspdf.jsPDF) {
-        niisToast("PDF component did not load. Check internet and try again.", true);
-        return;
-      }
-      var doc = new window.jspdf.jsPDF({ orientation: head.length > 5 ? "landscape" : "portrait" });
-      doc.setFontSize(13);
-      doc.text("JAMIAH NALEEMIAH - 4th Year", 14, 15);
-      doc.setFontSize(9);
-      doc.text(String(title || "Attendance Report"), 14, 22);
-      createPdfTable(doc, head, body);
-      var safeName = String(name || "Attendance_Report.pdf").replace(/[\\/:*?"<>|]/g, "_");
-      if (!/\.pdf$/i.test(safeName)) safeName += ".pdf";
-      if (window.AndroidBridge && typeof window.AndroidBridge.downloadPdf === "function") {
-        window.AndroidBridge.downloadPdf(doc.output("datauristring"), safeName);
-        niisToast("PDF created. Check your Downloads folder.");
-      } else {
-        doc.save(safeName);
-      }
-    } catch (err) {
-      niisToast("PDF creation failed: " + (err && err.message ? err.message : "Please try again."), true);
-    }
-  };
-
-
-  window.downloadSingleDatePDF = function () {
-    var d = document.getElementById("inp-sir-single-date").value;
-    if (!window.currentLoadedSingleReport || !currentLoadedSingleReport.length) {
-      niisToast("No report data. Load the report first.", true); return;
-    }
-    window.pdf("Attendance_" + d + ".pdf", "Daily Attendance: " + d,
-      ["#", "Student", "Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"],
-      currentLoadedSingleReport.map(function (r, i) {
-        return [i + 1, r.name, r.fajr, r.dhuhr === "الجمعة" ? "Jummah" : r.dhuhr, r.asr, r.maghrib, r.isha];
-      }));
-  };
-  window.downloadRangePDF = function () {
-    var a = document.getElementById("inp-sir-start-date").value;
-    var b = document.getElementById("inp-sir-end-date").value;
-    if (!window.currentLoadedRangeReport || !currentLoadedRangeReport.length) {
-      niisToast("Load the range report first.", true); return;
-    }
-    window.pdf("Range_" + a + "_to_" + b + ".pdf", "Percentage Report: " + a + " to " + b,
-      ["#", "Student", "Attendance %"],
-      currentLoadedRangeReport.map(function (r, i) { return [i + 1, r.name, r.percent]; }));
-  };
-
-  // Ensure native file picker opens from the visible action buttons in Android WebView.
-  window.actionUploadNewPhoto = function () {
-    var modal = document.getElementById("modal-photo-action");
-    var input = document.getElementById("inp-file");
-    if (modal) modal.style.display = "none";
-    if (input) { input.value = ""; input.click(); }
-    else niisToast("Photo picker is unavailable in this app.", true);
-  };
-  window.actionUploadNewTeacherPhoto = function () {
-    var modal = document.getElementById("modal-teacher-photo-action");
-    var input = document.getElementById("inp-teacher-file");
-    if (modal) modal.style.display = "none";
-    if (input) { input.value = ""; input.click(); }
-    else niisToast("Photo picker is unavailable in this app.", true);
-  };
-})();
-</script>
-
 </body>
 </html>
