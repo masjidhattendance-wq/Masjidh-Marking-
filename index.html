@@ -48,7 +48,6 @@
     body.drawer-open {
       overflow: hidden !important;
       height: 100vh !important;
-      touch-action: none;
     }
 
     body.drawer-open .bottom-nav-bar {
@@ -67,9 +66,7 @@
       justify-content: center;
       gap: 20px;
     }
-    #niis-splash.show {
-      display: flex;
-    }
+    #niis-splash.show { display: flex; }
     #niis-splash img {
       width: 112px;
       height: 112px;
@@ -103,10 +100,7 @@
     }
 
     /* Primary Login Mode */
-    body:not(.portal-active) {
-      background-color: var(--navy-deep);
-    }
-
+    body:not(.portal-active) { background-color: var(--navy-deep); }
     .login-bg-stage {
       position: fixed;
       inset: 0;
@@ -115,15 +109,7 @@
       overflow: hidden;
       background-color: var(--navy-deep);
     }
-
-    .login-bg-stage img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center;
-      display: block;
-    }
-
+    .login-bg-stage img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
     .login-bg-tint {
       position: fixed;
       inset: 0;
@@ -131,7 +117,6 @@
       pointer-events: none;
       background: linear-gradient(180deg, rgba(4, 11, 28, 0.14) 0%, rgba(4, 11, 28, 0.28) 100%);
     }
-
     .login-shell {
       position: relative;
       z-index: 2;
@@ -142,14 +127,7 @@
       justify-content: center;
       padding: 16px;
     }
-
-    #v-login {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
+    #v-login { width: 100%; display: flex; align-items: center; justify-content: center; }
     .login-card {
       width: 100%;
       max-width: 460px;
@@ -163,20 +141,10 @@
       padding: 26px 22px;
       color: #ffffff;
     }
-
     @media (min-width: 768px) {
-      .login-card {
-        max-width: 520px;
-        padding: 34px 36px;
-      }
+      .login-card { max-width: 520px; padding: 34px 36px; }
     }
-
-    .logo-badge-wrap {
-      display: flex;
-      justify-content: center;
-      margin-bottom: 14px;
-    }
-
+    .logo-badge-wrap { display: flex; justify-content: center; margin-bottom: 14px; }
     .logo-badge {
       width: 118px;
       height: 118px;
@@ -189,22 +157,8 @@
       overflow: hidden;
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.62);
     }
-
-    .logo-badge img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center;
-      border-radius: 50%;
-      transform: scale(1.06);
-      display: block;
-    }
-
-    .header-stack {
-      text-align: center;
-      margin-bottom: 18px;
-    }
-
+    .logo-badge img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; transform: scale(1.06); display: block; }
+    .header-stack { text-align: center; margin-bottom: 18px; }
     .bismillah-calligraphy {
       font-family: "Aref Ruqaa", "Amiri", serif;
       font-size: clamp(1.7rem, 4vw, 2.3rem);
@@ -213,7 +167,6 @@
       text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
       margin-bottom: 4px;
     }
-
     .title-prayer-marking {
       font-size: clamp(0.92rem, 2.1vw, 1.18rem);
       font-weight: 800;
@@ -222,7 +175,6 @@
       text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
       text-transform: uppercase;
     }
-
     .title-institution {
       font-size: clamp(1.1rem, 2.5vw, 1.42rem);
       font-weight: 800;
@@ -232,29 +184,9 @@
       margin-top: 2px;
       text-transform: uppercase;
     }
-
-    .title-year {
-      font-size: clamp(0.9rem, 1.8vw, 1.02rem);
-      font-weight: 700;
-      color: #f1f5f9;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
-      margin-top: 2px;
-    }
-
-    .login-form-group {
-      margin-bottom: 14px;
-    }
-
-    .form-label {
-      display: block;
-      font-size: 0.82rem;
-      font-weight: 700;
-      letter-spacing: 0.6px;
-      margin-bottom: 6px;
-      text-transform: uppercase;
-      color: var(--gold);
-    }
-
+    .title-year { font-size: clamp(0.9rem, 1.8vw, 1.02rem); font-weight: 700; color: #f1f5f9; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8); margin-top: 2px; }
+    .login-form-group { margin-bottom: 14px; }
+    .form-label { display: block; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.6px; margin-bottom: 6px; text-transform: uppercase; color: var(--gold); }
     .login-card .input-control {
       width: 100%;
       padding: 12px 14px;
@@ -266,49 +198,12 @@
       font-weight: 600;
       outline: none;
     }
-
-    .login-card .input-control::placeholder {
-      color: rgba(255, 255, 255, 0.78);
-    }
-
-    .login-card .input-control:focus {
-      background: var(--glass-input-focus);
-      border-color: var(--gold);
-    }
-
-    .password-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .password-wrap .input-control {
-      padding-right: 46px;
-    }
-
-    .eye-btn {
-      position: absolute;
-      right: 10px;
-      background: transparent;
-      border: none;
-      color: #ffffff;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 6px;
-    }
-
-    .eye-btn svg {
-      width: 20px;
-      height: 20px;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
+    .login-card .input-control::placeholder { color: rgba(255, 255, 255, 0.78); }
+    .login-card .input-control:focus { background: var(--glass-input-focus); border-color: var(--gold); }
+    .password-wrap { position: relative; display: flex; align-items: center; }
+    .password-wrap .input-control { padding-right: 46px; }
+    .eye-btn { position: absolute; right: 10px; background: transparent; border: none; color: #ffffff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 6px; }
+    .eye-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .btn-login-pro {
       width: 100%;
       padding: 14px 20px;
@@ -322,36 +217,12 @@
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
       cursor: pointer;
     }
-
-    .btn-login-pro:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
-    }
-
-    .login-plain-error {
-      margin-top: 12px;
-      color: #ff4d4d;
-      font-size: 0.9rem;
-      font-weight: 700;
-      text-align: center;
-      min-height: 20px;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
-    }
+    .btn-login-pro:disabled { opacity: 0.65; cursor: not-allowed; }
+    .login-plain-error { margin-top: 12px; color: #ff4d4d; font-size: 0.9rem; font-weight: 700; text-align: center; min-height: 20px; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9); }
 
     /* Post-Login Portal Mode */
-    body.portal-active {
-      background-color: var(--purple-bg);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    body.portal-active .login-bg-stage,
-    body.portal-active .login-bg-tint,
-    body.portal-active .login-shell {
-      display: none !important;
-    }
-
+    body.portal-active { background-color: var(--purple-bg); display: flex; flex-direction: column; align-items: center; }
+    body.portal-active .login-bg-stage, body.portal-active .login-bg-tint, body.portal-active .login-shell { display: none !important; }
     .portal-fixed-bg {
       display: none;
       position: fixed;
@@ -368,11 +239,7 @@
       background-position: center center;
       background-size: cover;
     }
-
-    body.portal-active .portal-fixed-bg {
-      display: block;
-    }
-
+    body.portal-active .portal-fixed-bg { display: block; }
     .app-wrapper {
       display: none;
       width: 100%;
@@ -385,11 +252,7 @@
       position: relative;
       z-index: 2;
     }
-
-    body.portal-active .app-wrapper {
-      display: flex;
-    }
-
+    body.portal-active .app-wrapper { display: flex; }
     .nav-bar {
       width: 100%;
       display: flex;
@@ -403,12 +266,7 @@
       top: 0;
       z-index: 900;
     }
-
-    .nav-bar.has-admin-menu {
-      justify-content: flex-start;
-      gap: 14px;
-    }
-
+    .nav-bar.has-admin-menu { justify-content: flex-start; gap: 14px; }
     .btn-top-menu {
       display: none;
       align-items: center;
@@ -422,24 +280,8 @@
       font-weight: 800;
       cursor: pointer;
     }
-
-    .nav-title {
-      font-size: 14px;
-      font-weight: 800;
-      letter-spacing: 1.2px;
-      color: #fbbf24;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
-    }
-
-    .content-area {
-      width: 100%;
-      padding: 14px 10px 20px 10px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
+    .nav-title { font-size: 14px; font-weight: 800; letter-spacing: 1.2px; color: #fbbf24; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55); }
+    .content-area { width: 100%; padding: 14px 10px 20px 10px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; }
     .card {
       background: var(--glass-surface);
       border: 1.5px solid var(--glass-border-purple);
@@ -450,33 +292,11 @@
       max-width: 405px;
       margin: 0 auto 12px auto;
       color: #ffffff;
-      transform: translateZ(0);
     }
-
-    .form-group {
-      margin-bottom: 14px;
-      text-align: left;
-      width: 100%;
-      position: relative;
-    }
-
-    .card label, .modal-card label {
-      font-weight: 800;
-      color: #fde68a;
-      display: block;
-      margin-bottom: 5px;
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .card input[type="text"],
-    .card input[type="password"],
-    .card input[type="date"],
-    .card select,
-    .modal-card input[type="text"],
-    .modal-card input[type="password"],
-    .modal-card select {
+    .form-group { margin-bottom: 14px; text-align: left; width: 100%; position: relative; }
+    .card label, .modal-card label { font-weight: 800; color: #fde68a; display: block; margin-bottom: 5px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .card input[type="text"], .card input[type="password"], .card input[type="date"], .card select,
+    .modal-card input[type="text"], .modal-card input[type="password"], .modal-card select {
       width: 100%;
       padding: 11px 12px;
       border: 1.5px solid var(--glass-border-soft);
@@ -487,139 +307,33 @@
       outline: none;
       background: rgba(14, 6, 30, 0.72);
     }
-
-    .card input[type="date"] {
-      color-scheme: dark;
-    }
-
-    .card input:focus, .modal-card input:focus, .card select:focus, .modal-card select:focus {
-      border-color: var(--gold);
-      background: rgba(20, 9, 42, 0.88);
-    }
-
-    .date-row-flex {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .date-day-badge {
-      flex-shrink: 0;
-      padding: 11px 12px;
-      border-radius: 12px;
-      background: rgba(245, 184, 46, 0.18);
-      border: 1.5px solid rgba(245, 184, 46, 0.52);
-      color: #fde68a;
-      font-size: 12px;
-      font-weight: 800;
-      min-width: 98px;
-      text-align: center;
-    }
-
-    .nav-svg {
-      width: 18px;
-      height: 18px;
-      display: block;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      margin-bottom: 3px;
-    }
-
-    .stat-svg {
-      width: 14px;
-      height: 14px;
-      display: block;
-      stroke: currentColor;
-      fill: none;
-      stroke-width: 2.2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
+    .card input[type="date"] { color-scheme: dark; }
+    .card input:focus, .modal-card input:focus, .card select:focus, .modal-card select:focus { border-color: var(--gold); background: rgba(20, 9, 42, 0.88); }
+    .date-row-flex { display: flex; align-items: center; gap: 8px; }
+    .date-day-badge { flex-shrink: 0; padding: 11px 12px; border-radius: 12px; background: rgba(245, 184, 46, 0.18); border: 1.5px solid rgba(245, 184, 46, 0.52); color: #fde68a; font-size: 12px; font-weight: 800; min-width: 98px; text-align: center; }
+    .nav-svg { width: 18px; height: 18px; display: block; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 3px; }
+    .stat-svg { width: 14px; height: 14px; display: block; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
     .btn-login {
-      width: 100%;
-      padding: 13px;
+      width: 100%; padding: 13px;
       background: linear-gradient(135deg, #ffd15c 0%, #f5b82e 50%, #c9820a 100%);
-      color: #090414;
-      border: 1px solid rgba(255, 245, 200, 0.7);
-      border-radius: 12px;
-      font-size: 13.5px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
-      margin-top: 6px;
-      letter-spacing: 0.5px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+      color: #090414; border: 1px solid rgba(255, 245, 200, 0.7);
+      border-radius: 12px; font-size: 13.5px; font-weight: 800; cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35); margin-top: 6px; letter-spacing: 0.5px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
-
     .btn-danger {
-      width: 100%;
-      padding: 11px 12px;
+      width: 100%; padding: 11px 12px;
       background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
-      color: #ffffff;
-      border: 1px solid rgba(254, 202, 202, 0.38);
-      border-radius: 12px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      margin-top: 6px;
-      letter-spacing: 0.4px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+      color: #ffffff; border: 1px solid rgba(254, 202, 202, 0.38);
+      border-radius: 12px; font-size: 12px; font-weight: 800; cursor: pointer;
+      margin-top: 6px; letter-spacing: 0.4px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
+    .btn-mini-edit { background: rgba(245, 184, 46, 0.18); border: 1px solid rgba(245, 184, 46, 0.55); color: #fde68a; border-radius: 8px; padding: 5px 10px; font-size: 11px; font-weight: 800; cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; }
+    .btn-mini-del { background: rgba(220, 38, 38, 0.24); border: 1px solid rgba(248, 113, 113, 0.55); color: #fca5a5; border-radius: 8px; padding: 5px 10px; font-size: 11px; font-weight: 800; cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px; }
+    .btn-mini-restore { background: rgba(16, 185, 129, 0.22); border: 1px solid rgba(52, 211, 153, 0.55); color: #86efac; border-radius: 8px; padding: 5px 10px; font-size: 11px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
 
-    .btn-mini-edit {
-      background: rgba(245, 184, 46, 0.18);
-      border: 1px solid rgba(245, 184, 46, 0.55);
-      color: #fde68a;
-      border-radius: 8px;
-      padding: 5px 10px;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-      flex-shrink: 0;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .btn-mini-del {
-      background: rgba(220, 38, 38, 0.24);
-      border: 1px solid rgba(248, 113, 113, 0.55);
-      color: #fca5a5;
-      border-radius: 8px;
-      padding: 5px 10px;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-      flex-shrink: 0;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .btn-mini-restore {
-      background: rgba(16, 185, 129, 0.22);
-      border: 1px solid rgba(52, 211, 153, 0.55);
-      color: #86efac;
-      border-radius: 8px;
-      padding: 5px 10px;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
+    /* Hero / Profile Card with Smooth Zoom */
     .modern-hero-card {
       background-color: #1c093b;
       background-image: linear-gradient(135deg, rgba(16, 5, 34, 0.86) 0%, rgba(36, 11, 74, 0.82) 55%, rgba(15, 5, 32, 0.9) 100%), url("https://i.ibb.co/GKCMF0J/background-luxury-modern-3d-gradient-abstract-purple-color-343694-2755.jpg");
@@ -635,828 +349,249 @@
       text-align: left;
       position: relative;
       border: 1.5px solid rgba(245, 184, 46, 0.55);
-      transform: translateZ(0);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+      cursor: pointer;
     }
-
-    .teacher-wide-hero {
-      padding: 19px 16px;
-      border-radius: 24px;
+    .modern-hero-card.zoom-active {
+      transform: scale(1.045);
+      box-shadow: 0 22px 44px rgba(0, 0, 0, 0.68), 0 0 18px rgba(245, 184, 46, 0.38);
+      z-index: 25;
     }
-
-    .hero-top-flex {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 10px;
-    }
-
+    .teacher-wide-hero { padding: 19px 16px; border-radius: 24px; }
+    .hero-top-flex { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
     .avatar-wrapper {
       position: relative;
       width: 66px;
       height: 66px;
       cursor: pointer;
       flex-shrink: 0;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
-
+    .avatar-wrapper.zoom-active {
+      transform: scale(1.22);
+      z-index: 30;
+    }
     .hero-avatar {
-      width: 66px;
-      height: 66px;
-      border-radius: 50%;
-      border: 2px solid #fbbf24;
-      background: rgba(12, 4, 26, 0.88);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 24px;
-      font-weight: 800;
-      color: #ffffff;
-      overflow: hidden;
+      width: 66px; height: 66px; border-radius: 50%; border: 2px solid #fbbf24;
+      background: rgba(12, 4, 26, 0.88); display: flex; align-items: center; justify-content: center;
+      font-size: 24px; font-weight: 800; color: #ffffff; overflow: hidden;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
     }
-
-    .hero-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
+    .hero-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .camera-badge {
-      position: absolute;
-      bottom: 0;
-      right: 0;
-      background: #f5b82e;
-      color: #090414;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      position: absolute; bottom: 0; right: 0; background: #f5b82e; color: #090414;
+      width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
       border: 1.5px solid #ffffff;
     }
-
-    .hero-text-block {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .hero-greeting-sub {
-      font-size: 10.5px;
-      color: #e9d5ff;
-      font-weight: 600;
-    }
-
-    .hero-student-name {
-      font-size: 15.5px;
-      font-weight: 800;
-      color: #ffffff;
-      line-height: 1.22;
-      text-transform: uppercase;
-    }
-
-    .hero-pills-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      margin-top: 3px;
-    }
-
+    .hero-text-block { display: flex; flex-direction: column; gap: 2px; }
+    .hero-greeting-sub { font-size: 10.5px; color: #e9d5ff; font-weight: 600; }
+    .hero-student-name { font-size: 15.5px; font-weight: 800; color: #ffffff; line-height: 1.22; text-transform: uppercase; }
+    .hero-pills-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 3px; }
     .modern-pill {
-      background: rgba(12, 4, 28, 0.76);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      padding: 3px 7px;
-      border-radius: 8px;
-      font-size: 10px;
-      font-weight: 700;
-      color: #ffffff;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
+      background: rgba(12, 4, 28, 0.76); border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 3px 7px; border-radius: 8px; font-size: 10px; font-weight: 700; color: #ffffff;
+      display: inline-flex; align-items: center; gap: 4px;
     }
-
     .modern-monitor-pill {
-      background: rgba(12, 4, 28, 0.8);
-      border: 1px solid rgba(251, 191, 36, 0.48);
-      color: #fde68a;
-      width: 100%;
-      padding: 6px 8px;
-      border-radius: 10px;
-      font-size: 10px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 5px;
+      background: rgba(12, 4, 28, 0.8); border: 1px solid rgba(251, 191, 36, 0.48);
+      color: #fde68a; width: 100%; padding: 6px 8px; border-radius: 10px; font-size: 10px;
+      font-weight: 700; display: flex; align-items: center; gap: 5px;
     }
+    .photo-hint-text { font-size: 8.5px; color: #f3e8ff; text-align: center; margin-top: 5px; font-weight: 600; }
 
-    .photo-hint-text {
-      font-size: 8.5px;
-      color: #f3e8ff;
-      text-align: center;
-      margin-top: 5px;
-      font-weight: 600;
-    }
-
+    /* Stat Cards Grid: Equal Compact Cards + Full Width MORE */
     .att-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
+      gap: 9px;
       width: 100%;
       margin-bottom: 12px;
+      align-items: stretch;
     }
-
     .stat-card {
       background: var(--glass-surface);
       border-radius: 14px;
-      padding: 10px 9px;
+      padding: 11px 10px;
       border: 1px solid var(--glass-border-soft);
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
-      text-align: left;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
       cursor: pointer;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
-      transform: translateZ(0);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+      position: relative;
     }
-
+    .stat-card.zoom-active {
+      transform: scale(1.06);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.55), 0 0 14px rgba(245, 184, 46, 0.42);
+      border-color: rgba(245, 184, 46, 0.85) !important;
+      z-index: 20;
+    }
+    .stat-card-more {
+      grid-column: span 2;
+      padding: 10px 10px;
+    }
     .stat-card-header {
       display: flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
-      margin-bottom: 4px;
+      margin-bottom: 6px;
       width: 100%;
     }
+    .stat-icon { width: 24px; height: 24px; border-radius: 7px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .stat-label { font-size: 9.5px; font-weight: 800; color: #e2e8f0; text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat-val { font-size: 20px; font-weight: 800; color: #ffffff; width: 100%; text-align: center; }
+    .pct-status-row { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 2px; width: 100%; }
+    .status-tag-badge { display: inline-flex; align-items: center; gap: 3px; font-size: 9.5px; font-weight: 800; padding: 2px 7px; border-radius: 6px; }
+    .tag-safe { color: #86efac; background: rgba(34, 197, 94, 0.22); border: 1px solid rgba(74, 222, 128, 0.45); }
+    .tag-danger { color: #fca5a5; background: rgba(239, 68, 68, 0.24); border: 1px solid rgba(248, 113, 113, 0.5); }
 
-    .stat-icon {
-      width: 24px;
-      height: 24px;
-      border-radius: 7px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .stat-label {
-      font-size: 9px;
-      font-weight: 800;
-      color: #e2e8f0;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-
-    .stat-val {
-      font-size: 17px;
-      font-weight: 800;
-      color: #ffffff;
-    }
-
-    .pct-status-row {
-      display: flex;
-      align-items: center;
+    .gate-pass-row-3 {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       gap: 6px;
       margin-top: 2px;
     }
-
-    .status-tag-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      font-size: 9.5px;
-      font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 6px;
-    }
-
-    .tag-safe {
-      color: #86efac;
-      background: rgba(34, 197, 94, 0.22);
-      border: 1px solid rgba(74, 222, 128, 0.45);
-    }
-
-    .tag-danger {
-      color: #fca5a5;
-      background: rgba(239, 68, 68, 0.24);
-      border: 1px solid rgba(248, 113, 113, 0.5);
-    }
-
-    .gate-pass-lines {
-      width: 100%;
+    .gate-pass-pill {
       display: flex;
       flex-direction: column;
-      gap: 3px;
-      margin-top: 2px;
-    }
-
-    .gate-pass-line {
-      display: flex;
-      justify-content: space-between;
       align-items: center;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 6px;
-      background: rgba(15, 7, 34, 0.52);
+      justify-content: center;
+      padding: 6px 4px;
+      border-radius: 9px;
+      background: rgba(15, 7, 34, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.12);
     }
+    .gate-pass-pill span:first-child { font-size: 9.5px; font-weight: 700; opacity: 0.92; }
+    .gate-pass-pill span:last-child { font-size: 14px; font-weight: 800; margin-top: 2px; }
 
     .bottom-nav-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 60px;
-      background: rgba(18, 8, 40, 0.94);
-      border-top: 1.5px solid rgba(245, 184, 46, 0.38);
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
-      z-index: 99999;
-      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.42);
-      max-width: 440px;
-      margin: 0 auto;
+      position: fixed; bottom: 0; left: 0; right: 0; height: 60px;
+      background: rgba(18, 8, 40, 0.94); border-top: 1.5px solid rgba(245, 184, 46, 0.38);
+      display: flex; justify-content: space-around; align-items: center;
+      z-index: 99999; box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.42);
+      max-width: 440px; margin: 0 auto;
     }
-
-    .b-nav-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      color: #94a3b8;
-      font-size: 9.5px;
-      font-weight: 700;
-      cursor: pointer;
-      flex: 1;
-      height: 100%;
-      transition: color 0.14s ease;
-    }
-
-    .b-nav-item.active {
-      color: #fbbf24;
-    }
-
+    .b-nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; color: #94a3b8; font-size: 9.5px; font-weight: 700; cursor: pointer; flex: 1; height: 100%; transition: color 0.14s ease; }
+    .b-nav-item.active { color: #fbbf24; }
     .teacher-photo-card {
-      width: 100%;
-      padding: 14px 13px;
-      margin-bottom: 10px;
-      border-radius: 16px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: rgba(24, 9, 50, 0.84);
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
-      border: 1.5px solid rgba(245, 184, 46, 0.36);
-      color: #ffffff;
+      width: 100%; padding: 14px 13px; margin-bottom: 10px; border-radius: 16px;
+      display: flex; align-items: center; gap: 12px; background: rgba(24, 9, 50, 0.84);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28); border: 1.5px solid rgba(245, 184, 46, 0.36); color: #ffffff;
     }
-
-    .prayer-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      margin-top: 10px;
-      width: 100%;
-    }
-
+    .prayer-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 10px; width: 100%; }
     .prayer-box {
       background: linear-gradient(145deg, rgba(107, 33, 168, 0.65) 0%, rgba(46, 16, 101, 0.84) 100%);
-      border: 1.5px solid rgba(245, 184, 46, 0.55);
-      padding: 16px 10px;
-      border-radius: 16px;
-      text-align: center;
-      cursor: pointer;
-      font-weight: 800;
-      color: #ffffff;
-      font-size: 14.5px;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36);
-      transition: transform 0.12s ease;
+      border: 1.5px solid rgba(245, 184, 46, 0.55); padding: 16px 10px; border-radius: 16px;
+      text-align: center; cursor: pointer; font-weight: 800; color: #ffffff; font-size: 14.5px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36); transition: transform 0.12s ease;
     }
-
-    .prayer-box:active {
-      transform: scale(0.96);
-    }
-
-    .prayer-box.jummah-box {
-      background: linear-gradient(145deg, rgba(120, 53, 15, 0.68) 0%, rgba(59, 7, 100, 0.82) 100%);
-      border-color: rgba(251, 191, 36, 0.72);
-      cursor: default;
-    }
-
-    .prayer-ar {
-      font-family: 'Amiri', serif;
-      font-size: 20px;
-      font-weight: bold;
-      color: #fbbf24;
-      display: block;
-      margin-top: 3px;
-    }
-
+    .prayer-box:active { transform: scale(0.96); }
+    .prayer-box.jummah-box { background: linear-gradient(145deg, rgba(120, 53, 15, 0.68) 0%, rgba(59, 7, 100, 0.82) 100%); border-color: rgba(251, 191, 36, 0.72); cursor: default; }
+    .prayer-ar { font-family: 'Amiri', serif; font-size: 20px; font-weight: bold; color: #fbbf24; display: block; margin-top: 3px; }
     .student-box {
-      background: rgba(127, 29, 29, 0.56);
-      border: 1.5px solid rgba(248, 113, 113, 0.62);
-      border-radius: 14px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      width: 100%;
-      color: #fecaca;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
-      transform: translateZ(0);
+      background: rgba(127, 29, 29, 0.56); border: 1.5px solid rgba(248, 113, 113, 0.62);
+      border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; display: flex; flex-direction: column;
+      gap: 6px; width: 100%; color: #fecaca; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
     }
-
     .st-present { background: rgba(6, 78, 59, 0.64); color: #a7f3d0; border-color: rgba(52, 211, 153, 0.65); }
     .st-absent { background: rgba(127, 29, 29, 0.56); color: #fecaca; border-color: rgba(248, 113, 113, 0.65); }
     .st-sp { background: rgba(120, 53, 15, 0.62); color: #fde68a; border-color: rgba(251, 191, 36, 0.65); }
     .st-lp { background: rgba(76, 29, 149, 0.65); color: #ddd6fe; border-color: rgba(167, 139, 250, 0.65); }
     .st-sick { background: rgba(14, 116, 144, 0.62); color: #cffafe; border-color: rgba(34, 211, 238, 0.65); }
-
-    .st-top-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      width: 100%;
-      gap: 6px;
-    }
-
-    .st-info-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      max-width: 72%;
-    }
-
-    .st-name-text {
-      font-size: 11px;
-      font-weight: 800;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      color: #ffffff;
-    }
-
-    .st-avatar-mini {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      background: rgba(15, 7, 34, 0.78);
-      color: #fde68a;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 10px;
-      overflow: hidden;
-      border: 1.5px solid #fbbf24;
-      flex-shrink: 0;
-    }
-
-    .st-avatar-mini img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .status-btn-group {
-      display: flex;
-      gap: 3px;
-      background: rgba(10, 5, 22, 0.64);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      padding: 3px;
-      border-radius: 8px;
-    }
-
-    .s-btn {
-      border: none;
-      padding: 6px 8px;
-      border-radius: 6px;
-      font-size: 10.5px;
-      font-weight: 800;
-      cursor: pointer;
-      background: transparent;
-      color: #e2e8f0;
-    }
-
+    .st-top-row { display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 6px; }
+    .st-info-left { display: flex; align-items: center; gap: 8px; max-width: 72%; }
+    .st-name-text { font-size: 11px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #ffffff; }
+    .st-avatar-mini { width: 26px; height: 26px; border-radius: 50%; background: rgba(15, 7, 34, 0.78); color: #fde68a; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 10px; overflow: hidden; border: 1.5px solid #fbbf24; flex-shrink: 0; }
+    .st-avatar-mini img { width: 100%; height: 100%; object-fit: cover; }
+    .status-btn-group { display: flex; gap: 3px; background: rgba(10, 5, 22, 0.64); border: 1px solid rgba(255, 255, 255, 0.16); padding: 3px; border-radius: 8px; }
+    .s-btn { border: none; padding: 6px 8px; border-radius: 6px; font-size: 10.5px; font-weight: 800; cursor: pointer; background: transparent; color: #e2e8f0; }
     .s-btn.active-a { background: #dc2626; color: #ffffff; }
     .s-btn.active-p { background: #16a34a; color: #ffffff; }
     .s-btn.active-sp { background: #d97706; color: #ffffff; }
     .s-btn.active-lp { background: #7c3aed; color: #ffffff; }
     .s-btn.active-s { background: #0891b2; color: #ffffff; }
-
-    .btn-back {
-      background: rgba(255, 255, 255, 0.15);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      padding: 12px;
-      border-radius: 12px;
-      width: 100%;
-      margin-top: 8px;
-      font-weight: 800;
-      cursor: pointer;
-      letter-spacing: 0.5px;
-      font-size: 13px;
-    }
-
-    .btn-pdf {
-      background: linear-gradient(135deg, rgba(124, 58, 237, 0.9) 0%, rgba(180, 83, 9, 0.94) 100%);
-      color: #ffffff;
-      border: 1px solid rgba(245, 184, 46, 0.5);
-      padding: 12px;
-      border-radius: 12px;
-      width: 100%;
-      margin-top: 8px;
-      font-weight: 800;
-      cursor: pointer;
-      letter-spacing: 0.5px;
-      font-size: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .btn-img-dl {
-      background: linear-gradient(135deg, #059669 0%, #047857 100%);
-      color: #ffffff;
-      border: 1px solid rgba(52, 211, 153, 0.65);
-      padding: 12px;
-      border-radius: 12px;
-      width: 100%;
-      margin-top: 8px;
-      font-weight: 800;
-      cursor: pointer;
-      letter-spacing: 0.5px;
-      font-size: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .history-card {
-      background: var(--glass-surface);
-      border-radius: 18px;
-      padding: 12px 10px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
-      border: 1.5px solid var(--glass-border-soft);
-      width: 100%;
-      margin-bottom: 12px;
-      color: #ffffff;
-      transform: translateZ(0);
-    }
-
-    .h-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 10.5px;
-      text-align: center;
-      margin-top: 4px;
-      color: #ffffff;
-    }
-
-    .h-table th {
-      background: rgba(88, 28, 135, 0.72);
-      color: #fde68a;
-      padding: 6px 2px;
-      font-weight: 700;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-    }
-
-    .h-table td {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      padding: 5px 2px;
-      font-weight: 700;
-    }
-
+    .btn-back { background: rgba(255, 255, 255, 0.15); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.28); padding: 12px; border-radius: 12px; width: 100%; margin-top: 8px; font-weight: 800; cursor: pointer; letter-spacing: 0.5px; font-size: 13px; }
+    .btn-pdf { background: linear-gradient(135deg, rgba(124, 58, 237, 0.9) 0%, rgba(180, 83, 9, 0.94) 100%); color: #ffffff; border: 1px solid rgba(245, 184, 46, 0.5); padding: 12px; border-radius: 12px; width: 100%; margin-top: 8px; font-weight: 800; cursor: pointer; letter-spacing: 0.5px; font-size: 12px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-img-dl { background: linear-gradient(135deg, #059669 0%, #047857 100%); color: #ffffff; border: 1px solid rgba(52, 211, 153, 0.65); padding: 12px; border-radius: 12px; width: 100%; margin-top: 8px; font-weight: 800; cursor: pointer; letter-spacing: 0.5px; font-size: 12px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .history-card { background: var(--glass-surface); border-radius: 18px; padding: 12px 10px; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35); border: 1.5px solid var(--glass-border-soft); width: 100%; margin-bottom: 12px; color: #ffffff; }
+    .h-table { width: 100%; border-collapse: collapse; font-size: 10.5px; text-align: center; margin-top: 4px; color: #ffffff; }
+    .h-table th { background: rgba(88, 28, 135, 0.72); color: #fde68a; padding: 6px 2px; font-weight: 700; border: 1px solid rgba(255, 255, 255, 0.18); }
+    .h-table td { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.16); padding: 5px 2px; font-weight: 700; }
     .val-p { color: #4ade80; font-weight: 800; }
     .val-a { color: #f87171; font-weight: 800; }
     .val-sp { color: #fbbf24; font-weight: 800; }
     .val-lp { color: #c084fc; font-weight: 800; }
     .val-s { color: #22d3ee; font-weight: 800; }
     .val-jummah { color: #fde68a; font-family: 'Amiri', serif; font-size: 11px; font-weight: 700; }
-
-    .report-table-scroll {
-      width: 100%;
-      overflow-x: hidden;
-      margin-top: 8px;
-      background: rgba(15, 7, 34, 0.65);
-      border: 1.5px solid rgba(245, 184, 46, 0.32);
-      border-radius: 12px;
-    }
-
-    .report-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 9.2px;
-      color: #ffffff;
-      table-layout: fixed;
-    }
-
-    .report-table th {
-      background: rgba(88, 28, 135, 0.76);
-      color: #fde68a;
-      padding: 5px 2px;
-      font-weight: 800;
-      text-align: center;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      white-space: nowrap !important;
-      overflow: hidden;
-    }
-
-    .report-table th.ar-th {
-      font-family: 'Amiri', serif;
-      font-size: 11.5px;
-      font-weight: bold;
-      width: 11%;
-    }
-
-    .report-table th.st-col-th {
-      width: 45%;
-      text-align: left;
-      padding-left: 5px;
-    }
-
-    .report-table td {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      padding: 5px 2px;
-      text-align: center;
-      font-weight: 700;
-      white-space: nowrap !important;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .report-table td.st-col-td {
-      text-align: left;
-      padding-left: 5px;
-      white-space: nowrap !important;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .report-table-scroll { width: 100%; overflow-x: hidden; margin-top: 8px; background: rgba(15, 7, 34, 0.65); border: 1.5px solid rgba(245, 184, 46, 0.32); border-radius: 12px; }
+    .report-table { width: 100%; border-collapse: collapse; font-size: 9.2px; color: #ffffff; table-layout: fixed; }
+    .report-table th { background: rgba(88, 28, 135, 0.76); color: #fde68a; padding: 5px 2px; font-weight: 800; text-align: center; border: 1px solid rgba(255, 255, 255, 0.18); white-space: nowrap !important; overflow: hidden; }
+    .report-table th.ar-th { font-family: 'Amiri', serif; font-size: 11.5px; font-weight: bold; width: 11%; }
+    .report-table th.st-col-th { width: 45%; text-align: left; padding-left: 5px; }
+    .report-table td { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.15); padding: 5px 2px; text-align: center; font-weight: 700; white-space: nowrap !important; overflow: hidden; text-overflow: ellipsis; }
+    .report-table td.st-col-td { text-align: left; padding-left: 5px; white-space: nowrap !important; overflow: hidden; text-overflow: ellipsis; }
 
     /* Admin Matte Drawer */
-    .drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(4, 2, 12, 0.72);
-      z-index: 95000;
-      display: none;
-      touch-action: none;
-    }
-
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(4, 2, 12, 0.72); z-index: 95000; display: none; }
     .admin-side-drawer {
-      position: fixed;
-      top: 0;
-      left: 0;
-      bottom: 0;
-      width: 78%;
-      max-width: 310px;
-      background: #1b1429;
-      border-right: 1.5px solid rgba(245, 184, 46, 0.45);
-      box-shadow: 14px 0 38px rgba(0, 0, 0, 0.65);
-      z-index: 96000;
-      padding: 18px 14px 28px 14px;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      display: none;
-      color: #ffffff;
+      position: fixed; top: 0; left: 0; bottom: 0; width: 78%; max-width: 310px;
+      background: #1b1429; border-right: 1.5px solid rgba(245, 184, 46, 0.45);
+      box-shadow: 14px 0 38px rgba(0, 0, 0, 0.65); z-index: 96000;
+      padding: 18px 14px 28px 14px; overflow-y: auto; display: none; color: #ffffff;
     }
+    .drawer-header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.14); }
+    .drawer-title { font-size: 13px; font-weight: 800; color: #fde68a; letter-spacing: 0.6px; }
+    .drawer-close-btn { background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); color: #ffffff; border-radius: 8px; padding: 4px 9px; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .drawer-menu-btn { width: 100%; padding: 12px 12px; border-radius: 12px; background: #261d38; border: 1px solid rgba(255, 255, 255, 0.16); color: #ffffff; font-size: 12px; font-weight: 800; text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .drawer-menu-btn:hover { border-color: #fbbf24; color: #fde68a; }
+    .drawer-sub-panel { display: none; margin: -2px 0 10px 0; padding: 8px; border-radius: 12px; background: #140e20; border: 1px solid rgba(245, 184, 46, 0.28); }
+    .drawer-sub-item { width: 100%; padding: 9px 10px; border-radius: 10px; background: #231a34; border: 1px solid rgba(255, 255, 255, 0.12); color: #f8fafc; font-size: 11.5px; font-weight: 700; text-align: left; cursor: pointer; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .drawer-sub-item:last-child { margin-bottom: 0; }
+    .admin-list-row { padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .admin-student-click { cursor: pointer; }
+    .admin-student-click:hover { border-color: #fbbf24; background: rgba(245, 184, 46, 0.14); }
+    .admin-section-box { background: rgba(14, 6, 30, 0.62); border: 1px solid rgba(245, 184, 46, 0.35); border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+    .admin-section-title { font-size: 11.5px; font-weight: 800; color: #fde68a; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.4px; display: flex; align-items: center; gap: 6px; }
+    .cred-meta { font-size: 10.5px; color: #e2e8f0; margin-top: 3px; font-weight: 700; }
+    .cred-pill { display: inline-block; padding: 2px 7px; border-radius: 6px; background: rgba(245, 184, 46, 0.16); border: 1px solid rgba(245, 184, 46, 0.35); color: #fde68a; font-size: 10.5px; font-weight: 800; margin-right: 6px; }
 
-    .drawer-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 12px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-    }
-
-    .drawer-title {
-      font-size: 13px;
-      font-weight: 800;
-      color: #fde68a;
-      letter-spacing: 0.6px;
-    }
-
-    .drawer-close-btn {
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      color: #ffffff;
-      border-radius: 8px;
-      padding: 4px 9px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .drawer-menu-btn {
-      width: 100%;
-      padding: 12px 12px;
-      border-radius: 12px;
-      background: #261d38;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      color: #ffffff;
-      font-size: 12px;
-      font-weight: 800;
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 8px;
-    }
-
-    .drawer-menu-btn:hover {
-      border-color: #fbbf24;
-      color: #fde68a;
-    }
-
-    .drawer-sub-panel {
-      display: none;
-      margin: -2px 0 10px 0;
-      padding: 8px;
-      border-radius: 12px;
-      background: #140e20;
-      border: 1px solid rgba(245, 184, 46, 0.28);
-    }
-
-    .drawer-sub-item {
-      width: 100%;
-      padding: 9px 10px;
-      border-radius: 10px;
-      background: #231a34;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      color: #f8fafc;
-      font-size: 11.5px;
-      font-weight: 700;
-      text-align: left;
-      cursor: pointer;
-      margin-bottom: 6px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .drawer-sub-item:last-child {
-      margin-bottom: 0;
-    }
-
-    .admin-list-row {
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .admin-student-click {
-      cursor: pointer;
-    }
-
-    .admin-student-click:hover {
-      border-color: #fbbf24;
-      background: rgba(245, 184, 46, 0.14);
-    }
-
-    .admin-section-box {
-      background: rgba(14, 6, 30, 0.62);
-      border: 1px solid rgba(245, 184, 46, 0.35);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 12px;
-    }
-
-    .admin-section-title {
-      font-size: 11.5px;
-      font-weight: 800;
-      color: #fde68a;
-      margin-bottom: 8px;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .cred-meta {
-      font-size: 10.5px;
-      color: #e2e8f0;
-      margin-top: 3px;
-      font-weight: 700;
-    }
-
-    .cred-pill {
-      display: inline-block;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: rgba(245, 184, 46, 0.16);
-      border: 1px solid rgba(245, 184, 46, 0.35);
-      color: #fde68a;
-      font-size: 10.5px;
-      font-weight: 800;
-      margin-right: 6px;
-    }
-
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(6, 2, 16, 0.72);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 100000;
-      padding: 14px;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-    }
-
+    /* Modals with Smooth Zoom on Tap */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(6, 2, 16, 0.72); display: none; align-items: center; justify-content: center; z-index: 100000; padding: 14px; overflow-y: auto; }
     .modal-card {
-      background: rgba(25, 11, 52, 0.96);
-      border: 1.5px solid rgba(245, 184, 46, 0.55);
-      border-radius: 20px;
-      padding: 20px 16px;
-      width: 100%;
-      max-width: 340px;
-      color: #ffffff;
-      text-align: center;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
-      max-height: calc(100dvh - 40px);
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      -webkit-overflow-scrolling: touch;
+      background: rgba(25, 11, 52, 0.96); border: 1.5px solid rgba(245, 184, 46, 0.55);
+      border-radius: 20px; padding: 20px 16px; width: 100%; max-width: 340px;
+      color: #ffffff; text-align: center; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      max-height: calc(100dvh - 40px); overflow-y: auto;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     }
-
+    .modal-card.zoom-active { transform: scale(1.045); }
     html.modal-lock, html.modal-lock body { overflow: hidden !important; }
-
-    .toast-bar {
-      position: fixed;
-      bottom: 72px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(16, 185, 129, 0.95);
-      color: #ffffff;
-      padding: 10px 18px;
-      border-radius: 12px;
-      font-size: 12px;
-      font-weight: 800;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
-      z-index: 120000;
-      display: none;
-      max-width: 90%;
-      text-align: center;
-    }
-
-    .saved-white-card {
-      background: #ffffff;
-      color: #065f46;
-      border-radius: 22px;
-      padding: 22px 20px 18px 20px;
-      width: 100%;
-      max-width: 245px;
-      text-align: center;
-      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.58);
-      border: 2px solid #22c55e;
-    }
-
-    .saved-ring-wrap {
-      position: relative;
-      width: 86px;
-      height: 86px;
-      margin: 0 auto 8px auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
+    .toast-bar { position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%); background: rgba(16, 185, 129, 0.95); color: #ffffff; padding: 10px 18px; border-radius: 12px; font-size: 12px; font-weight: 800; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5); z-index: 120000; display: none; max-width: 90%; text-align: center; }
+    .saved-white-card { background: #ffffff; color: #065f46; border-radius: 22px; padding: 22px 20px 18px 20px; width: 100%; max-width: 245px; text-align: center; box-shadow: 0 20px 44px rgba(0, 0, 0, 0.58); border: 2px solid #22c55e; }
+    .saved-ring-wrap { position: relative; width: 86px; height: 86px; margin: 0 auto 8px auto; display: flex; align-items: center; justify-content: center; }
     .saved-ring-svg { position: absolute; inset: 0; width: 86px; height: 86px; }
     .saved-ring-circle { fill: none; stroke: #16a34a; stroke-width: 4.2; stroke-linecap: round; stroke-dasharray: 214; stroke-dashoffset: 214; transform: rotate(-90deg); transform-origin: 43px 43px; }
     .saved-ring-arrow { fill: none; stroke: #16a34a; stroke-width: 4.2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
     .saved-check-svg { position: relative; width: 38px; height: 38px; z-index: 2; }
     .saved-check-path { fill: none; stroke: #16a34a; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 34; stroke-dashoffset: 34; }
-
     .modal-overlay.is-animating .saved-ring-circle { animation: drawFullCircle 0.65s ease-out forwards; }
     .modal-overlay.is-animating .saved-ring-arrow { animation: showArrowOnce 0.65s ease-out forwards; }
     .modal-overlay.is-animating .saved-check-path { animation: drawCheckmark 0.32s ease-out 0.52s forwards; }
-
     @keyframes drawFullCircle { 0% { stroke-dashoffset: 214; } 100% { stroke-dashoffset: 26; } }
     @keyframes showArrowOnce { 0% { opacity: 0; } 75% { opacity: 0; } 100% { opacity: 1; } }
     @keyframes drawCheckmark { 0% { stroke-dashoffset: 34; } 100% { stroke-dashoffset: 0; } }
-
     .saved-white-text { font-size: 17px; font-weight: 800; letter-spacing: 1.4px; color: #16a34a; margin-bottom: 12px; }
     .saved-ok-btn { width: 100%; padding: 9px 14px; border-radius: 11px; border: none; background: #16a34a; color: #ffffff; font-size: 13px; font-weight: 800; letter-spacing: 0.8px; cursor: pointer; }
-
     .modal-btn-row { display: flex; gap: 8px; margin-top: 12px; }
     .modal-btn-ok { flex: 1; padding: 9px; background: linear-gradient(135deg, #ffd15c 0%, #f5b82e 55%, #c9820a 100%); color: #090414; border: none; border-radius: 10px; font-weight: 800; cursor: pointer; font-size: 12.5px; }
     .modal-btn-cancel { flex: 1; padding: 9px; background: rgba(255, 255, 255, 0.16); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 10px; font-weight: 800; cursor: pointer; font-size: 12.5px; }
-
     .prayer-edit-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; margin-bottom: 6px; }
     .prayer-edit-label { font-size: 12px; font-weight: 800; color: #fde68a; }
-
     .ico-sm { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
     .pray-chips { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:8px; }
     .card .pray-chip { margin:0; cursor:pointer; }
@@ -1466,14 +601,14 @@
     .pray-chip input:checked + span { background:linear-gradient(135deg,#ffd15c,#f5b82e 55%,#c9820a); color:#090414; border-color:#ffd15c; }
     .pray-chip input:checked + span::before { content:"✓ "; }
 
-    /* Standard Material Pull-to-Refresh Spinner */
+    /* Chrome-Style Pull-to-Refresh Spinner (Spins ONLY after release) */
     @keyframes niisPtrSpin {
       from { transform: rotate(0deg); }
       to { transform: rotate(360deg); }
     }
     #niis-ptr {
       position: fixed;
-      top: -60px;
+      top: -64px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 150000;
@@ -1484,18 +619,25 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: top 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
       pointer-events: none;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.38);
+      transition: top 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease;
     }
-    #niis-ptr::before {
-      content: "";
+    #niis-ptr.dragging {
+      transition: none;
+    }
+    #niis-ptr svg {
       width: 22px;
       height: 22px;
-      border: 3px solid #e2e8f0;
-      border-top-color: #180a34;
-      border-radius: 50%;
-      animation: niisPtrSpin 0.7s linear infinite;
+      stroke: #180a34;
+      fill: none;
+      stroke-width: 2.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform 0.1s linear;
+    }
+    #niis-ptr.is-spinning svg {
+      animation: niisPtrSpin 0.72s linear infinite;
     }
 
     .acc-status-badge { font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 6px; letter-spacing: 0.4px; display: inline-block; margin-top: 3px; }
@@ -1504,7 +646,7 @@
   </style>
 </head>
 <body>
-  <!-- Splash Screen: Gold Animated Bar (No Text) -->
+  <!-- Splash Screen: Gold Animated Bar -->
   <div id="niis-splash">
     <img src="https://i.ibb.co/WWcJzsck/1795289576065.jpg" alt="Jamiah Naleemiah Logo" />
     <div class="gold-loader-track"><div class="gold-loader-bar"></div></div>
@@ -1584,9 +726,9 @@
     <div class="content-area">
       <!-- STUDENT / MONITOR / ADMIN SELF VIEW -->
       <div id="v-student" style="display:none; width:100%;">
-        <div class="modern-hero-card">
+        <div class="modern-hero-card" id="st-profile-card" onclick="toggleProfileCardZoom(event)">
           <div class="hero-top-flex">
-            <div class="avatar-wrapper" onclick="triggerPhotoUpload()">
+            <div class="avatar-wrapper" id="st-avatar-wrap" onclick="handleAvatarTap(event)">
               <div class="hero-avatar" id="st-avatar-container">
                 <span id="st-avatar-text">S</span>
               </div>
@@ -1617,7 +759,7 @@
         </div>
 
         <div class="att-grid">
-          <div class="stat-card" style="border-bottom: 3.5px solid #10b981;" onclick="filterStudentHistory('ALL')">
+          <div class="stat-card" id="scard-ALL" style="border-bottom: 3.5px solid #10b981;" onclick="toggleStatCardFilter('ALL', this)">
             <div class="stat-card-header">
               <div class="stat-icon" style="background:rgba(16, 185, 129, 0.22); color:#6ee7b7;">
                 <svg class="stat-svg" viewBox="0 0 24 24"><path d="M3 3v18h18"></path><path d="M18 17V9"></path><path d="M13 17V5"></path><path d="M8 17v-3"></path></svg>
@@ -1625,12 +767,12 @@
               <span class="stat-label">ATTENDANCE</span>
             </div>
             <div class="pct-status-row">
-              <div class="stat-val" id="st-pct">--%</div>
+              <div class="stat-val" id="st-pct" style="width:auto;">--%</div>
               <span class="status-tag-badge" id="st-pct-badge"></span>
             </div>
           </div>
 
-          <div class="stat-card" style="border-bottom: 3.5px solid #34d399;" onclick="filterStudentHistory('P')">
+          <div class="stat-card" id="scard-P" style="border-bottom: 3.5px solid #34d399;" onclick="toggleStatCardFilter('P', this)">
             <div class="stat-card-header">
               <div class="stat-icon" style="background:rgba(52, 211, 153, 0.22); color:#a7f3d0;">
                 <svg class="stat-svg" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
@@ -1640,7 +782,7 @@
             <div class="stat-val" id="st-present" style="color:#a7f3d0;">--</div>
           </div>
 
-          <div class="stat-card" style="border-bottom: 3.5px solid #f87171;" onclick="filterStudentHistory('A')">
+          <div class="stat-card" id="scard-A" style="grid-column: span 1; border-bottom: 3.5px solid #f87171;" onclick="toggleStatCardFilter('A', this)">
             <div class="stat-card-header">
               <div class="stat-icon" style="background:rgba(248, 113, 113, 0.22); color:#fca5a5;">
                 <svg class="stat-svg" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
@@ -1650,23 +792,23 @@
             <div class="stat-val" id="st-absent" style="color:#fca5a5;">--</div>
           </div>
 
-          <div class="stat-card" style="border-bottom: 3.5px solid #c084fc;" onclick="filterStudentHistory('MORE')">
+          <div class="stat-card stat-card-more" id="scard-MORE" style="border-bottom: 3.5px solid #c084fc;" onclick="toggleStatCardFilter('MORE', this)">
             <div class="stat-card-header">
               <div class="stat-icon" style="background:rgba(192, 132, 252, 0.22); color:#e9d5ff;">
                 <svg class="stat-svg" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"></rect><line x1="3" y1="10" x2="21" y2="10"></line></svg>
               </div>
               <span class="stat-label">MORE</span>
             </div>
-            <div class="gate-pass-lines">
-              <div class="gate-pass-line" style="color:#fde68a;">
+            <div class="gate-pass-row-3">
+              <div class="gate-pass-pill" style="color:#fde68a;">
                 <span>Short Pass</span>
                 <span id="st-sp-val">--</span>
               </div>
-              <div class="gate-pass-line" style="color:#ddd6fe;">
+              <div class="gate-pass-pill" style="color:#ddd6fe;">
                 <span>Long Pass</span>
                 <span id="st-lp-val">--</span>
               </div>
-              <div class="gate-pass-line" style="color:#67e8f9;">
+              <div class="gate-pass-pill" style="color:#67e8f9;">
                 <span>Sick</span>
                 <span id="st-sick-val">--</span>
               </div>
@@ -1737,9 +879,9 @@
 
       <!-- TEACHER DASHBOARD VIEW -->
       <div id="v-sir-menu" class="card" style="display:none; max-width: 420px; width: 96%;">
-        <div class="modern-hero-card teacher-wide-hero" style="margin-bottom: 14px;">
+        <div class="modern-hero-card teacher-wide-hero" style="margin-bottom: 14px;" onclick="toggleTeacherProfileZoom(event)">
           <div class="hero-top-flex">
-            <div class="avatar-wrapper" onclick="triggerTeacherPhotoUpload()">
+            <div class="avatar-wrapper" onclick="event.stopPropagation(); triggerTeacherPhotoUpload()">
               <div class="hero-avatar" id="teacher-avatar-container">
                 <span>T</span>
               </div>
@@ -2084,7 +1226,7 @@
 
   <!-- MODALS -->
   <div id="modal-edit-att-row" class="modal-overlay">
-    <div class="modal-card" style="text-align:left; max-width:340px;">
+    <div class="modal-card" style="text-align:left; max-width:340px;" onclick="toggleModalZoom(this, event)">
       <h3 style="font-size:13.5px; font-weight:800; color:#fde68a; margin-bottom:4px; text-align:center;" id="edt-att-student-name">Student Name</h3>
       <p style="font-size:10.5px; color:#cbd5e1; text-align:center; margin-bottom:12px;" id="edt-att-date-lbl">Date</p>
       <div id="edt-att-prayers-container"></div>
@@ -2096,7 +1238,7 @@
   </div>
 
   <div id="modal-edit-student" class="modal-overlay">
-    <div class="modal-card" style="text-align:left; max-width:340px;">
+    <div class="modal-card" style="text-align:left; max-width:340px;" onclick="toggleModalZoom(this, event)">
       <h3 style="font-size:14px; font-weight:800; color:#fde68a; margin-bottom:10px; text-align:center;">EDIT STUDENT DETAILS</h3>
       <div class="form-group" style="margin-bottom:8px;">
         <label>Index Number</label>
@@ -2172,7 +1314,7 @@
     </div>
   </div>
 
-  <div id="modal-photo-action" class="modal-overlay">
+  <div id="modal-photo-action" class="modal-overlay" onclick="if(event.target===this) closePhotoActionModal()">
     <div class="modal-card" style="border-color:rgba(52, 211, 153, 0.65); max-width:290px;">
       <h3 style="font-size:14px; font-weight:800; color:#fde68a; margin-bottom:6px;">Profile Photo</h3>
       <p style="font-size:10.5px; color:#cbd5e1; margin-bottom:10px;">Choose action:</p>
@@ -2182,7 +1324,7 @@
     </div>
   </div>
 
-  <div id="modal-teacher-photo-action" class="modal-overlay">
+  <div id="modal-teacher-photo-action" class="modal-overlay" onclick="if(event.target===this) this.style.display='none'">
     <div class="modal-card" style="border-color:rgba(52, 211, 153, 0.65); max-width:290px;">
       <h3 style="font-size:14px; font-weight:800; color:#fde68a; margin-bottom:6px;">Teacher Profile Photo</h3>
       <p style="font-size:10.5px; color:#cbd5e1; margin-bottom:10px;">Choose action:</p>
@@ -2214,6 +1356,7 @@
     var cachedStudentHistory = [];
     var currentLoadedSingleReport = [];
     var currentLoadedRangeReport = [];
+    var activeStatFilter = null;
 
     var isSirDirectMarking = false;
     var currentTeacherKey = "";
@@ -2255,6 +1398,67 @@
     var blockedUsersMap = {};
     try { blockedUsersMap = JSON.parse(localStorage.getItem(BLOCKED_KEY_LOCAL)) || {}; } catch (e) {}
 
+    /* ===== ZOOM HELPERS (Profile Card, Avatar, Stat Cards, Modals) ===== */
+    function clearAllCardZooms() {
+      document.querySelectorAll(".zoom-active").forEach(function(el) {
+        el.classList.remove("zoom-active");
+      });
+    }
+
+    function toggleProfileCardZoom(e) {
+      var card = document.getElementById("st-profile-card");
+      if (!card) return;
+      var wasZoomed = card.classList.contains("zoom-active");
+      card.classList.toggle("zoom-active", !wasZoomed);
+      var av = document.getElementById("st-avatar-wrap");
+      if (av) av.classList.remove("zoom-active");
+    }
+
+    function toggleTeacherProfileZoom(e) {
+      var card = e.currentTarget;
+      if (card) card.classList.toggle("zoom-active");
+    }
+
+    function handleAvatarTap(e) {
+      e.stopPropagation();
+      var av = document.getElementById("st-avatar-wrap");
+      if (av && !av.classList.contains("zoom-active")) {
+        av.classList.add("zoom-active");
+        setTimeout(function() { triggerPhotoUpload(); }, 180);
+      } else {
+        triggerPhotoUpload();
+      }
+    }
+
+    function toggleModalZoom(cardEl, e) {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.target.tagName === "BUTTON") return;
+      cardEl.classList.toggle("zoom-active");
+    }
+
+    document.addEventListener("click", function(e) {
+      if (!e.target.closest(".modern-hero-card") && !e.target.closest(".avatar-wrapper")) {
+        var pc = document.getElementById("st-profile-card");
+        if (pc) pc.classList.remove("zoom-active");
+        var av = document.getElementById("st-avatar-wrap");
+        if (av) av.classList.remove("zoom-active");
+        document.querySelectorAll(".teacher-wide-hero").forEach(function(el) { el.classList.remove("zoom-active"); });
+      }
+    });
+
+    function toggleStatCardFilter(type, cardEl) {
+      var allCards = document.querySelectorAll(".att-grid .stat-card");
+      if (activeStatFilter === type && cardEl.classList.contains("zoom-active")) {
+        activeStatFilter = null;
+        allCards.forEach(function(c) { c.classList.remove("zoom-active"); });
+        filterStudentHistory('ALL');
+      } else {
+        activeStatFilter = type;
+        allCards.forEach(function(c) { c.classList.remove("zoom-active"); });
+        cardEl.classList.add("zoom-active");
+        filterStudentHistory(type);
+      }
+    }
+
     async function loadBlockedUsers() {
       try {
         var res = await sbClient.from('recycle_bin').select('*').eq('bin_id', BLOCKED_BIN_ID).limit(1);
@@ -2273,19 +1477,12 @@
       } catch (e) {}
     }
 
-    function isAccountBlocked(key) {
-      return !!blockedUsersMap[String(key || "").trim().toLowerCase()];
-    }
+    function isAccountBlocked(key) { return !!blockedUsersMap[String(key || "").trim().toLowerCase()]; }
 
     async function toggleBlockAccount(key, label) {
       var k = String(key || "").trim().toLowerCase();
-      if (blockedUsersMap[k]) {
-        delete blockedUsersMap[k];
-        showToast(label + " UNBLOCKED");
-      } else {
-        blockedUsersMap[k] = true;
-        showToast(label + " BLOCKED", true);
-      }
+      if (blockedUsersMap[k]) { delete blockedUsersMap[k]; showToast(label + " UNBLOCKED"); }
+      else { blockedUsersMap[k] = true; showToast(label + " BLOCKED", true); }
       renderAdminBlockAccessList();
       await saveBlockedUsers();
     }
@@ -2301,7 +1498,6 @@
         var m = OFFICIAL_MONITORS[mIdx];
         accounts.push({ key: mIdx, name: m.name + " (" + mIdx + ")", role: m.hostel + " MONITOR" });
       });
-
       var html = "";
       accounts.forEach(function(acc) {
         var blocked = isAccountBlocked(acc.key);
@@ -2327,28 +1523,14 @@
       bar.style.background = isError ? "rgba(220, 38, 38, 0.96)" : "rgba(16, 185, 129, 0.96)";
       bar.style.display = "block";
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(function() {
-        bar.style.display = "none";
-      }, 2200);
+      window._toastTimer = setTimeout(function() { bar.style.display = "none"; }, 2200);
     }
 
     function getRecycleBin() {
-      try {
-        var raw = localStorage.getItem("niis_recycle_bin");
-        var arr = raw ? JSON.parse(raw) : [];
-        return Array.isArray(arr) ? arr : [];
-      } catch (e) { return []; }
+      try { var raw = localStorage.getItem("niis_recycle_bin"); var arr = raw ? JSON.parse(raw) : []; return Array.isArray(arr) ? arr : []; } catch (e) { return []; }
     }
-
-    function saveRecycleBin(arr) {
-      try { localStorage.setItem("niis_recycle_bin", JSON.stringify(arr)); } catch (e) {}
-      updateRecycleBadge();
-    }
-
-    function updateRecycleBadge() {
-      var b = document.getElementById("recycle-count-badge");
-      if (b) b.textContent = String(softBin.length + getRecycleBin().length);
-    }
+    function saveRecycleBin(arr) { try { localStorage.setItem("niis_recycle_bin", JSON.stringify(arr)); } catch (e) {} updateRecycleBadge(); }
+    function updateRecycleBadge() { var b = document.getElementById("recycle-count-badge"); if (b) b.textContent = String(softBin.length + getRecycleBin().length); }
 
     document.getElementById("togglePasswordBtn").addEventListener("click", function() {
       var pwInput = document.getElementById("loginPassword");
@@ -2360,24 +1542,10 @@
       closedSvg.style.display = isHidden ? "block" : "none";
     });
 
-    document.getElementById("loginForm").addEventListener("submit", async function(e) {
-      e.preventDefault();
-      await handleLogin();
-    });
-
-    function setLoginError(msg) {
-      var el = document.getElementById("loginStatus");
-      if (el) el.textContent = msg || "";
-    }
-
-    function activatePortalMode() {
-      setLoginError("");
-      document.body.classList.add("portal-active");
-    }
-
-    function deactivatePortalMode() {
-      document.body.classList.remove("portal-active");
-    }
+    document.getElementById("loginForm").addEventListener("submit", async function(e) { e.preventDefault(); await handleLogin(); });
+    function setLoginError(msg) { var el = document.getElementById("loginStatus"); if (el) el.textContent = msg || ""; }
+    function activatePortalMode() { setLoginError(""); document.body.classList.add("portal-active"); }
+    function deactivatePortalMode() { document.body.classList.remove("portal-active"); }
 
     function getParsedDateObj(dateStr) {
       if (!dateStr) return null;
@@ -2386,46 +1554,23 @@
       var dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
       return isNaN(dt.getTime()) ? null : dt;
     }
-
-    function isFridayDate(dateStr) {
-      var dt = getParsedDateObj(dateStr);
-      return dt ? dt.getDay() === 5 : false;
-    }
-
+    function isFridayDate(dateStr) { var dt = getParsedDateObj(dateStr); return dt ? dt.getDay() === 5 : false; }
     function updateDateDayLabel(inputId, labelId) {
-      var inp = document.getElementById(inputId);
-      var lbl = document.getElementById(labelId);
+      var inp = document.getElementById(inputId), lbl = document.getElementById(labelId);
       if (!inp || !lbl) return;
       var dt = getParsedDateObj(inp.value);
       lbl.textContent = dt ? WEEKDAY_NAMES[dt.getDay()] : "Day";
     }
-
     function applyFridayPrayerLabels() {
       var dateVal = document.getElementById("inp-date").value;
       var isFri = isFridayDate(dateVal);
-      var dhuhrEn = document.getElementById("dhuhr-label-en");
-      var dhuhrAr = document.getElementById("dhuhr-label-ar");
-      var dhuhrBox = document.getElementById("pbox-Dhuhr");
+      var dhuhrEn = document.getElementById("dhuhr-label-en"), dhuhrAr = document.getElementById("dhuhr-label-ar"), dhuhrBox = document.getElementById("pbox-Dhuhr");
       if (dhuhrEn) dhuhrEn.textContent = isFri ? "Jummah" : "Dhuhr";
       if (dhuhrAr) dhuhrAr.textContent = isFri ? "الجمعة" : "الظهر";
-      if (dhuhrBox) {
-        if (isFri) dhuhrBox.classList.add("jummah-box");
-        else dhuhrBox.classList.remove("jummah-box");
-      }
+      if (dhuhrBox) { if (isFri) dhuhrBox.classList.add("jummah-box"); else dhuhrBox.classList.remove("jummah-box"); }
     }
-
-    function handleMarkingDateChange() {
-      updateDateDayLabel("inp-date", "disp-marking-day");
-      applyFridayPrayerLabels();
-      checkHostelPrayerLock();
-    }
-
-    function handlePrayerBoxClick(prayerName) {
-      var dateVal = document.getElementById("inp-date").value;
-      if (prayerName === "Dhuhr" && isFridayDate(dateVal)) return;
-      doSelectPrayer(prayerName);
-    }
-
+    function handleMarkingDateChange() { updateDateDayLabel("inp-date", "disp-marking-day"); applyFridayPrayerLabels(); checkHostelPrayerLock(); }
+    function handlePrayerBoxClick(prayerName) { var dateVal = document.getElementById("inp-date").value; if (prayerName === "Dhuhr" && isFridayDate(dateVal)) return; doSelectPrayer(prayerName); }
     function refreshAllDateLabels() {
       updateDateDayLabel("inp-date", "disp-marking-day");
       updateDateDayLabel("inp-sir-single-date", "disp-single-report-day");
@@ -2433,98 +1578,49 @@
       updateDateDayLabel("inp-sir-end-date", "disp-end-day");
       applyFridayPrayerLabels();
     }
-
-    function cleanNameForMatch(str) {
-      return String(str || "").trim().toLowerCase().replace(/[\u2019\x27\`\u2018]/g, "").replace(/\s+/g, " ");
-    }
-
-    function normalizeHostel(h) {
-      return String(h || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
-    }
-
+    function cleanNameForMatch(str) { return String(str || "").trim().toLowerCase().replace(/[\u2019\x27\`\u2018]/g, "").replace(/\s+/g, " "); }
+    function normalizeHostel(h) { return String(h || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, ""); }
     function containsIndexToken(text, indexStr) {
-      var cleanText = String(text || "");
-      var cleanIdx = String(indexStr || "").trim();
+      var cleanText = String(text || ""), cleanIdx = String(indexStr || "").trim();
       if (!cleanIdx) return false;
       var escaped = cleanIdx.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       return new RegExp("(^|[^0-9])" + escaped + "([^0-9]|$)").test(cleanText);
     }
 
     function syncBottomNavForView(vId) {
-      if (isOwnerBrowsingTeacher) {
-        showTeacherBottomNav();
-        setTeacherNavActive(vId === "v-marking" || vId === "v-prayers" ? "MARK" : vId === "v-sir" ? "REP" : "DASH");
-        return;
-      }
-      if (userRole === "OWNER") {
-        showOwnerBottomNav();
-        setOwnerNavActive(vId === "v-marking" || vId === "v-prayers" ? "MONITOR" : vId === "v-sir" ? "REPORT" : "SELF");
-      } else if (userRole === "MONITOR") {
-        showMonitorBottomNav();
-        setMonitorNavActive(vId === "v-marking" || vId === "v-prayers" ? "MARK" : "SELF");
-      } else if (userRole === "TEACHER") {
-        showTeacherBottomNav();
-        setTeacherNavActive(vId === "v-marking" || vId === "v-prayers" ? "MARK" : vId === "v-sir" ? "REP" : "DASH");
-      } else if (userRole === "STUDENT") {
-        showStudentBottomNav();
-        setStudentNavActive("SELF");
-      }
+      if (isOwnerBrowsingTeacher) { showTeacherBottomNav(); setTeacherNavActive(vId === "v-marking" || vId === "v-prayers" ? "MARK" : vId === "v-sir" ? "REP" : "DASH"); return; }
+      if (userRole === "OWNER") { showOwnerBottomNav(); setOwnerNavActive(vId === "v-marking" || vId === "v-prayers" ? "MONITOR" : vId === "v-sir" ? "REPORT" : "SELF"); }
+      else if (userRole === "MONITOR") { showMonitorBottomNav(); setMonitorNavActive(vId === "v-marking" || vId === "v-prayers" ? "MARK" : "SELF"); }
+      else if (userRole === "TEACHER") { showTeacherBottomNav(); setTeacherNavActive(vId === "v-marking" || vId === "v-prayers" ? "MARK" : vId === "v-sir" ? "REP" : "DASH"); }
+      else if (userRole === "STUDENT") { showStudentBottomNav(); setStudentNavActive("SELF"); }
     }
-
-    function pushPortalHistoryBuffer() {
-      try { history.pushState({ portalGuard: true }, ""); } catch (e) {}
-    }
-
-    function seedPortalHistoryBase() {
-      navHistoryStack = [];
-      try { history.pushState({ portalGuard: true, root: true }, ""); } catch (e) {}
-    }
+    function pushPortalHistoryBuffer() { try { history.pushState({ portalGuard: true }, ""); } catch (e) {} }
+    function seedPortalHistoryBase() { navHistoryStack = []; try { history.pushState({ portalGuard: true, root: true }, ""); } catch (e) {} }
 
     function gotoView(vId, options) {
       var opts = options || {};
       var previousView = activeViewId;
-
-      if (vId === "v-login") deactivatePortalMode();
-      else activatePortalMode();
-
+      clearAllCardZooms();
+      activeStatFilter = null;
+      if (vId === "v-login") deactivatePortalMode(); else activatePortalMode();
       if (!isHandlingPopState && !opts.replace && previousView && previousView !== vId && previousView !== "v-login") {
         navHistoryStack.push(previousView);
         pushPortalHistoryBuffer();
       }
-
       activeViewId = vId;
-      var views = [
-        'v-student', 'v-prayers', 'v-marking',
-        'v-sir-menu', 'v-sir', 'v-admin-student-list', 'v-admin-student-creds', 'v-admin-data-mgr', 'v-admin-recycle'
-      ];
-      views.forEach(function(v) {
-        var el = document.getElementById(v);
-        if (el) el.style.display = (v === vId) ? 'block' : 'none';
-      });
-
+      var views = ['v-student', 'v-prayers', 'v-marking', 'v-sir-menu', 'v-sir', 'v-admin-student-list', 'v-admin-student-creds', 'v-admin-data-mgr', 'v-admin-recycle'];
+      views.forEach(function(v) { var el = document.getElementById(v); if (el) el.style.display = (v === vId) ? 'block' : 'none'; });
       var isOwner = (userRole === "OWNER" && !isOwnerBrowsingTeacher && vId !== "v-login");
-      var adminMenuBtn = document.getElementById("btn-admin-menu");
-      var topNavBar = document.getElementById("portal-nav-bar");
+      var adminMenuBtn = document.getElementById("btn-admin-menu"), topNavBar = document.getElementById("portal-nav-bar");
       if (adminMenuBtn) adminMenuBtn.style.display = isOwner ? "inline-flex" : "none";
-      if (topNavBar) {
-        if (isOwner) topNavBar.classList.add("has-admin-menu");
-        else topNavBar.classList.remove("has-admin-menu");
-      }
-
+      if (topNavBar) { if (isOwner) topNavBar.classList.add("has-admin-menu"); else topNavBar.classList.remove("has-admin-menu"); }
       syncBottomNavForView(vId);
       if (!opts.preserveScroll) window.scrollTo(0, 0);
     }
 
     function goBackScreen() {
       toggleAdminDrawer(false);
-      if (activeViewId === "v-marking") {
-        isHandlingPopState = true;
-        refreshAllDateLabels();
-        checkHostelPrayerLock();
-        gotoView("v-prayers", { replace: true });
-        isHandlingPopState = false;
-        return;
-      }
+      if (activeViewId === "v-marking") { isHandlingPopState = true; refreshAllDateLabels(); checkHostelPrayerLock(); gotoView("v-prayers", { replace: true }); isHandlingPopState = false; return; }
       if (activeViewId === "v-prayers") {
         if (isOwnerBrowsingTeacher) { isHandlingPopState = true; gotoView("v-sir-menu", { replace: true }); isHandlingPopState = false; return; }
         if (userRole === "OWNER" && currentLoggedInStudentObj) { isAdminViewingStudentProfile = false; isHandlingPopState = true; showStudentPortal(currentLoggedInStudentObj, { replace: true }); isHandlingPopState = false; return; }
@@ -2579,10 +1675,7 @@
     }
 
     async function fetchInitialData(callback, forceReload) {
-      if (!forceReload && isDataLoaded && studentDb.length > 0) {
-        if (callback) callback();
-        return;
-      }
+      if (!forceReload && isDataLoaded && studentDb.length > 0) { if (callback) callback(); return; }
       lastDbError = "";
       try {
         var resStudents = await sbClient.from('students').select('*');
@@ -2593,31 +1686,19 @@
           var rawHostel = r.HOSTEL !== undefined ? r.HOSTEL : (r.hostel || "");
           var rawMonitor = r.MONITOR !== undefined ? r.MONITOR : (r.monitor || "");
           var rawPassword = r.PASSWORD !== undefined ? r.PASSWORD : (r.password || "");
-
           var fullColA = String(rawName).trim();
           var matchIdx = fullColA.match(/^(\d+)/);
           var indexNum = matchIdx ? matchIdx[1].trim() : fullColA.split(".")[0].trim();
-          return {
-            index: indexNum,
-            name: fullColA,
-            hostel: String(rawHostel).trim(),
-            monitor: String(rawMonitor).trim(),
-            password: String(rawPassword).trim()
-          };
+          return { index: indexNum, name: fullColA, hostel: String(rawHostel).trim(), monitor: String(rawMonitor).trim(), password: String(rawPassword).trim() };
         }).filter(function(s) { return s.name !== "" || s.index !== ""; });
-
         studentDb.sort(function(a, b) {
-          var numA = parseInt(a.index, 10);
-          var numB = parseInt(b.index, 10);
+          var numA = parseInt(a.index, 10), numB = parseInt(b.index, 10);
           if (!isNaN(numA) && !isNaN(numB) && numA !== numB) return numA - numB;
           return String(a.index).localeCompare(String(b.index));
         });
-
         await fetchPhotosOnly();
         await loadSoftBin();
-        studentDb = studentDb.filter(function(s) {
-          return !softBin.some(function(x) { return x.type === "student" && x.student.NAME === s.name; });
-        });
+        studentDb = studentDb.filter(function(s) { return !softBin.some(function(x) { return x.type === "student" && x.student.NAME === s.name; }); });
         isDataLoaded = studentDb.length > 0;
       } catch (err) {
         console.error("Supabase load error:", err);
@@ -2633,12 +1714,8 @@
       document.getElementById("loginUsername").value = "";
       document.getElementById("loginPassword").value = "";
       setLoginError("");
-      userRole = "GUEST";
-      isSirDirectMarking = false;
-      isOwnerBrowsingTeacher = false;
-      isAdminViewingStudentProfile = false;
-      currentLoggedInIndex = "";
-      currentLoggedInStudentObj = null;
+      userRole = "GUEST"; isSirDirectMarking = false; isOwnerBrowsingTeacher = false; isAdminViewingStudentProfile = false;
+      currentLoggedInIndex = ""; currentLoggedInStudentObj = null;
       hideAllBottomNavs();
       isHandlingPopState = true;
       gotoView('v-login', { replace: true });
@@ -2647,25 +1724,15 @@
 
     function findHostelForMonitorIndex(idx) {
       var cleanIdx = String(idx || "").trim();
-      for (var i = 0; i < studentDb.length; i++) {
-        if (containsIndexToken(studentDb[i].monitor, cleanIdx) && studentDb[i].hostel) return studentDb[i].hostel;
-      }
-      for (var j = 0; j < studentDb.length; j++) {
-        if (String(studentDb[j].index).trim() === cleanIdx && studentDb[j].hostel) return studentDb[j].hostel;
-      }
+      for (var i = 0; i < studentDb.length; i++) { if (containsIndexToken(studentDb[i].monitor, cleanIdx) && studentDb[i].hostel) return studentDb[i].hostel; }
+      for (var j = 0; j < studentDb.length; j++) { if (String(studentDb[j].index).trim() === cleanIdx && studentDb[j].hostel) return studentDb[j].hostel; }
       return OFFICIAL_MONITORS[cleanIdx] ? OFFICIAL_MONITORS[cleanIdx].hostel : "";
     }
-
     function findMonitorNameForIndex(idx) {
       var cleanIdx = String(idx || "").trim();
-      for (var i = 0; i < studentDb.length; i++) {
-        if (String(studentDb[i].index).trim() === cleanIdx && studentDb[i].name) {
-          return studentDb[i].name.replace(/^[0-9]+[\.\s]+/, "");
-        }
-      }
+      for (var i = 0; i < studentDb.length; i++) { if (String(studentDb[i].index).trim() === cleanIdx && studentDb[i].name) return studentDb[i].name.replace(/^[0-9]+[\.\s]+/, ""); }
       return OFFICIAL_MONITORS[cleanIdx] ? OFFICIAL_MONITORS[cleanIdx].name : ("Monitor (" + cleanIdx + ")");
     }
-
     function isValidMonitorPin(idx, enteredPass) {
       var monObj = OFFICIAL_MONITORS[String(idx || "").trim()];
       return !!(monObj && Array.isArray(monObj.pins) && monObj.pins.indexOf(String(enteredPass || "").trim()) !== -1);
@@ -2677,119 +1744,46 @@
       var p = (document.getElementById("loginPassword").value || "").trim();
       var btn = document.getElementById("loginSubmitBtn");
       setLoginError("");
-
-      if (!rawU || !p) {
-        setLoginError("Your username or password is incorrect.");
-        return;
-      }
-
+      if (!rawU || !p) { setLoginError("Your username or password is incorrect."); return; }
       await loadBlockedUsers();
-
-      if (u === "faleel" && p === "faleel650") {
-        if (isAccountBlocked("faleel")) {
-          setLoginError("Your account has been blocked by Admin.");
-          return;
-        }
-        seedPortalHistoryBase();
-        isOwnerBrowsingTeacher = false;
-        loginAsSpecificTeacher('faleel');
-        return;
-      }
-
-      if (u === "arafath" && p === "arafath760") {
-        if (isAccountBlocked("arafath")) {
-          setLoginError("Your account has been blocked by Admin.");
-          return;
-        }
-        seedPortalHistoryBase();
-        isOwnerBrowsingTeacher = false;
-        loginAsSpecificTeacher('arafath');
-        return;
-      }
-
-      if (!isDataLoaded || studentDb.length === 0) {
-        btn.textContent = "LOGGING IN...";
-        btn.disabled = true;
-        await fetchInitialData(null, true);
-        btn.textContent = "LOGIN";
-        btn.disabled = false;
-      }
-
+      if (u === "faleel" && p === "faleel650") { if (isAccountBlocked("faleel")) { setLoginError("Your account has been blocked by Admin."); return; } seedPortalHistoryBase(); isOwnerBrowsingTeacher = false; loginAsSpecificTeacher('faleel'); return; }
+      if (u === "arafath" && p === "arafath760") { if (isAccountBlocked("arafath")) { setLoginError("Your account has been blocked by Admin."); return; } seedPortalHistoryBase(); isOwnerBrowsingTeacher = false; loginAsSpecificTeacher('arafath'); return; }
+      if (!isDataLoaded || studentDb.length === 0) { btn.textContent = "LOGGING IN..."; btn.disabled = true; await fetchInitialData(null, true); btn.textContent = "LOGIN"; btn.disabled = false; }
       authenticateUser(u, p);
     }
 
     function isStudentAMonitor(studentObj) {
       if (!studentObj) return false;
       var idx = String(studentObj.index).trim();
-      for (var i = 0; i < studentDb.length; i++) {
-        if (containsIndexToken(studentDb[i].monitor, idx)) return true;
-      }
+      for (var i = 0; i < studentDb.length; i++) { if (containsIndexToken(studentDb[i].monitor, idx)) return true; }
       return !!OFFICIAL_MONITORS[idx];
     }
 
     function authenticateUser(u, p) {
       var matched = null;
-      for (var i = 0; i < studentDb.length; i++) {
-        if (String(studentDb[i].index).toLowerCase() === u) {
-          matched = studentDb[i];
-          break;
-        }
-      }
-
-      if (!matched) {
-        setLoginError("Your username or password is incorrect.");
-        return;
-      }
-
+      for (var i = 0; i < studentDb.length; i++) { if (String(studentDb[i].index).toLowerCase() === u) { matched = studentDb[i]; break; } }
+      if (!matched) { setLoginError("Your username or password is incorrect."); return; }
       if (u === "2246") {
         if (p === "2246@466" || p === String(matched.password).trim()) {
-          seedPortalHistoryBase();
-          userRole = "OWNER";
-          isOwnerBrowsingTeacher = false;
-          isAdminViewingStudentProfile = false;
-          currentLoggedInIndex = "2246";
-          currentLoggedInStudentObj = matched;
-          showOwnerBottomNav();
-          showStudentPortal(matched, { replace: true });
-          return;
-        } else {
-          setLoginError("Your username or password is incorrect.");
-          return;
-        }
+          seedPortalHistoryBase(); userRole = "OWNER"; isOwnerBrowsingTeacher = false; isAdminViewingStudentProfile = false;
+          currentLoggedInIndex = "2246"; currentLoggedInStudentObj = matched;
+          showOwnerBottomNav(); showStudentPortal(matched, { replace: true }); return;
+        } else { setLoginError("Your username or password is incorrect."); return; }
       }
-
       if (isStudentAMonitor(matched)) {
-        if (isAccountBlocked(matched.index)) {
-          setLoginError("Your account has been blocked by Admin.");
-          return;
-        }
+        if (isAccountBlocked(matched.index)) { setLoginError("Your account has been blocked by Admin."); return; }
         if (p === String(matched.password || "").trim() || isValidMonitorPin(matched.index, p)) {
-          seedPortalHistoryBase();
-          userRole = "MONITOR";
+          seedPortalHistoryBase(); userRole = "MONITOR";
           curHostel = findHostelForMonitorIndex(matched.index) || matched.hostel;
           curMonitor = matched.name ? matched.name.replace(/^[0-9]+[\.\s]+/, "") : "Monitor";
           curMonitorIndex = String(matched.index).trim();
-          currentLoggedInIndex = curMonitorIndex;
-          currentLoggedInStudentObj = matched;
-          showMonitorBottomNav();
-          showStudentPortal(matched, { replace: true });
-          return;
-        } else {
-          setLoginError("Your username or password is incorrect.");
-          return;
-        }
+          currentLoggedInIndex = curMonitorIndex; currentLoggedInStudentObj = matched;
+          showMonitorBottomNav(); showStudentPortal(matched, { replace: true }); return;
+        } else { setLoginError("Your username or password is incorrect."); return; }
       }
-
-      if (p !== String(matched.password).trim()) {
-        setLoginError("Your username or password is incorrect.");
-        return;
-      }
-
-      seedPortalHistoryBase();
-      userRole = "STUDENT";
-      currentLoggedInStudentObj = matched;
-      showStudentBottomNav();
-      showStudentPortal(matched, { replace: true });
+      if (p !== String(matched.password).trim()) { setLoginError("Your username or password is incorrect."); return; }
+      seedPortalHistoryBase(); userRole = "STUDENT"; currentLoggedInStudentObj = matched;
+      showStudentBottomNav(); showStudentPortal(matched, { replace: true });
     }
 
     function loginAsSpecificTeacher(tKey, viewOpts) {
@@ -2805,190 +1799,87 @@
       gotoView('v-sir-menu', viewOpts || { replace: true });
     }
 
-    function returnToOwnerPortal() {
-      isOwnerBrowsingTeacher = false;
-      isAdminViewingStudentProfile = false;
-      userRole = "OWNER";
-      showOwnerBottomNav();
-      if (currentLoggedInStudentObj) showStudentPortal(currentLoggedInStudentObj, { replace: true });
-    }
-
-    function showOwnerBottomNav() {
-      document.getElementById("bottom-bar-owner").style.display = "flex";
-      document.getElementById("bottom-bar-monitor").style.display = "none";
-      document.getElementById("bottom-bar-teacher").style.display = "none";
-      document.getElementById("bottom-bar-student").style.display = "none";
-    }
-
-    function showMonitorBottomNav() {
-      document.getElementById("bottom-bar-owner").style.display = "none";
-      document.getElementById("bottom-bar-teacher").style.display = "none";
-      document.getElementById("bottom-bar-monitor").style.display = "flex";
-      document.getElementById("bottom-bar-student").style.display = "none";
-    }
-
-    function showTeacherBottomNav() {
-      document.getElementById("bottom-bar-owner").style.display = "none";
-      document.getElementById("bottom-bar-monitor").style.display = "none";
-      document.getElementById("bottom-bar-teacher").style.display = "flex";
-      document.getElementById("bottom-bar-student").style.display = "none";
-    }
-
-    function showStudentBottomNav() {
-      document.getElementById("bottom-bar-owner").style.display = "none";
-      document.getElementById("bottom-bar-monitor").style.display = "none";
-      document.getElementById("bottom-bar-teacher").style.display = "none";
-      document.getElementById("bottom-bar-student").style.display = "flex";
-    }
-
-    function hideAllBottomNavs() {
-      document.getElementById("bottom-bar-owner").style.display = "none";
-      document.getElementById("bottom-bar-monitor").style.display = "none";
-      document.getElementById("bottom-bar-teacher").style.display = "none";
-      document.getElementById("bottom-bar-student").style.display = "none";
-    }
-
-    function setOwnerNavActive(item) {
-      document.getElementById("bnav-o-self").className = "b-nav-item" + (item === 'SELF' ? ' active' : '');
-      document.getElementById("bnav-o-mon").className = "b-nav-item" + (item === 'MONITOR' ? ' active' : '');
-      document.getElementById("bnav-o-rep").className = "b-nav-item" + (item === 'REPORT' ? ' active' : '');
-    }
-
-    function setMonitorNavActive(item) {
-      document.getElementById("bnav-m-self").className = "b-nav-item" + (item === 'SELF' ? ' active' : '');
-      document.getElementById("bnav-m-mark").className = "b-nav-item" + (item === 'MARK' ? ' active' : '');
-    }
-
-    function setTeacherNavActive(item) {
-      document.getElementById("bnav-t-dash").className = "b-nav-item" + (item === 'DASH' ? ' active' : '');
-      document.getElementById("bnav-t-mark").className = "b-nav-item" + (item === 'MARK' ? ' active' : '');
-      document.getElementById("bnav-t-rep").className = "b-nav-item" + (item === 'REP' ? ' active' : '');
-    }
-
-    function setStudentNavActive(item) {
-      document.getElementById("bnav-s-self").className = "b-nav-item" + (item === 'SELF' ? ' active' : '');
-    }
+    function returnToOwnerPortal() { isOwnerBrowsingTeacher = false; isAdminViewingStudentProfile = false; userRole = "OWNER"; showOwnerBottomNav(); if (currentLoggedInStudentObj) showStudentPortal(currentLoggedInStudentObj, { replace: true }); }
+    function showOwnerBottomNav() { document.getElementById("bottom-bar-owner").style.display = "flex"; document.getElementById("bottom-bar-monitor").style.display = "none"; document.getElementById("bottom-bar-teacher").style.display = "none"; document.getElementById("bottom-bar-student").style.display = "none"; }
+    function showMonitorBottomNav() { document.getElementById("bottom-bar-owner").style.display = "none"; document.getElementById("bottom-bar-teacher").style.display = "none"; document.getElementById("bottom-bar-monitor").style.display = "flex"; document.getElementById("bottom-bar-student").style.display = "none"; }
+    function showTeacherBottomNav() { document.getElementById("bottom-bar-owner").style.display = "none"; document.getElementById("bottom-bar-monitor").style.display = "none"; document.getElementById("bottom-bar-teacher").style.display = "flex"; document.getElementById("bottom-bar-student").style.display = "none"; }
+    function showStudentBottomNav() { document.getElementById("bottom-bar-owner").style.display = "none"; document.getElementById("bottom-bar-monitor").style.display = "none"; document.getElementById("bottom-bar-teacher").style.display = "none"; document.getElementById("bottom-bar-student").style.display = "flex"; }
+    function hideAllBottomNavs() { document.getElementById("bottom-bar-owner").style.display = "none"; document.getElementById("bottom-bar-monitor").style.display = "none"; document.getElementById("bottom-bar-teacher").style.display = "none"; document.getElementById("bottom-bar-student").style.display = "none"; }
+    function setOwnerNavActive(item) { document.getElementById("bnav-o-self").className = "b-nav-item" + (item === 'SELF' ? ' active' : ''); document.getElementById("bnav-o-mon").className = "b-nav-item" + (item === 'MONITOR' ? ' active' : ''); document.getElementById("bnav-o-rep").className = "b-nav-item" + (item === 'REPORT' ? ' active' : ''); }
+    function setMonitorNavActive(item) { document.getElementById("bnav-m-self").className = "b-nav-item" + (item === 'SELF' ? ' active' : ''); document.getElementById("bnav-m-mark").className = "b-nav-item" + (item === 'MARK' ? ' active' : ''); }
+    function setTeacherNavActive(item) { document.getElementById("bnav-t-dash").className = "b-nav-item" + (item === 'DASH' ? ' active' : ''); document.getElementById("bnav-t-mark").className = "b-nav-item" + (item === 'MARK' ? ' active' : ''); document.getElementById("bnav-t-rep").className = "b-nav-item" + (item === 'REP' ? ' active' : ''); }
+    function setStudentNavActive(item) { document.getElementById("bnav-s-self").className = "b-nav-item" + (item === 'SELF' ? ' active' : ''); }
 
     function openAdminOwnHostelMarking() {
-      var adminIdx = currentLoggedInIndex || "2246";
-      var adminObj = OFFICIAL_MONITORS[adminIdx] || OFFICIAL_MONITORS["2246"];
+      var adminIdx = currentLoggedInIndex || "2246", adminObj = OFFICIAL_MONITORS[adminIdx] || OFFICIAL_MONITORS["2246"];
       curHostel = findHostelForMonitorIndex(adminIdx) || adminObj.hostel || "E-HOSTEL";
-      curMonitor = (currentLoggedInStudentObj && currentLoggedInStudentObj.name)
-        ? currentLoggedInStudentObj.name.replace(/^[0-9]+[\.\s]+/, "")
-        : adminObj.name;
-      curMonitorIndex = adminIdx;
-      isSirDirectMarking = false;
+      curMonitor = (currentLoggedInStudentObj && currentLoggedInStudentObj.name) ? currentLoggedInStudentObj.name.replace(/^[0-9]+[\.\s]+/, "") : adminObj.name;
+      curMonitorIndex = adminIdx; isSirDirectMarking = false;
       document.getElementById("disp-monitor-title").innerText = curMonitor + " (" + curHostel + ")";
-      var backBtn = document.getElementById("btn-prayers-back");
-      if (backBtn) { backBtn.style.display = "block"; }
-      refreshAllDateLabels();
-      checkHostelPrayerLock();
-      gotoView('v-prayers');
+      var backBtn = document.getElementById("btn-prayers-back"); if (backBtn) backBtn.style.display = "block";
+      refreshAllDateLabels(); checkHostelPrayerLock(); gotoView('v-prayers');
     }
-
     function navOwnerClick(action) {
       toggleAdminDrawer(false);
-      if (action === 'SELF') {
-        isAdminViewingStudentProfile = false;
-        if (currentLoggedInStudentObj) showStudentPortal(currentLoggedInStudentObj);
-      } else if (action === 'MONITOR') {
-        openAdminOwnHostelMarking();
-      } else if (action === 'REPORT') {
-        gotoView('v-sir');
-        refreshAllDateLabels();
-        doLoadSingleDateReport();
-      }
+      if (action === 'SELF') { isAdminViewingStudentProfile = false; if (currentLoggedInStudentObj) showStudentPortal(currentLoggedInStudentObj); }
+      else if (action === 'MONITOR') openAdminOwnHostelMarking();
+      else if (action === 'REPORT') { gotoView('v-sir'); refreshAllDateLabels(); doLoadSingleDateReport(); }
     }
-
-    function navMonitorClick(action) {
-      if (action === 'SELF' && currentLoggedInStudentObj) showStudentPortal(currentLoggedInStudentObj);
-    }
-
-    function navStudentClick(action) {
-      if (action === 'SELF' && currentLoggedInStudentObj) showStudentPortal(currentLoggedInStudentObj);
-    }
-
+    function navMonitorClick(action) { if (action === 'SELF' && currentLoggedInStudentObj) showStudentPortal(currentLoggedInStudentObj); }
+    function navStudentClick(action) { if (action === 'SELF' && currentLoggedInStudentObj) showStudentPortal(currentLoggedInStudentObj); }
     function promptDirectMonitorAuth() {
       var sIdx = String((currentLoggedInStudentObj && currentLoggedInStudentObj.index) || curMonitorIndex || "").trim();
       var monInfo = OFFICIAL_MONITORS[sIdx];
       curHostel = findHostelForMonitorIndex(sIdx) || (monInfo ? monInfo.hostel : "E-HOSTEL");
       curMonitor = monInfo ? monInfo.name : curMonitor;
-      curMonitorIndex = sIdx;
-      isSirDirectMarking = false;
+      curMonitorIndex = sIdx; isSirDirectMarking = false;
       document.getElementById("disp-monitor-title").innerText = curMonitor + " (" + curHostel + ")";
       document.getElementById("btn-prayers-back").style.display = "block";
-      refreshAllDateLabels();
-      checkHostelPrayerLock();
-      gotoView('v-prayers');
+      refreshAllDateLabels(); checkHostelPrayerLock(); gotoView('v-prayers');
     }
 
     function toggleAdminDrawer(show) {
-      var backdrop = document.getElementById("drawer-backdrop");
-      var drawer = document.getElementById("admin-side-drawer");
+      var backdrop = document.getElementById("drawer-backdrop"), drawer = document.getElementById("admin-side-drawer");
       if (!backdrop || !drawer) return;
       backdrop.style.display = show ? "block" : "none";
       drawer.style.display = show ? "block" : "none";
-      if (show) document.body.classList.add("drawer-open");
-      else document.body.classList.remove("drawer-open");
+      if (show) document.body.classList.add("drawer-open"); else document.body.classList.remove("drawer-open");
     }
-
     function toggleDrawerAccordion(panelId) {
-      var panel = document.getElementById(panelId);
-      if (!panel) return;
+      var panel = document.getElementById(panelId); if (!panel) return;
       var isOpen = panel.style.display === "block";
       panel.style.display = isOpen ? "none" : "block";
       if (panelId === "drawer-teachers-panel") document.getElementById("arrow-teachers").textContent = isOpen ? "▾" : "▴";
       else if (panelId === "drawer-hostels-panel") document.getElementById("arrow-hostels").textContent = isOpen ? "▾" : "▴";
     }
-
     function toggleHostelMonitorsSub(hostelName) {
-      var subPanel = document.getElementById("panel-hostel-" + hostelName);
-      if (!subPanel) return;
+      var subPanel = document.getElementById("panel-hostel-" + hostelName); if (!subPanel) return;
       if (subPanel.style.display === "block") { subPanel.style.display = "none"; return; }
-      var monIndices = HOSTEL_MONITORS_LIST[hostelName] || [];
-      var html = "";
+      var monIndices = HOSTEL_MONITORS_LIST[hostelName] || [], html = "";
       monIndices.forEach(function(mIdx) {
-        var mName = findMonitorNameForIndex(mIdx);
-        var escName = mName.replace(/'/g, "\\'");
-        html += '<button type="button" class="drawer-sub-item" onclick="adminSelectHostelMonitor(\'' + hostelName + '\', \'' + mIdx + '\', \'' + escName + '\')">' +
-                '<span>' + mName + ' (' + mIdx + ')</span><span>➔</span></button>';
+        var mName = findMonitorNameForIndex(mIdx), escName = mName.replace(/'/g, "\\'");
+        html += '<button type="button" class="drawer-sub-item" onclick="adminSelectHostelMonitor(\'' + hostelName + '\', \'' + mIdx + '\', \'' + escName + '\')"><span>' + mName + ' (' + mIdx + ')</span><span>➔</span></button>';
       });
-      subPanel.innerHTML = html;
-      subPanel.style.display = "block";
+      subPanel.innerHTML = html; subPanel.style.display = "block";
     }
-
     function adminSelectHostelMonitor(hostelName, mIdx, mName) {
-      toggleAdminDrawer(false);
-      curHostel = hostelName;
-      curMonitorIndex = String(mIdx).trim();
-      curMonitor = mName;
-      isSirDirectMarking = false;
+      toggleAdminDrawer(false); curHostel = hostelName; curMonitorIndex = String(mIdx).trim(); curMonitor = mName; isSirDirectMarking = false;
       document.getElementById("disp-monitor-title").innerText = curMonitor + " (" + curHostel + ")";
       document.getElementById("btn-prayers-back").style.display = "block";
-      refreshAllDateLabels();
-      checkHostelPrayerLock();
-      gotoView('v-prayers');
+      refreshAllDateLabels(); checkHostelPrayerLock(); gotoView('v-prayers');
     }
-
-    function adminOpenTeacherDirect(tKey) {
-      toggleAdminDrawer(false);
-      isOwnerBrowsingTeacher = true;
-      loginAsSpecificTeacher(tKey);
-    }
+    function adminOpenTeacherDirect(tKey) { toggleAdminDrawer(false); isOwnerBrowsingTeacher = true; loginAsSpecificTeacher(tKey); }
 
     async function openAdminStudentNameList() {
       toggleAdminDrawer(false);
       if (!isDataLoaded || studentDb.length === 0) await fetchInitialData(null, true);
       var box = document.getElementById("box-admin-student-names");
-      if (!studentDb.length) {
-        box.innerHTML = "<p style='text-align:center; padding:12px; color:#fca5a5;'>No students found.</p>";
-      } else {
+      if (!studentDb.length) box.innerHTML = "<p style='text-align:center; padding:12px; color:#fca5a5;'>No students found.</p>";
+      else {
         var html = "";
         studentDb.forEach(function(s, idx) {
           var escIdx = String(s.index).replace(/'/g, "\\'");
-          html += '<div class="admin-list-row admin-student-click" onclick="adminOpenStudentPortal(\'' + escIdx + '\')">' +
-                  '<div style="font-size:12px; font-weight:800; color:#ffffff;">' + (idx + 1) + '. ' + s.name + '</div>' +
-                  '<span style="color:#fbbf24; font-weight:800;">➔</span></div>';
+          html += '<div class="admin-list-row admin-student-click" onclick="adminOpenStudentPortal(\'' + escIdx + '\')"><div style="font-size:12px; font-weight:800; color:#ffffff;">' + (idx + 1) + '. ' + s.name + '</div><span style="color:#fbbf24; font-weight:800;">➔</span></div>';
         });
         box.innerHTML = html;
       }
@@ -2999,19 +1890,11 @@
       toggleAdminDrawer(false);
       if (!isDataLoaded || studentDb.length === 0) await fetchInitialData(null, true);
       var box = document.getElementById("box-admin-student-creds");
-      if (!studentDb.length) {
-        box.innerHTML = "<p style='text-align:center; padding:12px; color:#fca5a5;'>No student credentials found.</p>";
-      } else {
+      if (!studentDb.length) box.innerHTML = "<p style='text-align:center; padding:12px; color:#fca5a5;'>No student credentials found.</p>";
+      else {
         var html = "";
         studentDb.forEach(function(s, idx) {
-          html += '<div class="admin-list-row">' +
-                  '<div style="width:100%;">' +
-                    '<div style="font-size:12px; font-weight:800; color:#ffffff;">' + (idx + 1) + '. ' + s.name + '</div>' +
-                    '<div class="cred-meta">' +
-                      '<span class="cred-pill">Username: ' + (s.index || '-') + '</span>' +
-                      '<span class="cred-pill">Password: ' + (s.password || '-') + '</span>' +
-                    '</div>' +
-                  '</div></div>';
+          html += '<div class="admin-list-row"><div style="width:100%;"><div style="font-size:12px; font-weight:800; color:#ffffff;">' + (idx + 1) + '. ' + s.name + '</div><div class="cred-meta"><span class="cred-pill">Username: ' + (s.index || '-') + '</span><span class="cred-pill">Password: ' + (s.password || '-') + '</span></div></div></div>';
         });
         box.innerHTML = html;
       }
@@ -3019,14 +1902,9 @@
     }
 
     async function openAdminDataManager() {
-      toggleAdminDrawer(false);
-      if (userRole !== "OWNER") return;
+      toggleAdminDrawer(false); if (userRole !== "OWNER") return;
       if (!isDataLoaded || studentDb.length === 0) await fetchInitialData(null, true);
-      await loadBlockedUsers();
-      updateRecycleBadge();
-      renderAdminManageStudents();
-      renderAdminBlockAccessList();
-      setRangeDefaults();
+      await loadBlockedUsers(); updateRecycleBadge(); renderAdminManageStudents(); renderAdminBlockAccessList(); setRangeDefaults();
       gotoView('v-admin-data-mgr');
     }
 
@@ -3037,30 +1915,18 @@
       pendingSafeDeleteCallback = onConfirmCallback;
       document.getElementById("modal-safe-delete").style.display = "flex";
     }
-
-    function closeSafeDeleteModal() {
-      document.getElementById("modal-safe-delete").style.display = "none";
-      pendingSafeDeleteCallback = null;
-    }
-
+    function closeSafeDeleteModal() { document.getElementById("modal-safe-delete").style.display = "none"; pendingSafeDeleteCallback = null; }
     async function executeSafeDeleteAction() {
       var typed = (document.getElementById("safe-del-input").value || "").trim().toUpperCase();
-      if (typed !== "DELETE") {
-        showCustomAlert("Confirmation Failed", "Please type DELETE in capital letters.");
-        return;
-      }
-      var fn = pendingSafeDeleteCallback;
-      closeSafeDeleteModal();
-      if (fn) await fn();
+      if (typed !== "DELETE") { showCustomAlert("Confirmation Failed", "Please type DELETE in capital letters."); return; }
+      var fn = pendingSafeDeleteCallback; closeSafeDeleteModal(); if (fn) await fn();
     }
 
     async function adminLoadDateForEdit() {
       if (userRole !== "OWNER") return;
       var dateVal = String(document.getElementById("adm-edit-date").value || "").trim();
-      var box = document.getElementById("adm-date-records-box");
-      var searchInp = document.getElementById("adm-date-search");
+      var box = document.getElementById("adm-date-records-box"), searchInp = document.getElementById("adm-date-search");
       if (!dateVal) return;
-
       box.innerHTML = "<p style='text-align:center; font-size:11px; color:#fde68a;'>Loading records...</p>";
       try {
         var res = await viewRows(function(r) { return r.Date === dateVal; }, function() {
@@ -3070,63 +1936,37 @@
         });
         if (res.error) throw res.error;
         admLoadedDateRows = res.data || [];
-        if (admLoadedDateRows.length === 0) {
-          box.innerHTML = "<p style='text-align:center; font-size:11px; color:#fca5a5;'>No attendance records found for " + dateVal + ".</p>";
-          searchInp.style.display = "none";
-          return;
-        }
-        searchInp.style.display = "block";
-        searchInp.value = "";
-        renderAdminDateStudentList();
-      } catch (err) {
-        box.innerHTML = "<p style='text-align:center; font-size:11px; color:#fca5a5;'>Error: " + (err.message || "Load failed") + "</p>";
-        searchInp.style.display = "none";
-      }
+        if (admLoadedDateRows.length === 0) { box.innerHTML = "<p style='text-align:center; font-size:11px; color:#fca5a5;'>No attendance records found for " + dateVal + ".</p>"; searchInp.style.display = "none"; return; }
+        searchInp.style.display = "block"; searchInp.value = ""; renderAdminDateStudentList();
+      } catch (err) { box.innerHTML = "<p style='text-align:center; font-size:11px; color:#fca5a5;'>Error: " + (err.message || "Load failed") + "</p>"; searchInp.style.display = "none"; }
     }
 
     function renderAdminDateStudentList() {
       var box = document.getElementById("adm-date-records-box");
       var q = String((document.getElementById("adm-date-search") && document.getElementById("adm-date-search").value) || "").trim().toLowerCase();
-      var filtered = admLoadedDateRows.filter(function(r) {
-        if (!q) return true;
-        return String(r.Student_Name || "").toLowerCase().indexOf(q) !== -1;
-      });
-      if (!filtered.length) {
-        box.innerHTML = "<p style='text-align:center; font-size:11px; color:#fca5a5;'>No matching students.</p>";
-        return;
-      }
+      var filtered = admLoadedDateRows.filter(function(r) { if (!q) return true; return String(r.Student_Name || "").toLowerCase().indexOf(q) !== -1; });
+      if (!filtered.length) { box.innerHTML = "<p style='text-align:center; font-size:11px; color:#fca5a5;'>No matching students.</p>"; return; }
       var html = "";
       filtered.slice(0, 7).forEach(function(r) {
-        html += '<div class="admin-list-row admin-student-click" style="padding:9px 10px;" onclick="openEditAttRowModal(' + r.id + ')">' +
-          '<div style="font-size:11.5px; font-weight:700; color:#ffffff; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + r.Student_Name + '</div>' +
-          '<span style="color:#fde68a; font-size:11px; font-weight:800;">Edit</span></div>';
+        html += '<div class="admin-list-row admin-student-click" style="padding:9px 10px;" onclick="openEditAttRowModal(' + r.id + ')"><div style="font-size:11.5px; font-weight:700; color:#ffffff; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + r.Student_Name + '</div><span style="color:#fde68a; font-size:11px; font-weight:800;">Edit</span></div>';
       });
-      if (filtered.length > 7) {
-        html += "<p style='text-align:center; font-size:10px; color:#94a3b8; margin-top:4px;'>Showing first 7. Type to search more.</p>";
-      }
+      if (filtered.length > 7) html += "<p style='text-align:center; font-size:10px; color:#94a3b8; margin-top:4px;'>Showing first 7. Type to search more.</p>";
       box.innerHTML = html;
     }
 
     function openEditAttRowModal(rowId) {
       var found = null;
-      for (var i = 0; i < admLoadedDateRows.length; i++) {
-        if (admLoadedDateRows[i].id === rowId) { found = admLoadedDateRows[i]; break; }
-      }
+      for (var i = 0; i < admLoadedDateRows.length; i++) { if (admLoadedDateRows[i].id === rowId) { found = admLoadedDateRows[i]; break; } }
       if (!found) return;
       editingAttRow = found;
       document.getElementById("edt-att-student-name").innerText = found.Student_Name;
       document.getElementById("edt-att-date-lbl").innerText = "Date: " + found.Date;
-
-      var prayers = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
-      var statuses = ["A", "P", "SP", "LP", "S"];
-      prayers = prayers.filter(function(p) { return found[p] && found[p] !== "-"; });
-      var html = "";
+      var prayers = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"].filter(function(p) { return found[p] && found[p] !== "-"; });
+      var statuses = ["A", "P", "SP", "LP", "S"], html = "";
       prayers.forEach(function(p) {
         var cur = found[p] || "-";
         html += '<div class="prayer-edit-row"><span class="prayer-edit-label">' + p + '</span><select id="edt-p-' + p + '" style="width:90px; padding:6px;">';
-        statuses.forEach(function(st) {
-          html += '<option value="' + st + '"' + (cur === st ? ' selected' : '') + '>' + st + '</option>';
-        });
+        statuses.forEach(function(st) { html += '<option value="' + st + '"' + (cur === st ? ' selected' : '') + '>' + st + '</option>'; });
         html += '</select></div>';
       });
       document.getElementById("edt-att-prayers-container").innerHTML = html || "<p style='text-align:center; font-size:12px;'>No prayers marked.</p>";
@@ -3136,10 +1976,7 @@
     async function adminSaveSingleAttRow() {
       if (!editingAttRow) return;
       var upd = {};
-      ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"].forEach(function(p) {
-        var sel = document.getElementById("edt-p-" + p);
-        if (sel) upd[p] = sel.value;
-      });
+      ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"].forEach(function(p) { var sel = document.getElementById("edt-p-" + p); if (sel) upd[p] = sel.value; });
       if (!Object.keys(upd).length) { document.getElementById("modal-edit-att-row").style.display = "none"; return; }
       (editingAttRow._hidden || []).forEach(function(p) { delete upd[p]; });
       try {
@@ -3148,13 +1985,10 @@
         Object.assign(editingAttRow, upd);
         document.getElementById("modal-edit-att-row").style.display = "none";
         showToast("Attendance updated");
-      } catch (err) {
-        showToast(err.message || "Update failed", true);
-      }
+      } catch (err) { showToast(err.message || "Update failed", true); }
     }
 
-    var softBin = [];
-    var attCache = null, attSig = "", syncBusy = null, syncNext = null, historyName = "";
+    var softBin = [], attCache = null, attSig = "", syncBusy = null, syncNext = null, historyName = "";
     try { attCache = JSON.parse(localStorage.getItem("niis_att_cache")); } catch (e) {}
     try { softBin = JSON.parse(localStorage.getItem("niis_soft_cache")) || []; } catch (e) {}
     async function runSync() {
@@ -3166,18 +2000,12 @@
         attCache = res.data;
         if (sig === attSig) return false;
         attSig = sig;
-        try {
-          localStorage.setItem("niis_soft_cache", JSON.stringify(softBin));
-          localStorage.setItem("niis_att_cache", text);
-        } catch (e) { localStorage.removeItem("niis_att_cache"); }
+        try { localStorage.setItem("niis_soft_cache", JSON.stringify(softBin)); localStorage.setItem("niis_att_cache", text); } catch (e) { localStorage.removeItem("niis_att_cache"); }
         return true;
       } catch (e) { return false; }
     }
     function syncAttendance() {
-      if (!syncBusy) {
-        syncBusy = runSync().finally(function() { syncBusy = null; });
-        return syncBusy;
-      }
+      if (!syncBusy) { syncBusy = runSync().finally(function() { syncBusy = null; }); return syncBusy; }
       if (!syncNext) syncNext = syncBusy.then(function() { syncNext = null; return syncAttendance(); });
       return syncNext;
     }
@@ -3200,8 +2028,7 @@
     }
     window.addEventListener("load", function() {
       try { lockRows = JSON.parse(localStorage.getItem("niis_lock_cache")) || lockRows; } catch (e) {}
-      syncLocks();
-      syncAttendance();
+      syncLocks(); syncAttendance();
       setInterval(function() { if (!document.hidden) syncLocks(); }, 15000);
     });
     var ALL_PRAYERS = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
@@ -3218,9 +2045,7 @@
       updateRecycleBadge();
     }
     async function addSoftItem(item) {
-      item.soft = true;
-      item.binId = "rb_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
-      item.deletedAt = new Date().toLocaleString();
+      item.soft = true; item.binId = "rb_" + Date.now() + "_" + Math.floor(Math.random() * 1000); item.deletedAt = new Date().toLocaleString();
       var res = await sbClient.from('recycle_bin').insert([{ bin_id: item.binId, item: item }]);
       if (res.error) throw res.error;
       await loadSoftBin();
@@ -3258,11 +2083,9 @@
     }
 
     async function setRangeDefaults() {
-      var d = new Date();
-      var today = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      var d = new Date(), today = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
       var start = document.getElementById("adm-range-start");
-      document.getElementById("adm-range-end").value = today;
-      start.value = "";
+      document.getElementById("adm-range-end").value = today; start.value = "";
       try {
         var res = await sbClient.from('attendance').select('Date').order('Date', { ascending: true }).limit(1);
         if (!start.value && res.data && res.data.length) start.value = String(res.data[0].Date).split("T")[0];
@@ -3271,26 +2094,19 @@
 
     function toggleRangeAll(on) { document.querySelectorAll(".rng-p").forEach(function(c) { c.checked = on; }); }
     function syncRangeAll() { document.getElementById("rng-all").checked = document.querySelectorAll(".rng-p:checked").length === 5; }
-
     function adminMoveRangeToRecycleBin() {
       if (userRole !== "OWNER") return;
-      var sDate = document.getElementById("adm-range-start").value;
-      var eDate = document.getElementById("adm-range-end").value;
+      var sDate = document.getElementById("adm-range-start").value, eDate = document.getElementById("adm-range-end").value;
       var prayers = Array.prototype.map.call(document.querySelectorAll(".rng-p:checked"), function(c) { return c.value; });
       if (!sDate || !eDate || sDate > eDate) { showToast("Select a valid date range", true); return; }
       if (!prayers.length) { showToast("Select at least one prayer", true); return; }
-      openSafeDeleteModal("DELETE DATE RANGE", prayers.join(", ") + " : " + sDate + " to " + eDate, function() {
-        return deleteRangePrayers(sDate, eDate, prayers);
-      });
+      openSafeDeleteModal("DELETE DATE RANGE", prayers.join(", ") + " : " + sDate + " to " + eDate, function() { return deleteRangePrayers(sDate, eDate, prayers); });
     }
-
     async function deleteRangePrayers(sDate, eDate, prayers) {
       try {
         var rows = await fetchAllRows('attendance', function(q) { return q.gte('Date', sDate).lte('Date', eDate); });
         if (rows.error) throw rows.error;
-        var dates = rows.data.filter(function(r) {
-          return prayers.some(function(p) { return r[p] && r[p] !== "-"; });
-        }).map(function(r) { return r.Date; }).filter(function(d, i, a) { return a.indexOf(d) === i; });
+        var dates = rows.data.filter(function(r) { return prayers.some(function(p) { return r[p] && r[p] !== "-"; }); }).map(function(r) { return r.Date; }).filter(function(d, i, a) { return a.indexOf(d) === i; });
         if (!dates.length) { showToast("No records in that range", true); return; }
         await addSoftItem({ type: "prayers", prayers: prayers, dates: dates, label: prayers.join(", ") + ": " + sDate + " to " + eDate });
         showToast("Moved to Recycle Bin");
@@ -3298,21 +2114,14 @@
     }
 
     function renderAdminManageStudents() {
-      var box = document.getElementById("adm-manage-students-box");
-      if (!box) return;
+      var box = document.getElementById("adm-manage-students-box"); if (!box) return;
       var q = String((document.getElementById("adm-search-student") && document.getElementById("adm-search-student").value) || "").trim().toLowerCase();
-      var list = studentDb.filter(function(s) {
-        if (!q) return true;
-        return String(s.name).toLowerCase().indexOf(q) !== -1 || String(s.index).toLowerCase().indexOf(q) !== -1;
-      });
+      var list = studentDb.filter(function(s) { if (!q) return true; return String(s.name).toLowerCase().indexOf(q) !== -1 || String(s.index).toLowerCase().indexOf(q) !== -1; });
       if (!list.length) { box.innerHTML = "<p style='font-size:11px; color:#fca5a5; text-align:center; padding:8px;'>No students match.</p>"; return; }
       var html = "";
       list.forEach(function(s) {
         var escName = String(s.name).replace(/'/g, "\\'");
-        html += '<div class="admin-list-row" style="padding:8px 10px;">' +
-          '<div style="font-size:11.5px; font-weight:700; color:#ffffff; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + s.name + '</div>' +
-          '<button type="button" class="btn-mini-edit" onclick="openEditStudentModal(\'' + escName + '\')">Edit</button>' +
-          '</div>';
+        html += '<div class="admin-list-row" style="padding:8px 10px;"><div style="font-size:11.5px; font-weight:700; color:#ffffff; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + s.name + '</div><button type="button" class="btn-mini-edit" onclick="openEditStudentModal(\'' + escName + '\')">Edit</button></div>';
       });
       box.innerHTML = html;
     }
@@ -3320,9 +2129,7 @@
     function openEditStudentModal(studentFullName) {
       if (userRole !== "OWNER") return;
       var found = null;
-      for (var i = 0; i < studentDb.length; i++) {
-        if (String(studentDb[i].name) === String(studentFullName)) { found = studentDb[i]; break; }
-      }
+      for (var i = 0; i < studentDb.length; i++) { if (String(studentDb[i].name) === String(studentFullName)) { found = studentDb[i]; break; } }
       if (!found) return;
       editingStudentOriginal = Object.assign({}, found);
       document.getElementById("edt-st-index").value = found.index || "";
@@ -3332,42 +2139,27 @@
       document.getElementById("edt-st-pass").value = found.password || "";
       document.getElementById("modal-edit-student").style.display = "flex";
     }
-
     function closeEditStudentModal() { document.getElementById("modal-edit-student").style.display = "none"; editingStudentOriginal = null; }
-
     async function adminSaveEditedStudent() {
       if (userRole !== "OWNER" || !editingStudentOriginal) return;
-      var oldName = editingStudentOriginal.name;
-      var oldIndex = String(editingStudentOriginal.index || "").trim();
-      var newIndex = String(document.getElementById("edt-st-index").value || "").trim();
-      var newName = String(document.getElementById("edt-st-name").value || "").trim();
-      var newHostel = String(document.getElementById("edt-st-hostel").value || "").trim();
-      var newMonitor = String(document.getElementById("edt-st-monitor").value || "").trim();
-      var newPass = String(document.getElementById("edt-st-pass").value || "").trim();
-
+      var oldName = editingStudentOriginal.name, oldIndex = String(editingStudentOriginal.index || "").trim();
+      var newIndex = String(document.getElementById("edt-st-index").value || "").trim(), newName = String(document.getElementById("edt-st-name").value || "").trim();
+      var newHostel = String(document.getElementById("edt-st-hostel").value || "").trim(), newMonitor = String(document.getElementById("edt-st-monitor").value || "").trim(), newPass = String(document.getElementById("edt-st-pass").value || "").trim();
       if (!newName || !newIndex) { showToast("Index & Name required", true); return; }
-
       try {
         var r1 = await sbClient.from('students').update({ NAME: newName, HOSTEL: newHostel, MONITOR: newMonitor, PASSWORD: newPass }).eq('NAME', oldName);
         if (r1.error) throw r1.error;
         if (oldName !== newName) await sbClient.from('attendance').update({ Student_Name: newName }).eq('Student_Name', oldName);
         if (oldIndex !== newIndex) await sbClient.from('photos').update({ Index: newIndex }).eq('Index', oldIndex);
-        closeEditStudentModal();
-        await fetchInitialData(null, true);
-        renderAdminManageStudents();
-        showToast("Student details updated");
+        closeEditStudentModal(); await fetchInitialData(null, true); renderAdminManageStudents(); showToast("Student details updated");
       } catch (err) { showToast(err.message || "Update failed", true); }
     }
-
     async function adminMoveStudentToRecycleBin() {
       if (userRole !== "OWNER" || !editingStudentOriginal) return;
-      var t = Object.assign({}, editingStudentOriginal);
-      closeEditStudentModal();
+      var t = Object.assign({}, editingStudentOriginal); closeEditStudentModal();
       try {
         await addSoftItem({ type: "student", student: { NAME: t.name }, index: String(t.index).trim(), label: "Student: " + t.name });
-        await fetchInitialData(null, true);
-        renderAdminManageStudents();
-        showToast("Student moved to Recycle Bin");
+        await fetchInitialData(null, true); renderAdminManageStudents(); showToast("Student moved to Recycle Bin");
       } catch (err) { showToast(err.message || "Failed", true); }
     }
 
@@ -3379,22 +2171,15 @@
         ok(await sbClient.from('students').delete().eq('NAME', item.student.NAME));
       } else {
         if (item.prayers.length === 5) ok(await sbClient.from('attendance').delete().in('Date', item.dates));
-        else {
-          var blank = {};
-          item.prayers.forEach(function(p) { blank[p] = "-"; });
-          ok(await sbClient.from('attendance').update(blank).in('Date', item.dates));
-        }
+        else { var blank = {}; item.prayers.forEach(function(p) { blank[p] = "-"; }); ok(await sbClient.from('attendance').update(blank).in('Date', item.dates)); }
         ok(await sbClient.from('locks').delete().in('Date', item.dates).in('Prayer', item.prayers));
         lockRows = {};
       }
       ok(await sbClient.from('recycle_bin').delete().eq('bin_id', item.binId));
     }
-
     async function openRecycleBinView() { await loadSoftBin(); renderRecycleBin(); gotoView('v-admin-recycle'); }
-
     function renderRecycleBin() {
-      var box = document.getElementById("box-recycle-bin");
-      var bin = softBin.concat(getRecycleBin());
+      var box = document.getElementById("box-recycle-bin"), bin = softBin.concat(getRecycleBin());
       updateRecycleBadge();
       if (!bin.length) { box.innerHTML = "<p style='text-align:center; padding:18px; color:#cbd5e1; font-size:12px;'>Recycle Bin is empty.</p>"; return; }
       var html = "";
@@ -3402,22 +2187,17 @@
         html += '<div class="admin-list-row" style="flex-direction:column; align-items:flex-start;">' +
           '<div style="font-size:11.5px; font-weight:800; color:#ffffff;">' + item.label + '</div>' +
           '<div style="font-size:9.5px; color:#94a3b8; margin:2px 0 6px 0;">Deleted: ' + item.deletedAt + '</div>' +
-          '<div style="display:flex; gap:6px; width:100%;">' +
-            '<button type="button" class="btn-mini-restore" style="flex:1; justify-content:center;" onclick="restoreRecycleItem(\'' + item.binId + '\')">Restore</button>' +
-            '<button type="button" class="btn-mini-del" style="flex:1; justify-content:center;" onclick="promptPermDeleteRecycleItem(\'' + item.binId + '\')">Delete Forever</button>' +
-          '</div></div>';
+          '<div style="display:flex; gap:6px; width:100%;"><button type="button" class="btn-mini-restore" style="flex:1; justify-content:center;" onclick="restoreRecycleItem(\'' + item.binId + '\')">Restore</button><button type="button" class="btn-mini-del" style="flex:1; justify-content:center;" onclick="promptPermDeleteRecycleItem(\'' + item.binId + '\')">Delete Forever</button></div></div>';
       });
       box.innerHTML = html;
     }
-
     async function restoreRecycleItem(binId) {
       if (softBin.some(function(x) { return x.binId === binId; })) {
         var r = await sbClient.from('recycle_bin').delete().eq('bin_id', binId);
         if (r.error) { showToast(r.error.message, true); return; }
         await loadSoftBin(); await fetchInitialData(null, true); renderRecycleBin(); showToast("Restored"); return;
       }
-      var bin = getRecycleBin();
-      var idx = bin.findIndex(function(x) { return x.binId === binId; });
+      var bin = getRecycleBin(), idx = bin.findIndex(function(x) { return x.binId === binId; });
       if (idx === -1) return;
       var item = bin[idx];
       try {
@@ -3425,8 +2205,7 @@
           var dates = item.rows.map(function(r) { return r.Date; }).sort();
           var now = await fetchAllRows('attendance', function(q) { return q.gte('Date', dates[0]).lte('Date', dates[dates.length - 1]); });
           if (now.error) throw now.error;
-          var have = {};
-          now.data.forEach(function(r) { have[r.Date + "|" + r.Student_Name] = r.id; });
+          var have = {}; now.data.forEach(function(r) { have[r.Date + "|" + r.Student_Name] = r.id; });
           for (var i = 0; i < item.rows.length; i++) {
             var old = item.rows[i], vals = {}, id = have[old.Date + "|" + old.Student_Name];
             item.prayers.forEach(function(p) { vals[p] = old[p] || "-"; });
@@ -3435,10 +2214,7 @@
             else { var copy = Object.assign({}, old); delete copy.id; out = await sbClient.from('attendance').insert([copy]); }
             if (out.error) throw out.error;
           }
-          if (item.locks.length) {
-            var lk = await sbClient.from('locks').insert(item.locks.map(function(x) { var c = Object.assign({}, x); delete c.id; return c; }));
-            if (lk.error) throw lk.error;
-          }
+          if (item.locks.length) { var lk = await sbClient.from('locks').insert(item.locks.map(function(x) { var c = Object.assign({}, x); delete c.id; return c; })); if (lk.error) throw lk.error; }
         } else if (item.type === "attendance_rows") {
           if (item.rows && item.rows.length > 0) await sbClient.from('attendance').insert(item.rows.map(function(r) { var c = Object.assign({}, r); delete c.id; return c; }));
           if (item.locks && item.locks.length > 0) await sbClient.from('locks').insert(item.locks.map(function(l) { var c = Object.assign({}, l); delete c.id; return c; }));
@@ -3451,110 +2227,57 @@
         bin.splice(idx, 1); saveRecycleBin(bin); renderRecycleBin(); showToast("Restored to Supabase");
       } catch (err) { showToast(err.message || "Restore failed", true); }
     }
-
     function promptPermDeleteRecycleItem(binId) {
       openSafeDeleteModal("DELETE PERMANENTLY", "This item will be removed forever from the Recycle Bin and cannot be restored.", async function() {
         var soft = softBin.find(function(x) { return x.binId === binId; });
-        if (soft) {
-          try { await purgeSoftItem(soft); } catch (err) { showToast(err.message || "Delete failed", true); return; }
-          await loadSoftBin();
-        }
+        if (soft) { try { await purgeSoftItem(soft); } catch (err) { showToast(err.message || "Delete failed", true); return; } await loadSoftBin(); }
         var bin = getRecycleBin().filter(function(x) { return x.binId !== binId; });
         saveRecycleBin(bin); renderRecycleBin(); showToast("Deleted permanently");
       });
     }
-
-    function adminOpenStudentPortal(idxStr) {
-      var found = studentDb.find(function(s) { return String(s.index).trim() === String(idxStr).trim(); });
-      if (!found) return;
-      isAdminViewingStudentProfile = true;
-      showStudentPortal(found);
-    }
-
-    function openTeacherMarkingView() {
-      isSirDirectMarking = true; curMonitor = "TEACHER"; curMonitorIndex = ""; curHostel = "ALL";
-      document.getElementById("disp-monitor-title").innerText = "ALL HOSTELS (Teacher Direct Mark)";
-      document.getElementById("btn-prayers-back").style.display = "block";
-      refreshAllDateLabels(); checkHostelPrayerLock(); gotoView('v-prayers');
-    }
-
+    function adminOpenStudentPortal(idxStr) { var found = studentDb.find(function(s) { return String(s.index).trim() === String(idxStr).trim(); }); if (!found) return; isAdminViewingStudentProfile = true; showStudentPortal(found); }
+    function openTeacherMarkingView() { isSirDirectMarking = true; curMonitor = "TEACHER"; curMonitorIndex = ""; curHostel = "ALL"; document.getElementById("disp-monitor-title").innerText = "ALL HOSTELS (Teacher Direct Mark)"; document.getElementById("btn-prayers-back").style.display = "block"; refreshAllDateLabels(); checkHostelPrayerLock(); gotoView('v-prayers'); }
     function openTeacherReportView() { gotoView('v-sir'); refreshAllDateLabels(); doLoadSingleDateReport(); }
 
     var lockRows = {}, pendingLocks = {}, lockSeq = 0;
-
     function paintPrayerLocks() {
-      var date = String(document.getElementById("inp-date").value || "").trim();
-      var mine = normalizeHostel(curHostel);
+      var date = String(document.getElementById("inp-date").value || "").trim(), mine = normalizeHostel(curHostel);
       ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].forEach(function(p) {
-        var el = document.getElementById("pbox-" + p);
-        if (!el) return;
+        var el = document.getElementById("pbox-" + p); if (!el) return;
         var locked = !isSirDirectMarking && !(p === "Dhuhr" && isFridayDate(date)) && (
           pendingLocks[date + "|" + mine + "|" + p] || pendingLocks[date + "|ALL|" + p] ||
-          (lockRows[date] || []).some(function(l) {
-            var h = normalizeHostel(l.Hostel);
-            return String(l.Status || "").trim().toUpperCase() === "LOCKED" &&
-              String(l.Prayer || "").trim() === p && (h === "ALL" || h === mine);
-          }));
-        el.style.opacity = locked ? "0.32" : "1";
-        el.style.pointerEvents = locked ? "none" : "auto";
-        el.style.border = locked ? "2px solid #ef4444" : "";
+          (lockRows[date] || []).some(function(l) { var h = normalizeHostel(l.Hostel); return String(l.Status || "").trim().toUpperCase() === "LOCKED" && String(l.Prayer || "").trim() === p && (h === "ALL" || h === mine); }));
+        el.style.opacity = locked ? "0.32" : "1"; el.style.pointerEvents = locked ? "none" : "auto"; el.style.border = locked ? "2px solid #ef4444" : "";
       });
     }
-
     async function checkHostelPrayerLock() {
       var date = String(document.getElementById("inp-date").value || "").trim();
-      paintPrayerLocks();
-      if (!date || isSirDirectMarking) return;
+      paintPrayerLocks(); if (!date || isSirDirectMarking) return;
       var seq = ++lockSeq;
-      try {
-        var res = await sbClient.from('locks').select('*').eq('Date', date);
-        if (seq !== lockSeq || res.error) return;
-        lockRows[date] = res.data || [];
-        paintPrayerLocks();
-      } catch (e) {}
+      try { var res = await sbClient.from('locks').select('*').eq('Date', date); if (seq !== lockSeq || res.error) return; lockRows[date] = res.data || []; paintPrayerLocks(); } catch (e) {}
     }
 
-    function getDynamicGreeting() {
-      var h = new Date().getHours();
-      return (h >= 4 && h < 12) ? "Good morning," : (h >= 12 && h < 17) ? "Good afternoon," : "Good evening,";
-    }
-
+    function getDynamicGreeting() { var h = new Date().getHours(); return (h >= 4 && h < 12) ? "Good morning," : (h >= 12 && h < 17) ? "Good afternoon," : "Good evening,"; }
     function showStudentPortal(s, viewOpts) {
-      if (userRole === "OWNER" && !isAdminViewingStudentProfile) {
-        currentLoggedInIndex = s.index;
-        currentLoggedInStudentObj = s;
-      }
+      if (userRole === "OWNER" && !isAdminViewingStudentProfile) { currentLoggedInIndex = s.index; currentLoggedInStudentObj = s; }
       document.getElementById("st-greeting-time").innerText = getDynamicGreeting();
       document.getElementById("st-greeting-name").innerText = s.name.replace(/^[0-9]+[\.\s]+/, "").toUpperCase();
       document.getElementById("st-index").innerText = s.index;
       document.getElementById("st-hostel").innerText = s.hostel;
-
       var backAdminBtn = document.getElementById("btn-back-to-admin-list");
-      if (userRole === "OWNER" && isAdminViewingStudentProfile) {
-        document.getElementById("st-monitor").innerText = "MONITOR: " + (s.monitor || "NOT ASSIGNED");
-        backAdminBtn.style.display = "block";
-      } else if (userRole === "OWNER" || isStudentAMonitor(s)) {
-        document.getElementById("st-monitor").innerText = "HOSTEL MONITOR PORTAL";
-        backAdminBtn.style.display = "none";
-      } else {
-        document.getElementById("st-monitor").innerText = "MONITOR: " + (s.monitor || "NOT ASSIGNED");
-        backAdminBtn.style.display = "none";
-      }
-
+      if (userRole === "OWNER" && isAdminViewingStudentProfile) { document.getElementById("st-monitor").innerText = "MONITOR: " + (s.monitor || "NOT ASSIGNED"); backAdminBtn.style.display = "block"; }
+      else if (userRole === "OWNER" || isStudentAMonitor(s)) { document.getElementById("st-monitor").innerText = "HOSTEL MONITOR PORTAL"; backAdminBtn.style.display = "none"; }
+      else { document.getElementById("st-monitor").innerText = "MONITOR: " + (s.monitor || "NOT ASSIGNED"); backAdminBtn.style.display = "none"; }
       loadStudentPhoto(s.index, s.name);
       gotoView('v-student', viewOpts);
       loadStudentAttendanceDirect(s.name);
     }
 
     function applyPercentageStyle(pctValue) {
-      var pctEl = document.getElementById("st-pct");
-      var badgeEl = document.getElementById("st-pct-badge");
+      var pctEl = document.getElementById("st-pct"), badgeEl = document.getElementById("st-pct-badge");
       pctEl.innerText = pctValue + "%";
-      if (pctValue >= 85) {
-        pctEl.style.color = "#4ade80"; badgeEl.className = "status-tag-badge tag-safe"; badgeEl.innerHTML = 'Safe';
-      } else {
-        pctEl.style.color = "#f87171"; badgeEl.className = "status-tag-badge tag-danger"; badgeEl.innerHTML = 'Danger';
-      }
+      if (pctValue >= 85) { pctEl.style.color = "#4ade80"; badgeEl.className = "status-tag-badge tag-safe"; badgeEl.innerHTML = 'Safe'; }
+      else { pctEl.style.color = "#f87171"; badgeEl.className = "status-tag-badge tag-danger"; badgeEl.innerHTML = 'Danger'; }
     }
 
     async function loadStudentAttendanceDirect(studentName) {
@@ -3568,10 +2291,8 @@
           loadStudentAttendanceDirect(studentName);
         });
         if (res.error) throw res.error;
-        var rows = res.data || [];
-        var history = [], present = 0, absent = 0, sp = 0, lp = 0, sick = 0, total = 0;
+        var rows = res.data || [], history = [], present = 0, absent = 0, sp = 0, lp = 0, sick = 0, total = 0;
         var cleanTarget = cleanNameForMatch(studentName);
-
         rows.forEach(function(r) {
           if (r && r.Student_Name && cleanNameForMatch(r.Student_Name) === cleanTarget) {
             var dateVal = String(r.Date || "").trim().split("T")[0];
@@ -3580,9 +2301,9 @@
             [fajr, r.Dhuhr || "-", asr, maghrib, isha].forEach(function(val) {
               if (val === 'P') { present++; total++; }
               else if (val === 'A') { absent++; total++; }
-              else if (val === 'SP') { sp++; }
-              else if (val === 'LP') { lp++; }
-              else if (val === 'S') { sick++; }
+              else if (val === 'SP') sp++;
+              else if (val === 'LP') lp++;
+              else if (val === 'S') sick++;
             });
           }
         });
@@ -3592,8 +2313,7 @@
         document.getElementById("st-absent").innerText = absent;
         document.getElementById("st-sp-val").innerText = sp;
         document.getElementById("st-lp-val").innerText = lp;
-        var sickEl = document.getElementById("st-sick-val");
-        if (sickEl) sickEl.innerText = sick;
+        var sickEl = document.getElementById("st-sick-val"); if (sickEl) sickEl.innerText = sick;
         cachedStudentHistory = history;
         renderStudentHistoryTable(cachedStudentHistory);
       } catch (err) {
@@ -3606,12 +2326,7 @@
       if (!list || list.length === 0) { hBox.innerHTML = "<p style='font-size:12px; color:#cbd5e1; padding:8px;'>No attendance records found yet.</p>"; return; }
       var html = "<table class='h-table'><tr><th>DATE</th><th>الفجر</th><th>الظهر</th><th>العصر</th><th>المغرب</th><th>العشاء</th></tr>";
       list.forEach(function(h) {
-        html += "<tr><td><b>" + h.date + "</b></td>" +
-                "<td class='" + getStatusClass(h.fajr) + "'>" + h.fajr + "</td>" +
-                "<td class='" + getStatusClass(h.dhuhr) + "'>" + h.dhuhr + "</td>" +
-                "<td class='" + getStatusClass(h.asr) + "'>" + h.asr + "</td>" +
-                "<td class='" + getStatusClass(h.maghrib) + "'>" + h.maghrib + "</td>" +
-                "<td class='" + getStatusClass(h.isha) + "'>" + h.isha + "</td></tr>";
+        html += "<tr><td><b>" + h.date + "</b></td><td class='" + getStatusClass(h.fajr) + "'>" + h.fajr + "</td><td class='" + getStatusClass(h.dhuhr) + "'>" + h.dhuhr + "</td><td class='" + getStatusClass(h.asr) + "'>" + h.asr + "</td><td class='" + getStatusClass(h.maghrib) + "'>" + h.maghrib + "</td><td class='" + getStatusClass(h.isha) + "'>" + h.isha + "</td></tr>";
       });
       hBox.innerHTML = html + "</table>";
     }
@@ -3622,9 +2337,7 @@
       ind.style.display = "inline-block"; ind.innerText = "Filtered: " + type;
       renderStudentHistoryTable(cachedStudentHistory.filter(function(h) {
         var vals = [h.fajr, h.dhuhr, h.asr, h.maghrib, h.isha];
-        if (type === 'MORE' || type === 'PASS') {
-          return vals.indexOf('SP') !== -1 || vals.indexOf('LP') !== -1 || vals.indexOf('S') !== -1;
-        }
+        if (type === 'MORE' || type === 'PASS') return vals.indexOf('SP') !== -1 || vals.indexOf('LP') !== -1 || vals.indexOf('S') !== -1;
         return vals.indexOf(type) !== -1;
       }));
     }
@@ -3645,7 +2358,10 @@
       if (photosMap[targetIdx]) document.getElementById("modal-photo-action").style.display = "flex";
       else document.getElementById("inp-file").click();
     }
-    function closePhotoActionModal() { document.getElementById("modal-photo-action").style.display = "none"; }
+    function closePhotoActionModal() {
+      document.getElementById("modal-photo-action").style.display = "none";
+      var av = document.getElementById("st-avatar-wrap"); if (av) av.classList.remove("zoom-active");
+    }
     function actionUploadNewPhoto() { closePhotoActionModal(); document.getElementById("inp-file").click(); }
     async function actionRemovePhoto() {
       closePhotoActionModal();
@@ -3654,12 +2370,8 @@
       try { localStorage.removeItem("photo_" + idxStr); } catch (e) {}
       var nameTxt = document.getElementById("st-greeting-name").innerText || "S";
       document.getElementById("st-avatar-container").innerHTML = '<span>' + (nameTxt.charAt(0).toUpperCase() || "S") + '</span>';
-      try {
-        await sbClient.from('photos').delete().eq('Index', idxStr);
-        showToast("Profile photo removed & synced");
-      } catch (e) {
-        showToast("Failed to remove photo", true);
-      }
+      try { await sbClient.from('photos').delete().eq('Index', idxStr); showToast("Profile photo removed & synced"); }
+      catch (e) { showToast("Failed to remove photo", true); }
     }
     function handlePhotoChange(event) {
       var file = event.target.files[0]; if (!file) return;
@@ -3668,10 +2380,8 @@
       reader.onload = function(e) {
         var img = new Image();
         img.onload = async function() {
-          var canvas = document.createElement("canvas");
-          var targetW = 240;
-          canvas.width = targetW;
-          canvas.height = Math.max(1, Math.round(img.height * (targetW / img.width)));
+          var canvas = document.createElement("canvas"), targetW = 240;
+          canvas.width = targetW; canvas.height = Math.max(1, Math.round(img.height * (targetW / img.width)));
           canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
           var comp = canvas.toDataURL("image/jpeg", 0.72);
           document.getElementById("st-avatar-container").innerHTML = '<img src="' + comp + '" alt="Profile">';
@@ -3683,20 +2393,15 @@
             var ins = await sbClient.from('photos').insert([{ Index: idxStr, PhotoData: comp }]);
             if (ins.error) throw ins.error;
             showToast("Photo synced to everyone!");
-          } catch (err) {
-            showToast("Photo sync failed: " + (err.message || "Error"), true);
-          }
+          } catch (err) { showToast("Photo sync failed: " + (err.message || "Error"), true); }
         };
         img.src = e.target.result;
       };
-      reader.readAsDataURL(file);
-      event.target.value = "";
+      reader.readAsDataURL(file); event.target.value = "";
     }
     function loadStudentPhoto(idx, fullName) {
-      var box = document.getElementById("st-avatar-container");
-      var initial = fullName.replace(/^\d+[\s\.]+/, "").charAt(0).toUpperCase() || "S";
-      var pData = photosMap[idx];
-      if (!pData) { try { pData = localStorage.getItem("photo_" + idx); } catch (e) {} }
+      var box = document.getElementById("st-avatar-container"), initial = fullName.replace(/^\d+[\s\.]+/, "").charAt(0).toUpperCase() || "S";
+      var pData = photosMap[idx]; if (!pData) { try { pData = localStorage.getItem("photo_" + idx); } catch (e) {} }
       box.innerHTML = pData ? '<img src="' + pData + '" alt="Profile">' : '<span>' + initial + '</span>';
     }
 
@@ -3706,13 +2411,8 @@
     function handleTeacherPhotoChange(event) {
       var file = event.target.files[0]; if (!file) return;
       var reader = new FileReader();
-      reader.onload = function(e) {
-        localStorage.setItem("photo_t_" + currentTeacherKey, e.target.result);
-        loadTeacherPhoto(currentTeacherKey, currentTeacherName);
-        showToast("Teacher photo updated");
-      };
-      reader.readAsDataURL(file);
-      event.target.value = "";
+      reader.onload = function(e) { localStorage.setItem("photo_t_" + currentTeacherKey, e.target.result); loadTeacherPhoto(currentTeacherKey, currentTeacherName); showToast("Teacher photo updated"); };
+      reader.readAsDataURL(file); event.target.value = "";
     }
     function loadTeacherPhoto(tKey, fullName) {
       var local = localStorage.getItem("photo_t_" + tKey);
@@ -3723,18 +2423,13 @@
     async function doLoadSingleDateReport() {
       updateDateDayLabel("inp-sir-single-date", "disp-single-report-day");
       var dateVal = document.getElementById("inp-sir-single-date").value;
-      var capDateEl = document.getElementById("single-report-cap-date");
-      if (capDateEl) capDateEl.innerText = "Daily Report: " + dateVal;
-      var isFri = isFridayDate(dateVal);
-      var box = document.getElementById("box-single-report");
+      var capDateEl = document.getElementById("single-report-cap-date"); if (capDateEl) capDateEl.innerText = "Daily Report: " + dateVal;
+      var isFri = isFridayDate(dateVal), box = document.getElementById("box-single-report");
       box.innerHTML = "<p style='text-align:center; padding:10px;'>Loading...</p>";
       try {
-        var res = await viewRows(function(r) { return r.Date === dateVal; }, function() {
-          if (activeViewId === "v-sir") doLoadSingleDateReport();
-        });
+        var res = await viewRows(function(r) { return r.Date === dateVal; }, function() { if (activeViewId === "v-sir") doLoadSingleDateReport(); });
         if (res.error) throw res.error;
-        var map = {};
-        (res.data || []).forEach(function(r) { map[cleanNameForMatch(r.Student_Name)] = r; });
+        var map = {}; (res.data || []).forEach(function(r) { map[cleanNameForMatch(r.Student_Name)] = r; });
         currentLoadedSingleReport = [];
         studentDb.forEach(function(st) {
           var rec = map[cleanNameForMatch(st.name)];
@@ -3750,8 +2445,7 @@
     }
 
     async function doLoadRangeReport() {
-      var sDate = document.getElementById("inp-sir-start-date").value;
-      var eDate = document.getElementById("inp-sir-end-date").value;
+      var sDate = document.getElementById("inp-sir-start-date").value, eDate = document.getElementById("inp-sir-end-date").value;
       document.getElementById("range-report-wrapper").style.display = "block";
       document.getElementById("report-range-header").innerText = sDate + " to " + eDate;
       var box = document.getElementById("box-range-report");
@@ -3775,75 +2469,44 @@
           return { name: st.name, pctNum: pct, percent: pct + "%" };
         }).sort(function(a, b) { return b.pctNum - a.pctNum; });
         var html = "<div class='report-table-scroll'><table class='report-table'><thead><tr><th class='st-col-th' style='width:80%;'>STUDENT</th><th style='width:20%;'>%</th></tr></thead><tbody>";
-        currentLoadedRangeReport.forEach(function(r) {
-          html += "<tr><td class='st-col-td'>" + r.name + "</td><td style='color:" + (r.pctNum >= 85 ? "#4ade80" : "#f87171") + ";'>" + r.percent + "</td></tr>";
-        });
+        currentLoadedRangeReport.forEach(function(r) { html += "<tr><td class='st-col-td'>" + r.name + "</td><td style='color:" + (r.pctNum >= 85 ? "#4ade80" : "#f87171") + ";'>" + r.percent + "</td></tr>"; });
         box.innerHTML = html + "</tbody></table></div>";
       } catch (e) { box.innerHTML = "<p style='text-align:center; color:#fca5a5;'>Error loading range report.</p>"; }
     }
-
     function collapseRangeReport() { document.getElementById("range-report-wrapper").style.display = "none"; }
 
-    /* ===== DOWNLOAD REPORT AS PHOTO (PNG) ===== */
     async function downloadReportAsImage(elementId, filename) {
       var el = document.getElementById(elementId);
-      if (!el || !window.html2canvas) {
-        showToast("Image capture not ready", true);
-        return;
-      }
+      if (!el || !window.html2canvas) { showToast("Image capture not ready", true); return; }
       showToast("Generating Report Photo...");
       try {
-        var canvas = await window.html2canvas(el, {
-          backgroundColor: "#180a34",
-          scale: 2.2,
-          useCORS: true,
-          logging: false
-        });
+        var canvas = await window.html2canvas(el, { backgroundColor: "#180a34", scale: 2.2, useCORS: true, logging: false });
         var dataUrl = canvas.toDataURL("image/png");
         if (typeof window.AndroidBridge !== "undefined" && typeof window.AndroidBridge.downloadPdf === "function") {
-          window.AndroidBridge.downloadPdf(dataUrl, filename);
-          showToast("Saving Photo to Downloads...");
-          return;
+          window.AndroidBridge.downloadPdf(dataUrl, filename); showToast("Saving Photo to Downloads..."); return;
         }
-        var link = document.createElement("a");
-        link.download = filename;
-        link.href = dataUrl;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+        var link = document.createElement("a"); link.download = filename; link.href = dataUrl;
+        document.body.appendChild(link); link.click(); document.body.removeChild(link);
         showToast("Report Photo Saved!");
-      } catch (err) {
-        console.error(err);
-        showToast("Failed to save photo", true);
-      }
+      } catch (err) { console.error(err); showToast("Failed to save photo", true); }
     }
 
     function savePdfSmart(doc, filename) {
       try {
         if (typeof window.AndroidBridge !== "undefined" && typeof window.AndroidBridge.downloadPdf === "function") {
-          var base64 = doc.output("datauristring");
-          window.AndroidBridge.downloadPdf(base64, filename);
-          showToast("Saving PDF to Downloads...");
-          return;
+          window.AndroidBridge.downloadPdf(doc.output("datauristring"), filename); showToast("Saving PDF to Downloads..."); return;
         }
-        doc.save(filename);
-        showToast("PDF Downloaded");
+        doc.save(filename); showToast("PDF Downloaded");
       } catch (err) {
-        try {
-          var blobUrl = doc.output("bloburl");
-          window.open(blobUrl, "_blank");
-          showToast("Opening PDF in Browser...");
-        } catch (e2) {
-          showToast("PDF Download Error", true);
-        }
+        try { window.open(doc.output("bloburl"), "_blank"); showToast("Opening PDF in Browser..."); }
+        catch (e2) { showToast("PDF Download Error", true); }
       }
     }
 
     function downloadSingleDatePDF() {
       if (!currentLoadedSingleReport || !currentLoadedSingleReport.length) { showToast("No report data to download", true); return; }
       var dateVal = document.getElementById("inp-sir-single-date").value || "report";
-      var jsPDF = window.jspdf.jsPDF;
-      var doc = new jsPDF();
+      var doc = new window.jspdf.jsPDF();
       doc.setFontSize(14); doc.text("JAMIAH NALEEMIAH - 4th Year", 14, 15);
       doc.setFontSize(11); doc.text("Daily Attendance Report: " + dateVal, 14, 22);
       var rows = currentLoadedSingleReport.map(function(r, i) { return [i + 1, r.name, r.fajr, r.dhuhr === "الجمعة" ? "Jummah" : r.dhuhr, r.asr, r.maghrib, r.isha]; });
@@ -3853,10 +2516,8 @@
 
     function downloadRangePDF() {
       if (!currentLoadedRangeReport || !currentLoadedRangeReport.length) { showToast("Load range report first", true); return; }
-      var sDate = document.getElementById("inp-sir-start-date").value || "";
-      var eDate = document.getElementById("inp-sir-end-date").value || "";
-      var jsPDF = window.jspdf.jsPDF;
-      var doc = new jsPDF();
+      var sDate = document.getElementById("inp-sir-start-date").value || "", eDate = document.getElementById("inp-sir-end-date").value || "";
+      var doc = new window.jspdf.jsPDF();
       doc.setFontSize(14); doc.text("JAMIAH NALEEMIAH - 4th Year", 14, 15);
       doc.setFontSize(11); doc.text("Range Percentage Report: " + sDate + " to " + eDate, 14, 22);
       var rows = currentLoadedRangeReport.map(function(r, i) { return [i + 1, r.name, r.percent]; });
@@ -3870,11 +2531,8 @@
       var box = document.getElementById("box-students");
       box.innerHTML = "<p style='text-align:center; padding:14px;'>Loading students...</p>";
       gotoView('v-marking');
-
       if (!isDataLoaded || studentDb.length === 0) await fetchInitialData(null, true);
-      var targetHostel = normalizeHostel(curHostel);
-      var targetMonitorIndex = String(curMonitorIndex || "").trim();
-
+      var targetHostel = normalizeHostel(curHostel), targetMonitorIndex = String(curMonitorIndex || "").trim();
       var filteredStudents = studentDb.filter(function(s) {
         if (isSirDirectMarking || targetHostel === "ALL") return true;
         if (targetMonitorIndex && containsIndexToken(s.monitor, targetMonitorIndex)) return true;
@@ -3884,125 +2542,78 @@
         var own = filteredStudents.filter(function(s) { return containsIndexToken(s.monitor, targetMonitorIndex); });
         if (own.length > 0) filteredStudents = own;
       }
-
-      attStatus = {};
-      var html = "";
+      attStatus = {}; var html = "";
       filteredStudents.forEach(function(s, idx) {
-        var sName = s.name;
-        attStatus[sName] = 'A';
+        var sName = s.name; attStatus[sName] = 'A';
         var initial = sName.replace(/^\d+[\s\.]+/, "").charAt(0).toUpperCase() || "S";
         var avatarHtml = photosMap[s.index] ? '<div class="st-avatar-mini"><img src="' + photosMap[s.index] + '"></div>' : '<div class="st-avatar-mini">' + initial + '</div>';
         var esc = sName.replace(/'/g, "\\'").replace(/"/g, '&quot;');
-
         html += '<div class="student-box st-absent" id="sbox-' + idx + '">' +
-                  '<div class="st-top-row">' +
-                    '<div class="st-info-left">' + avatarHtml + '<span class="st-name-text">' + (idx + 1) + '. ' + sName + '</span></div>' +
-                    '<div style="font-size:10.5px; font-weight:800; color:#fca5a5;" id="status-label-' + idx + '">Absent</div>' +
-                  '</div>' +
-                  '<div style="display:flex; justify-content:flex-end; width:100%;">' +
-                    '<div class="status-btn-group">' +
-                      '<button type="button" class="s-btn active-a" id="btn-a-' + idx + '" onclick="setStudentStatus(\'' + esc + '\', \'A\', ' + idx + ')">A</button>' +
-                      '<button type="button" class="s-btn" id="btn-p-' + idx + '" onclick="setStudentStatus(\'' + esc + '\', \'P\', ' + idx + ')">P</button>' +
-                      '<button type="button" class="s-btn" id="btn-sp-' + idx + '" onclick="setStudentStatus(\'' + esc + '\', \'SP\', ' + idx + ')">SP</button>' +
-                      '<button type="button" class="s-btn" id="btn-lp-' + idx + '" onclick="setStudentStatus(\'' + esc + '\', \'LP\', ' + idx + ')">LP</button>' +
-                      '<button type="button" class="s-btn" id="btn-s-' + idx + '" onclick="setStudentStatus(\'' + esc + '\', \'S\', ' + idx + ')">S</button>' +
-                    '</div>' +
-                  '</div>' +
-                '</div>';
+                  '<div class="st-top-row"><div class="st-info-left">' + avatarHtml + '<span class="st-name-text">' + (idx + 1) + '. ' + sName + '</span></div><div style="font-size:10.5px; font-weight:800; color:#fca5a5;" id="status-label-' + idx + '">Absent</div></div>' +
+                  '<div style="display:flex; justify-content:flex-end; width:100%;"><div class="status-btn-group">' +
+                    '<button type="button" class="s-btn active-a" id="btn-a-' + idx + '" onclick="setStudentStatus(\'' + esc + '\', \'A\', ' + idx + ')">A</button>' +
+                    '<button type="button" class="s-btn" id="btn-p-' + idx + '" onclick="setStudentStatus(\'' + esc + '\', \'P\', ' + idx + ')">P</button>' +
+                    '<button type="button" class="s-btn" id="btn-sp-' + idx + '" onclick="setStudentStatus(\'' + esc + '\', \'SP\', ' + idx + ')">SP</button>' +
+                    '<button type="button" class="s-btn" id="btn-lp-' + idx + '" onclick="setStudentStatus(\'' + esc + '\', \'LP\', ' + idx + ')">LP</button>' +
+                    '<button type="button" class="s-btn" id="btn-s-' + idx + '" onclick="setStudentStatus(\'' + esc + '\', \'S\', ' + idx + ')">S</button>' +
+                  '</div></div></div>';
       });
       box.innerHTML = html;
     }
 
     function setStudentStatus(studentName, status, idx) {
       attStatus[studentName] = status;
-      var box = document.getElementById("sbox-" + idx);
-      var lbl = document.getElementById("status-label-" + idx);
+      var box = document.getElementById("sbox-" + idx), lbl = document.getElementById("status-label-" + idx);
       box.className = "student-box";
       if (status === 'A') { box.classList.add("st-absent"); lbl.innerText = "Absent"; lbl.style.color = "#fca5a5"; }
       else if (status === 'P') { box.classList.add("st-present"); lbl.innerText = "Present"; lbl.style.color = "#6ee7b7"; }
       else if (status === 'SP') { box.classList.add("st-sp"); lbl.innerText = "Short Pass"; lbl.style.color = "#fde68a"; }
       else if (status === 'LP') { box.classList.add("st-lp"); lbl.innerText = "Long Pass"; lbl.style.color = "#ddd6fe"; }
       else if (status === 'S') { box.classList.add("st-sick"); lbl.innerText = "Sick"; lbl.style.color = "#67e8f9"; }
-
       ['a', 'p', 'sp', 'lp', 's'].forEach(function(st) {
         var btn = document.getElementById("btn-" + st + "-" + idx);
-        if (btn) {
-          btn.className = "s-btn";
-          if (st.toUpperCase() === status) btn.classList.add("active-" + st);
-        }
+        if (btn) { btn.className = "s-btn"; if (st.toUpperCase() === status) btn.classList.add("active-" + st); }
       });
     }
 
     function triggerSavedPopupOnce() {
       var overlay = document.getElementById("modal-success");
-      overlay.classList.remove("is-animating");
-      overlay.style.display = "flex";
-      void overlay.offsetWidth;
-      overlay.classList.add("is-animating");
+      overlay.classList.remove("is-animating"); overlay.style.display = "flex"; void overlay.offsetWidth; overlay.classList.add("is-animating");
     }
 
     function doSave() {
-      var dateVal = String(document.getElementById("inp-date").value || "").trim();
-      var prayerName = curPrayer;
-      var hostelName = curHostel;
-      var isTeacherSave = !!isSirDirectMarking;
+      var dateVal = String(document.getElementById("inp-date").value || "").trim(), prayerName = curPrayer, hostelName = curHostel, isTeacherSave = !!isSirDirectMarking;
       var statusSnapshot = Object.assign({}, attStatus);
       if (softBin.some(function(x) { return x.type === "prayers" && x.dates.indexOf(dateVal) !== -1 && x.prayers.indexOf(prayerName) !== -1; })) {
-        showCustomAlert("Notice", "This prayer is in the Recycle Bin. Restore it or delete it forever first.");
-        return;
+        showCustomAlert("Notice", "This prayer is in the Recycle Bin. Restore it or delete it forever first."); return;
       }
-
-      var lockHostel = isTeacherSave ? "ALL" : hostelName;
-      var lockKey = dateVal + "|" + normalizeHostel(lockHostel) + "|" + prayerName;
-      pendingLocks[lockKey] = true;
-      paintPrayerLocks();
-      triggerSavedPopupOnce();
-
+      var lockHostel = isTeacherSave ? "ALL" : hostelName, lockKey = dateVal + "|" + normalizeHostel(lockHostel) + "|" + prayerName;
+      pendingLocks[lockKey] = true; paintPrayerLocks(); triggerSavedPopupOnce();
       (async function() {
         try {
           var resExisting = await sbClient.from('attendance').select('id, Student_Name').eq('Date', dateVal);
           if (resExisting.error) throw resExisting.error;
-          var existingMap = {};
-          (resExisting.data || []).forEach(function(r) { existingMap[cleanNameForMatch(r.Student_Name)] = r.id; });
+          var existingMap = {}; (resExisting.data || []).forEach(function(r) { existingMap[cleanNameForMatch(r.Student_Name)] = r.id; });
           var updatePromises = [], toInsert = [];
           for (var sName in statusSnapshot) {
-            var st = statusSnapshot[sName];
-            var eid = existingMap[cleanNameForMatch(sName)];
-            if (eid !== undefined) {
-              var uObj = {}; uObj[prayerName] = st;
-              updatePromises.push(sbClient.from('attendance').update(uObj).eq('id', eid));
-            } else {
-              var nRow = { Date: dateVal, Student_Name: sName, Fajr: "-", Dhuhr: "-", Asr: "-", Maghrib: "-", Isha: "-" };
-              nRow[prayerName] = st;
-              toInsert.push(nRow);
-            }
+            var st = statusSnapshot[sName], eid = existingMap[cleanNameForMatch(sName)];
+            if (eid !== undefined) { var uObj = {}; uObj[prayerName] = st; updatePromises.push(sbClient.from('attendance').update(uObj).eq('id', eid)); }
+            else { var nRow = { Date: dateVal, Student_Name: sName, Fajr: "-", Dhuhr: "-", Asr: "-", Maghrib: "-", Isha: "-" }; nRow[prayerName] = st; toInsert.push(nRow); }
           }
           var results = await Promise.all(updatePromises);
           if (toInsert.length) results.push(await sbClient.from('attendance').insert(toInsert));
-          var bad = results.find(function(r) { return r && r.error; });
-          if (bad) throw bad.error;
+          var bad = results.find(function(r) { return r && r.error; }); if (bad) throw bad.error;
           var row = { Date: dateVal, Hostel: lockHostel, Prayer: prayerName, Status: "LOCKED" };
-          var lockRes = await sbClient.from('locks').insert([row]);
-          if (lockRes.error) throw lockRes.error;
-          lockSeq++;
-          (lockRows[dateVal] = lockRows[dateVal] || []).push(row);
-          delete pendingLocks[lockKey];
-          syncAttendance();
-        } catch (err) {
-          console.error(err);
-          delete pendingLocks[lockKey];
-          paintPrayerLocks();
-          showToast("Save failed. Please submit again.", true);
-        }
+          var lockRes = await sbClient.from('locks').insert([row]); if (lockRes.error) throw lockRes.error;
+          lockSeq++; (lockRows[dateVal] = lockRows[dateVal] || []).push(row); delete pendingLocks[lockKey]; syncAttendance();
+        } catch (err) { console.error(err); delete pendingLocks[lockKey]; paintPrayerLocks(); showToast("Save failed. Please submit again.", true); }
       })();
     }
 
     function closeSuccessModal() {
       var overlay = document.getElementById("modal-success");
-      overlay.classList.remove("is-animating");
-      overlay.style.display = "none";
-      checkHostelPrayerLock();
-      gotoView('v-prayers', { replace: true });
+      overlay.classList.remove("is-animating"); overlay.style.display = "none";
+      checkHostelPrayerLock(); gotoView('v-prayers', { replace: true });
     }
   </script>
 
@@ -4015,13 +2626,9 @@
     var origGoto = gotoView, origShow = showStudentPortal, origLogin = handleLogin, origLogout = doLogout;
     function $(id) { return document.getElementById(id); }
 
-    ["bnav-o-self", "bnav-m-self", "bnav-s-self"].forEach(function (id) {
-      $(id).querySelector("span").textContent = "Dashboard";
-    });
+    ["bnav-o-self", "bnav-m-self", "bnav-s-self"].forEach(function (id) { $(id).querySelector("span").textContent = "Dashboard"; });
     var dash = document.createElement("button");
-    dash.type = "button";
-    dash.className = "drawer-menu-btn";
-    dash.innerHTML = "<span>Dashboard</span><span>➔</span>";
+    dash.type = "button"; dash.className = "drawer-menu-btn"; dash.innerHTML = "<span>Dashboard</span><span>➔</span>";
     dash.onclick = function () { toggleAdminDrawer(false); goHome(); };
     var drawer = $("admin-side-drawer");
     drawer.insertBefore(dash, drawer.querySelector(".drawer-menu-btn"));
@@ -4031,31 +2638,18 @@
       if (isOwnerBrowsingTeacher || isAdminViewingStudentProfile) return false;
       return v === (userRole === "TEACHER" ? "v-sir-menu" : "v-student");
     }
-    function snap(v) {
-      return { v: v, t: isOwnerBrowsingTeacher, k: currentTeacherKey,
-               a: isAdminViewingStudentProfile, d: fromDrawer,
-               s: v === "v-student" ? shown : null };
-    }
+    function snap(v) { return { v: v, t: isOwnerBrowsingTeacher, k: currentTeacherKey, a: isAdminViewingStudentProfile, d: fromDrawer, s: v === "v-student" ? shown : null }; }
     function key(x) { return [x.v, x.t, x.t ? x.k : "", x.s ? x.s.index : ""].join("|"); }
     function depth() { return (history.state && history.state.d) || 0; }
     function push() { try { history.pushState({ g: 1, d: depth() + 1 }, ""); } catch (e) {} }
-    function refillHistoryBuffer() {
-      if (userRole === "GUEST") return;
-      try {
-        for (var i = 0; i < 8; i++) { history.pushState({ g: 1, d: depth() + 1 }, ""); }
-      } catch (e) {}
-    }
+    function refillHistoryBuffer() { if (userRole === "GUEST") return; try { for (var i = 0; i < 8; i++) history.pushState({ g: 1, d: depth() + 1 }, ""); } catch (e) {} }
 
     var watcher = null;
     function armBack() {
       if (!window.CloseWatcher || watcher || userRole === "GUEST") return;
       try {
         watcher = new CloseWatcher();
-        watcher.onclose = function () {
-          watcher = null;
-          var consumed = window.appBack();
-          if (consumed) armBack();
-        };
+        watcher.onclose = function () { watcher = null; if (window.appBack()) armBack(); };
       } catch (e) {}
     }
     function disarmBack() { if (watcher) { watcher.destroy(); watcher = null; } }
@@ -4071,8 +2665,7 @@
       if (v !== "v-login" && isHome(v)) fromDrawer = false;
       origGoto(v, Object.assign({}, o, { replace: true }));
       if (v === "v-login") { stack = []; cur = null; fromDrawer = false; disarmBack(); return; }
-      armBack();
-      refillHistoryBuffer();
+      armBack(); refillHistoryBuffer();
       var s = snap(v);
       if (!restoring) {
         if (isHome(v)) stack = [];
@@ -4081,23 +2674,16 @@
           else { stack.push(Object.assign({}, cur, { m: viaDrawer })); push(); }
         }
       }
-      viaDrawer = false;
-      cur = s;
-      applyNav();
+      viaDrawer = false; cur = s; applyNav();
     };
-
     showStudentPortal = function (s, o) { shown = s; origShow(s, o); };
 
     function goHome() {
-      stack = [];
-      isOwnerBrowsingTeacher = false;
-      isAdminViewingStudentProfile = false;
-      fromDrawer = false;
+      stack = []; isOwnerBrowsingTeacher = false; isAdminViewingStudentProfile = false; fromDrawer = false;
       if (hostelMode) { refreshAllDateLabels(); checkHostelPrayerLock(); gotoView("v-prayers"); return; }
       if (userRole === "TEACHER") { gotoView("v-sir-menu"); return; }
       if (currentLoggedInIndex === "2246") userRole = "OWNER";
-      var me = currentLoggedInStudentObj ||
-        studentDb.find(function (x) { return String(x.index) === currentLoggedInIndex; });
+      var me = currentLoggedInStudentObj || studentDb.find(function (x) { return String(x.index) === currentLoggedInIndex; });
       if (me) showStudentPortal(me);
     }
 
@@ -4105,67 +2691,35 @@
       toggleAdminDrawer(false);
       var x = stack.pop();
       if (!x) { if (cur && !isHome(cur.v)) goHome(); return; }
-      restoring = true;
-      isOwnerBrowsingTeacher = x.t;
-      isAdminViewingStudentProfile = x.a;
-      fromDrawer = x.d;
+      restoring = true; isOwnerBrowsingTeacher = x.t; isAdminViewingStudentProfile = x.a; fromDrawer = x.d;
       if (x.v === "v-student" && x.s) showStudentPortal(x.s);
       else if (x.v === "v-sir-menu") loginAsSpecificTeacher(x.k);
       else gotoView(x.v);
       if (x.v === "v-prayers") checkHostelPrayerLock();
-      restoring = false;
-      if (isHome(x.v)) stack = [];
-      if (x.m) toggleAdminDrawer(true);
+      restoring = false; if (isHome(x.v)) stack = []; if (x.m) toggleAdminDrawer(true);
     };
-
     returnToOwnerPortal = function () { goHome(); };
 
-    ["openAdminStudentNameList", "openAdminStudentCredsList", "openAdminDataManager",
-     "adminSelectHostelMonitor", "adminOpenTeacherDirect"].forEach(function (n) {
-      var f = window[n];
-      window[n] = function () { fromDrawer = true; viaDrawer = true; return f.apply(this, arguments); };
+    ["openAdminStudentNameList", "openAdminStudentCredsList", "openAdminDataManager", "adminSelectHostelMonitor", "adminOpenTeacherDirect"].forEach(function (n) {
+      var f = window[n]; window[n] = function () { fromDrawer = true; viaDrawer = true; return f.apply(this, arguments); };
     });
 
     window.appBack = function () {
       if (userRole === "GUEST") return false;
-      var open = Array.prototype.filter.call(document.querySelectorAll(".modal-overlay"),
-        function (m) { return m.style.display === "flex"; });
-      if (open.length) {
-        if (open[0].id === "modal-success") closeSuccessModal();
-        else open[0].style.display = "none";
-        return true;
-      } else if (drawer.style.display === "block") {
-        toggleAdminDrawer(false);
-        return true;
-      } else if (cur && !isHome(cur.v)) {
-        goBackScreen();
-        return true;
-      } else {
-        /* Already at Dashboard -> Require Double Back Press within 2.2s to Exit */
+      var open = Array.prototype.filter.call(document.querySelectorAll(".modal-overlay"), function (m) { return m.style.display === "flex"; });
+      if (open.length) { if (open[0].id === "modal-success") closeSuccessModal(); else open[0].style.display = "none"; return true; }
+      else if (drawer.style.display === "block") { toggleAdminDrawer(false); return true; }
+      else if (cur && !isHome(cur.v)) { goBackScreen(); return true; }
+      else {
         var now = Date.now();
-        if (now - lastBackPressTime < 2200) {
-          return false; /* Allow exit */
-        }
-        lastBackPressTime = now;
-        showToast("Press back again to exit");
-        push();
-        return true; /* Block exit on first tap */
+        if (now - lastBackPressTime < 2200) return false;
+        lastBackPressTime = now; showToast("Press back again to exit"); push(); return true;
       }
     };
 
-    window.addEventListener("popstate", function () {
-      if (userRole === "GUEST") return;
-      var consumed = window.appBack();
-      if (consumed) push();
-    });
-    document.addEventListener("touchstart", function () {
-      if (userRole !== "GUEST") { armBack(); if (depth() < 6) refillHistoryBuffer(); }
-    }, { passive: true });
-    document.addEventListener("click", function () {
-      if (userRole === "GUEST") return;
-      armBack();
-      if (depth() < 6) refillHistoryBuffer();
-    }, true);
+    window.addEventListener("popstate", function () { if (userRole === "GUEST") return; if (window.appBack()) push(); });
+    document.addEventListener("touchstart", function () { if (userRole !== "GUEST") { armBack(); if (depth() < 6) refillHistoryBuffer(); } }, { passive: true });
+    document.addEventListener("click", function () { if (userRole === "GUEST") return; armBack(); if (depth() < 6) refillHistoryBuffer(); }, true);
 
     var modals = document.querySelectorAll(".modal-overlay");
     var watch = new MutationObserver(function () {
@@ -4174,59 +2728,37 @@
     });
     modals.forEach(function (m) {
       watch.observe(m, { attributes: true, attributeFilter: ["style"] });
-      m.addEventListener("touchmove", function (e) {
-        if (e.target === m) e.preventDefault();
-      }, { passive: false });
+      m.addEventListener("touchmove", function (e) { if (e.target === m) e.preventDefault(); }, { passive: false });
     });
 
     function saved() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
     async function loginHostelMonitor(idx) {
-      var info = OFFICIAL_MONITORS[idx];
-      if (!info) { setLoginError("Your username or password is incorrect."); return; }
-      await loadBlockedUsers();
-      if (isAccountBlocked(idx)) { setLoginError("Your account has been blocked by Admin."); return; }
+      var info = OFFICIAL_MONITORS[idx]; if (!info) { setLoginError("Your username or password is incorrect."); return; }
+      await loadBlockedUsers(); if (isAccountBlocked(idx)) { setLoginError("Your account has been blocked by Admin."); return; }
       if (!isDataLoaded) await fetchInitialData(null, true);
-      seedPortalHistoryBase();
-      hostelMode = true;
-      userRole = "MONITOR";
-      currentLoggedInIndex = "";
-      currentLoggedInStudentObj = null;
-      isSirDirectMarking = false;
-      curMonitorIndex = idx;
-      curHostel = findHostelForMonitorIndex(idx) || info.hostel;
-      curMonitor = findMonitorNameForIndex(idx);
-      $("disp-monitor-title").innerText = curMonitor + " (" + curHostel + ")";
-      goHome();
+      seedPortalHistoryBase(); hostelMode = true; userRole = "MONITOR";
+      currentLoggedInIndex = ""; currentLoggedInStudentObj = null; isSirDirectMarking = false;
+      curMonitorIndex = idx; curHostel = findHostelForMonitorIndex(idx) || info.hostel; curMonitor = findMonitorNameForIndex(idx);
+      $("disp-monitor-title").innerText = curMonitor + " (" + curHostel + ")"; goHome();
     }
     function remember(u, p) {
       try { localStorage.setItem(KEY, JSON.stringify({ u: u, p: p })); } catch (e) {}
-      if (window.PasswordCredential) {
-        navigator.credentials.store(new PasswordCredential({ id: u, password: p })).catch(function () {});
-      }
+      if (window.PasswordCredential) navigator.credentials.store(new PasswordCredential({ id: u, password: p })).catch(function () {});
     }
     handleLogin = async function () {
-      var u = $("loginUsername").value.trim(), p = $("loginPassword").value.trim();
-      var s = saved();
-      if (u.toLowerCase() === "monitor") await loginHostelMonitor(p);
-      else await origLogin();
+      var u = $("loginUsername").value.trim(), p = $("loginPassword").value.trim(), s = saved();
+      if (u.toLowerCase() === "monitor") await loginHostelMonitor(p); else await origLogin();
       if (userRole !== "GUEST" && !(s && s.u === u && s.p === p)) remember(u, p);
     };
-    doLogout = function () {
-      try { localStorage.removeItem(KEY); } catch (e) {}
-      stack = []; cur = null; fromDrawer = false; hostelMode = false;
-      origLogout();
-    };
+    doLogout = function () { try { localStorage.removeItem(KEY); } catch (e) {} stack = []; cur = null; fromDrawer = false; hostelMode = false; origLogout(); };
     window.addEventListener("load", function () {
-      var s = saved();
-      if (!s) return;
-      $("loginUsername").value = s.u;
-      $("loginPassword").value = s.p;
-      handleLogin();
+      var s = saved(); if (!s) return;
+      $("loginUsername").value = s.u; $("loginPassword").value = s.p; handleLogin();
     });
   })();
   </script>
 
-  <!-- ===== REAL-TIME PULL-TO-REFRESH (STANDARD SPINNER + FULL SUPABASE SYNC) ===== -->
+  <!-- ===== CHROME-STYLE PULL-TO-REFRESH (ROTATES ARROW ON DRAG, SPINS ONLY ON RELEASE) ===== -->
   <script>
   (function () {
     var splash = document.getElementById("niis-splash");
@@ -4236,19 +2768,21 @@
       return _origGoto.apply(this, arguments);
     };
     window.addEventListener("load", function () {
-      setTimeout(function () {
-        if (splash) splash.classList.remove("show");
-      }, 3500);
+      setTimeout(function () { if (splash) splash.classList.remove("show"); }, 3500);
     });
 
     var ptrBox = document.createElement("div");
     ptrBox.id = "niis-ptr";
+    ptrBox.innerHTML = '<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg>';
     document.body.appendChild(ptrBox);
+    var ptrSvg = ptrBox.querySelector("svg");
 
-    var startY = 0, pulling = false, isRefreshing = false;
+    var startY = 0, pulling = false, isRefreshing = false, pullDist = 0, THRESHOLD = 85;
+
     window.addEventListener("touchstart", function (e) {
-      if (!isRefreshing && window.scrollY <= 0 && document.body.classList.contains("portal-active") && !document.body.classList.contains("drawer-open")) {
+      if (!isRefreshing && e.touches.length === 1 && window.scrollY <= 0 && document.body.classList.contains("portal-active") && !document.body.classList.contains("drawer-open")) {
         startY = e.touches[0].clientY;
+        pullDist = 0;
         pulling = true;
       } else {
         pulling = false;
@@ -4256,43 +2790,44 @@
     }, { passive: true });
 
     window.addEventListener("touchmove", function (e) {
-      if (!pulling || isRefreshing) return;
+      if (!pulling || isRefreshing || e.touches.length !== 1) return;
       var diff = e.touches[0].clientY - startY;
-      if (diff > 65) {
-        ptrBox.style.top = "18px";
+      if (diff > 10 && window.scrollY <= 0) {
+        pullDist = Math.min(diff * 0.55, 110);
+        ptrBox.classList.add("dragging");
+        ptrBox.classList.remove("is-spinning");
+        ptrBox.style.top = (pullDist - 48) + "px";
+        ptrSvg.style.transform = "rotate(" + (pullDist * 3.1) + "deg)";
       }
     }, { passive: true });
 
-    window.addEventListener("touchend", async function (e) {
+    window.addEventListener("touchend", async function () {
       if (!pulling || isRefreshing) return;
       pulling = false;
-      var diff = (e.changedTouches[0] ? e.changedTouches[0].clientY : startY) - startY;
-      if (diff > 85) {
+      ptrBox.classList.remove("dragging");
+
+      if (pullDist >= 55) {
         isRefreshing = true;
-        ptrBox.style.top = "18px";
+        ptrBox.style.top = "20px";
+        ptrSvg.style.transform = "";
+        ptrBox.classList.add("is-spinning");
 
         try {
-          /* Full Real-Time Force Sync from Supabase */
           await Promise.all([
             fetchInitialData(null, true),
             syncAttendance(),
             syncLocks(),
             loadBlockedUsers()
           ]);
-
           if (typeof activeViewId !== "undefined") {
             if (activeViewId === "v-student" && typeof currentLoggedInStudentObj !== "undefined" && currentLoggedInStudentObj) {
               var sIdx = document.getElementById("st-index").innerText.trim();
               var sName = document.getElementById("st-greeting-name").innerText.trim();
               loadStudentPhoto(sIdx, sName);
-              if (typeof historyName !== "undefined" && historyName) {
-                await loadStudentAttendanceDirect(historyName);
-              }
+              if (typeof historyName !== "undefined" && historyName) await loadStudentAttendanceDirect(historyName);
             } else if (activeViewId === "v-sir") {
               await doLoadSingleDateReport();
-              if (document.getElementById("range-report-wrapper").style.display === "block") {
-                await doLoadRangeReport();
-              }
+              if (document.getElementById("range-report-wrapper").style.display === "block") await doLoadRangeReport();
             } else if (activeViewId === "v-prayers") {
               await checkHostelPrayerLock();
             } else if (activeViewId === "v-admin-data-mgr") {
@@ -4305,12 +2840,17 @@
           showToast("Refresh failed", true);
         } finally {
           setTimeout(function () {
-            ptrBox.style.top = "-60px";
+            ptrBox.classList.remove("is-spinning");
+            ptrBox.style.top = "-64px";
+            ptrSvg.style.transform = "rotate(0deg)";
             isRefreshing = false;
+            pullDist = 0;
           }, 300);
         }
       } else {
-        ptrBox.style.top = "-60px";
+        ptrBox.style.top = "-64px";
+        ptrSvg.style.transform = "rotate(0deg)";
+        pullDist = 0;
       }
     }, { passive: true });
   })();
