@@ -1650,12 +1650,12 @@
             <div class="stat-val" id="st-absent" style="color:#fca5a5;">--</div>
           </div>
 
-          <div class="stat-card" style="border-bottom: 3.5px solid #c084fc;" onclick="filterStudentHistory('PASS')">
+          <div class="stat-card" style="border-bottom: 3.5px solid #c084fc;" onclick="filterStudentHistory('MORE')">
             <div class="stat-card-header">
               <div class="stat-icon" style="background:rgba(192, 132, 252, 0.22); color:#e9d5ff;">
                 <svg class="stat-svg" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"></rect><line x1="3" y1="10" x2="21" y2="10"></line></svg>
               </div>
-              <span class="stat-label">GATE PASSES</span>
+              <span class="stat-label">MORE</span>
             </div>
             <div class="gate-pass-lines">
               <div class="gate-pass-line" style="color:#fde68a;">
@@ -1665,6 +1665,10 @@
               <div class="gate-pass-line" style="color:#ddd6fe;">
                 <span>Long Pass</span>
                 <span id="st-lp-val">--</span>
+              </div>
+              <div class="gate-pass-line" style="color:#67e8f9;">
+                <span>Sick</span>
+                <span id="st-sick-val">--</span>
               </div>
             </div>
           </div>
@@ -3565,7 +3569,7 @@
         });
         if (res.error) throw res.error;
         var rows = res.data || [];
-        var history = [], present = 0, absent = 0, sp = 0, lp = 0, total = 0;
+        var history = [], present = 0, absent = 0, sp = 0, lp = 0, sick = 0, total = 0;
         var cleanTarget = cleanNameForMatch(studentName);
 
         rows.forEach(function(r) {
@@ -3578,6 +3582,7 @@
               else if (val === 'A') { absent++; total++; }
               else if (val === 'SP') { sp++; }
               else if (val === 'LP') { lp++; }
+              else if (val === 'S') { sick++; }
             });
           }
         });
@@ -3587,6 +3592,8 @@
         document.getElementById("st-absent").innerText = absent;
         document.getElementById("st-sp-val").innerText = sp;
         document.getElementById("st-lp-val").innerText = lp;
+        var sickEl = document.getElementById("st-sick-val");
+        if (sickEl) sickEl.innerText = sick;
         cachedStudentHistory = history;
         renderStudentHistoryTable(cachedStudentHistory);
       } catch (err) {
@@ -3615,7 +3622,10 @@
       ind.style.display = "inline-block"; ind.innerText = "Filtered: " + type;
       renderStudentHistoryTable(cachedStudentHistory.filter(function(h) {
         var vals = [h.fajr, h.dhuhr, h.asr, h.maghrib, h.isha];
-        return type === 'PASS' ? (vals.indexOf('SP') !== -1 || vals.indexOf('LP') !== -1) : vals.indexOf(type) !== -1;
+        if (type === 'MORE' || type === 'PASS') {
+          return vals.indexOf('SP') !== -1 || vals.indexOf('LP') !== -1 || vals.indexOf('S') !== -1;
+        }
+        return vals.indexOf(type) !== -1;
       }));
     }
 
