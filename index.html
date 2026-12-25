@@ -360,7 +360,7 @@
 </head>
 <body>
   <!-- Splash Screen: Instant Black Background -->
-  <div id="niis-splash">
+  <div id="niis-splash" class="show">
     <img src="https://i.ibb.co/WWcJzsck/1795289576065.jpg" alt="Jamiah Naleemiah Logo">
     <div class="gold-loader-track"><div class="gold-loader-bar"></div></div>
   </div>
@@ -825,13 +825,21 @@
 
   <!-- EDIT STAFF CREDENTIALS MODAL -->
   <div id="modal-edit-staff" class="modal-overlay">
-    <div class="modal-card" style="text-align:left; max-width:340px;">
-      <h3 style="font-size:14px; font-weight:800; color:#fde68a; margin-bottom:10px; text-align:center;">EDIT STAFF LOGIN</h3>
-      <div class="form-group" style="margin-bottom:8px;"><label>Full Name</label><input type="text" id="edt-staff-name" readonly style="opacity:0.75;"></div>
-      <div class="form-group" style="margin-bottom:8px;"><label>Username</label><input type="text" id="edt-staff-user" autocapitalize="none"></div>
-      <div class="form-group" style="margin-bottom:10px;"><label>Password</label><input type="text" id="edt-staff-pass"></div>
-      <div id="edt-staff-pin-wrap" class="form-group" style="margin-bottom:10px; display:none;"><label>Monitor Portal Password (Index No)</label><input type="text" id="edt-staff-pin" placeholder="e.g. 2241"></div>
-
+    <div class="modal-card" style="text-align:left; max-width:390px;">
+      <h3 style="font-size:14px; font-weight:800; color:#fde68a; margin-bottom:12px; text-align:center;">EDIT STAFF LOGIN</h3>
+      <div class="form-group" style="margin-bottom:10px;"><label>Full Name</label><input type="text" id="edt-staff-name" readonly style="opacity:0.75;"></div>
+      <div id="edt-staff-grid" style="display:grid; grid-template-columns:1fr; gap:10px; margin-bottom:8px;">
+        <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.12); border-radius:10px; padding:10px;">
+          <div style="font-size:9.5px; font-weight:800; color:#fde68a; margin-bottom:6px; letter-spacing:0.4px;">MAIN LOGIN</div>
+          <div class="form-group" style="margin-bottom:8px;"><label style="font-size:9.5px;">Username (Index)</label><input type="text" id="edt-staff-user" autocapitalize="none" style="padding:9px 10px; font-size:12px;"></div>
+          <div class="form-group" style="margin-bottom:0;"><label style="font-size:9.5px;">Password</label><input type="text" id="edt-staff-pass" style="padding:9px 10px; font-size:12px;"></div>
+        </div>
+        <div id="edt-staff-pin-wrap" style="display:none; background:rgba(59,130,246,0.08); border:1px solid rgba(147,197,253,0.3); border-radius:10px; padding:10px;">
+          <div style="font-size:9.5px; font-weight:800; color:#93c5fd; margin-bottom:6px; letter-spacing:0.4px;">MONITOR PORTAL</div>
+          <div class="form-group" style="margin-bottom:8px;"><label style="font-size:9.5px; color:#93c5fd;">Portal Username</label><input type="text" id="edt-staff-puser" placeholder="Monitor" autocapitalize="none" style="padding:9px 10px; font-size:12px;"></div>
+          <div class="form-group" style="margin-bottom:0;"><label style="font-size:9.5px; color:#93c5fd;">Portal Pass (Index)</label><input type="text" id="edt-staff-pin" placeholder="e.g. 2241" style="padding:9px 10px; font-size:12px;"></div>
+        </div>
+      </div>
       <div class="modal-btn-row">
         <button class="modal-btn-cancel" type="button" onclick="document.getElementById('modal-edit-staff').style.display='none'">CANCEL</button>
         <button class="modal-btn-ok" type="button" onclick="adminSaveEditedStaff()">SAVE CHANGES</button>
@@ -1058,6 +1066,12 @@
     document.addEventListener("click", (e) => {
       if (!e.target.closest(".modern-hero-card") && !e.target.closest(".avatar-wrapper") && !e.target.closest(".stat-card")) {
         clearAllCardZooms();
+        if (activeStatFilter !== null) {
+          activeStatFilter = null;
+          if (typeof filterStudentHistory === "function") {
+            filterStudentHistory("ALL");
+          }
+        }
       }
     });
 
@@ -1123,8 +1137,9 @@
       box.innerHTML = staffAccounts.map((a) => {
         const isMon = a.role === "MONITOR";
         const extraPin = (isMon && Array.isArray(a.extra_pins) && a.extra_pins.length > 0) ? a.extra_pins[0] : "";
+        const pUser = (isMon && a.portal_user) ? a.portal_user : "Monitor";
         const portalHtml = isMon
-          ? `<div style="margin-top:4px; font-size:10px; color:#93c5fd;">Monitor Portal → User: <b>Monitor</b> | Pass: <b>${extraPin || a.username}</b></div>`
+          ? `<div style="margin-top:4px; font-size:10px; color:#93c5fd;">Monitor Portal → User: <b>${pUser}</b> | Pass: <b>${extraPin || a.username}</b></div>`
           : "";
         return `
           <div style="display:flex; justify-content:space-between; align-items:center; padding:10px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:10px; margin-bottom:8px;">
@@ -1152,30 +1167,38 @@
       document.getElementById("edt-staff-name").value = found.full_name;
       document.getElementById("edt-staff-user").value = found.username;
       document.getElementById("edt-staff-pass").value = found.password;
-            const pinWrap = document.getElementById("edt-staff-pin-wrap");
+      const gridEl = document.getElementById("edt-staff-grid");
+      const pinWrap = document.getElementById("edt-staff-pin-wrap");
       const pinInput = document.getElementById("edt-staff-pin");
+      const pUserInput = document.getElementById("edt-staff-puser");
       if (pinWrap && pinInput) {
         if (found.role === "MONITOR") {
+          if (gridEl) gridEl.style.gridTemplateColumns = "1fr 1fr";
           pinWrap.style.display = "block";
           pinInput.value = (Array.isArray(found.extra_pins) && found.extra_pins.length > 0) ? found.extra_pins[0] : found.username;
+          if (pUserInput) pUserInput.value = found.portal_user || "Monitor";
         } else {
+          if (gridEl) gridEl.style.gridTemplateColumns = "1fr";
           pinWrap.style.display = "none";
           pinInput.value = "";
+          if (pUserInput) pUserInput.value = "";
         }
       }
-
-    document.getElementById("modal-edit-staff").style.display = "flex";
+      document.getElementById("modal-edit-staff").style.display = "flex";
     }
 
     async function adminSaveEditedStaff() {
       if (!editingStaffOriginal) return;
       const newUser = String(document.getElementById("edt-staff-user").value || "").trim();
       const newPass = String(document.getElementById("edt-staff-pass").value || "").trim();
-            const newPinEl = document.getElementById("edt-staff-pin");
+      const newPinEl = document.getElementById("edt-staff-pin");
       const newPin = newPinEl ? String(newPinEl.value || "").trim() : "";
+      const newPUserEl = document.getElementById("edt-staff-puser");
+      const newPUser = newPUserEl ? String(newPUserEl.value || "").trim() : "";
       const updateData = { username: newUser, password: newPass };
-      if (editingStaffOriginal.role === "MONITOR" && newPin) {
-        updateData.extra_pins = [newPin];
+      if (editingStaffOriginal.role === "MONITOR") {
+        if (newPin) updateData.extra_pins = [newPin];
+        if (newPUser) updateData.portal_user = newPUser;
       }
 
       if (!newUser || !newPass) { showToast("Username and password required", true); return; }
@@ -2225,10 +2248,13 @@
           photosMap[idxStr] = comp;
           try { localStorage.setItem("niis_photos_cache", JSON.stringify(photosMap)); } catch (err) {}
           try {
-            await sbClient.from("photos").delete().eq("Index", idxStr);
-const ins = await sbClient.from("photos").insert([{ Index: idxStr, PhotoData: comp }]);
-if (ins.error) throw ins.error;
-
+            const up = await sbClient.from("photos").upsert([{ Index: idxStr, PhotoData: comp }], { onConflict: "Index" });
+            if (up.error) {
+              await sbClient.from("photos").delete().eq("Index", idxStr);
+              const ins = await sbClient.from("photos").insert([{ Index: idxStr, PhotoData: comp }]);
+              if (ins.error) throw ins.error;
+            }
+            await fetchPhotosOnly();
           } catch (err) { showToast("Photo sync failed", true); }
         };
         img.src = e.target.result;
@@ -2271,10 +2297,13 @@ if (ins.error) throw ins.error;
           try { localStorage.setItem("niis_photos_cache", JSON.stringify(photosMap)); } catch (err) {}
           loadTeacherPhoto(currentTeacherKey, currentTeacherName);
           try {
-            await sbClient.from("photos").delete().eq("Index", key);
-const ins = await sbClient.from("photos").insert([{ Index: key, PhotoData: comp }]);
-if (ins.error) throw ins.error;
-
+            const up = await sbClient.from("photos").upsert([{ Index: key, PhotoData: comp }], { onConflict: "Index" });
+            if (up.error) {
+              await sbClient.from("photos").delete().eq("Index", key);
+              const ins = await sbClient.from("photos").insert([{ Index: key, PhotoData: comp }]);
+              if (ins.error) throw ins.error;
+            }
+            await fetchPhotosOnly();
           } catch (err) { showToast("Teacher photo sync failed", true); }
         };
         img.src = e.target.result;
@@ -2637,7 +2666,13 @@ if (ins.error) throw ins.error;
       const u = $("loginUsername").value.trim();
       const p = $("loginPassword").value.trim();
       const s = saved();
-      if (u.toLowerCase() === "monitor") await loginHostelMonitor(p); else await origLogin();
+      await loadStaffAccounts();
+      const portalMatch = staffAccounts.find((a) => a.role === "MONITOR" && String(a.portal_user || "Monitor").trim().toLowerCase() === u.toLowerCase());
+      if (u.toLowerCase() === "monitor" || portalMatch) {
+        await loginHostelMonitor(p);
+      } else {
+        await origLogin();
+      }
       if (userRole !== "GUEST" && !(s && s.u === u && s.p === p)) remember(u, p);
     };
     doLogout = () => { try { localStorage.removeItem(KEY); } catch (err) {} stack = []; cur = null; fromDrawer = false; hostelMode = false; origLogout(); };
