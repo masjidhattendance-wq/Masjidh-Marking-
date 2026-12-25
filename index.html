@@ -2501,7 +2501,17 @@
       });
       headRow.push("PERCENTAGE");
 
-      const bodyRows = currentLoadedRangeReport.map((r, i) => {
+      // Sort strictly by Index Number ascending (e.g. 2210, 2211, 2213...) for PDF download only
+      const sortedForPdf = [...currentLoadedRangeReport].sort((a, b) => {
+        const matchA = String(a.name || "").match(/^(\d+)/);
+        const matchB = String(b.name || "").match(/^(\d+)/);
+        const idxA = matchA ? parseInt(matchA[1], 10) : Number.MAX_SAFE_INTEGER;
+        const idxB = matchB ? parseInt(matchB[1], 10) : Number.MAX_SAFE_INTEGER;
+        if (idxA !== idxB) return idxA - idxB;
+        return String(a.name || "").localeCompare(String(b.name || ""));
+      });
+
+      const bodyRows = sortedForPdf.map((r, i) => {
         const matchIdx = String(r.name || "").match(/^(\d+)/);
         const idxNum = matchIdx ? matchIdx[1] : "";
         const cleanName = String(r.name || "").replace(/^\d+[\.\s]+/, "").trim();
