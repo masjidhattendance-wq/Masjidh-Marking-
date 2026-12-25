@@ -563,7 +563,9 @@
     }
     .modal-card.zoom-active { transform: scale(1.045); }
     html.modal-lock, html.modal-lock body { overflow: hidden !important; }
-    .toast-bar { position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%); background: rgba(16, 185, 129, 0.95); color: #ffffff; padding: 10px 18px; border-radius: 12px; font-size: 12px; font-weight: 800; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5); z-index: 120000; display: none; max-width: 90%; text-align: center; }
+    .toast-bar { position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%); background: rgba(220, 38, 38, 0.96); color: #ffffff; padding: 10px 18px; border-radius: 12px; font-size: 12px; font-weight: 800; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5); z-index: 120000; display: none; max-width: 90%; text-align: center; }
+
+    /* Animated Saved (Green) & Deleted (Red) Popups */
     .saved-white-card { background: #ffffff; color: #065f46; border-radius: 22px; padding: 22px 20px 18px 20px; width: 100%; max-width: 245px; text-align: center; box-shadow: 0 20px 44px rgba(0, 0, 0, 0.58); border: 2px solid #22c55e; }
     .saved-ring-wrap { position: relative; width: 86px; height: 86px; margin: 0 auto 8px auto; display: flex; align-items: center; justify-content: center; }
     .saved-ring-svg { position: absolute; inset: 0; width: 86px; height: 86px; }
@@ -579,6 +581,15 @@
     @keyframes drawCheckmark { 0% { stroke-dashoffset: 34; } 100% { stroke-dashoffset: 0; } }
     .saved-white-text { font-size: 17px; font-weight: 800; letter-spacing: 1.4px; color: #16a34a; margin-bottom: 12px; }
     .saved-ok-btn { width: 100%; padding: 9px 14px; border-radius: 11px; border: none; background: #16a34a; color: #ffffff; font-size: 13px; font-weight: 800; letter-spacing: 0.8px; cursor: pointer; }
+
+    /* Red Delete Variant */
+    .deleted-white-card { border-color: #ef4444 !important; color: #991b1b !important; }
+    .deleted-white-card .saved-ring-circle,
+    .deleted-white-card .saved-ring-arrow,
+    .deleted-white-card .saved-check-path { stroke: #dc2626 !important; }
+    .deleted-white-card .saved-white-text { color: #dc2626 !important; }
+    .deleted-white-card .saved-ok-btn { background: #dc2626 !important; }
+
     .modal-btn-row { display: flex; gap: 8px; margin-top: 12px; }
     .modal-btn-ok { flex: 1; padding: 9px; background: linear-gradient(135deg, #ffd15c 0%, #f5b82e 55%, #c9820a 100%); color: #090414; border: none; border-radius: 10px; font-weight: 800; cursor: pointer; font-size: 12.5px; }
     .modal-btn-cancel { flex: 1; padding: 9px; background: rgba(255, 255, 255, 0.16); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 10px; font-weight: 800; cursor: pointer; font-size: 12.5px; }
@@ -593,7 +604,7 @@
     .pray-chip input:checked + span { background:linear-gradient(135deg,#ffd15c,#f5b82e 55%,#c9820a); color:#090414; border-color:#ffd15c; }
     .pray-chip input:checked + span::before { content:"✓ "; }
 
-    /* Chrome-Style Pull-to-Refresh Spinner (Spins ONLY after release) */
+    /* Chrome-Style Pull-to-Refresh Spinner (Dark Circle + Open Light Blue Arrow) */
     @keyframes niisPtrSpin {
       from { transform: rotate(0deg); }
       to { transform: rotate(360deg); }
@@ -607,26 +618,21 @@
       width: 42px;
       height: 42px;
       border-radius: 50%;
-      background: #ffffff;
+      background: #1e2028;
+      border: 1px solid rgba(255, 255, 255, 0.08);
       display: flex;
       align-items: center;
       justify-content: center;
       pointer-events: none;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.38);
+      box-shadow: 0 5px 16px rgba(0, 0, 0, 0.52);
       transition: top 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease;
     }
-    #niis-ptr.dragging {
-      transition: none;
-    }
+    #niis-ptr.dragging { transition: none; }
     #niis-ptr svg {
-      width: 22px;
-      height: 22px;
-      stroke: #180a34;
+      width: 24px;
+      height: 24px;
       fill: none;
-      stroke-width: 2.6;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      transition: transform 0.1s linear;
+      transition: transform 0.08s linear;
     }
     #niis-ptr.is-spinning svg {
       animation: niisPtrSpin 0.72s linear infinite;
@@ -750,9 +756,8 @@
           <input type="file" id="inp-file" accept="image/*" style="display:none;" onchange="handlePhotoChange(event)">
         </div>
 
-        <!-- NEW SYMMETRIC 1 -> 2 -> 3 STATS GRID -->
+        <!-- SYMMETRIC 1 -> 2 -> 3 STATS GRID -->
         <div class="att-stats-wrap">
-          <!-- Row 1: Full-width Attendance Card -->
           <div class="stat-card" id="scard-ALL" style="border-bottom: 3.5px solid #10b981;" onclick="toggleStatCardFilter('ALL', this)">
             <div class="stat-card-header">
               <div class="stat-icon" style="background:rgba(16, 185, 129, 0.22); color:#6ee7b7;">
@@ -766,7 +771,6 @@
             </div>
           </div>
 
-          <!-- Row 2: Two Equal Cards (Present & Absent) -->
           <div class="att-row-2">
             <div class="stat-card" id="scard-P" style="border-bottom: 3.5px solid #34d399;" onclick="toggleStatCardFilter('P', this)">
               <div class="stat-card-header">
@@ -789,7 +793,6 @@
             </div>
           </div>
 
-          <!-- Row 3: Three Standalone Equal Cards (Short Pass, Long Pass, Sick) -->
           <div class="att-row-3">
             <div class="stat-card stat-card-mini" id="scard-SP" style="border-bottom: 3px solid #fbbf24;" onclick="toggleStatCardFilter('SP', this)">
               <div class="stat-label-mini" style="color:#fde68a;">Short Pass</div>
@@ -981,10 +984,11 @@
         <button class="btn-back" type="button" onclick="goBackScreen()" style="margin-top:18px;">BACK</button>
       </div>
 
-      <!-- ADMIN FULL SCREEN: STUDENT NAME LIST -->
+      <!-- ADMIN FULL SCREEN: STUDENT NAME LIST (WITH SEARCH) -->
       <div id="v-admin-student-list" class="card" style="display:none;">
         <h3 style="color:#fde68a; text-align:center; font-weight:800; margin-bottom:6px; font-size:14.5px;">STUDENT NAME LIST</h3>
-        <p style="font-size:11px; color:#e2e8f0; text-align:center; margin-bottom:12px;">Tap any student to open their personal portal directly</p>
+        <p style="font-size:11px; color:#e2e8f0; text-align:center; margin-bottom:10px;">Tap any student to open their personal portal directly</p>
+        <input type="text" id="adm-list-search" placeholder="Search name or index..." oninput="renderAdminStudentNameList()" style="margin-bottom:10px; padding:9px 10px; font-size:12px;">
         <div id="box-admin-student-names"></div>
         <button class="btn-back" type="button" onclick="goBackScreen()">BACK</button>
       </div>
@@ -1016,7 +1020,7 @@
           </div>
 
           <input type="text" id="adm-date-search" placeholder="Search student name or index..." oninput="renderAdminDateStudentList()" style="display:none; margin-bottom:8px; padding:9px 10px; font-size:12px;">
-          <div id="adm-date-records-box" style="max-height:290px; overflow-y:auto;">
+          <div id="adm-date-records-box" style="max-height:295px; overflow-y:auto;">
             <p style="font-size:11px; color:#cbd5e1; text-align:center;">Select a date and tap LOAD.</p>
           </div>
         </div>
@@ -1290,6 +1294,7 @@
     </div>
   </div>
 
+  <!-- ANIMATED GREEN SAVED POPUP (Marking) -->
   <div id="modal-success" class="modal-overlay">
     <div class="saved-white-card" onclick="event.stopPropagation()">
       <div class="saved-ring-wrap">
@@ -1303,6 +1308,23 @@
       </div>
       <div class="saved-white-text">SAVED</div>
       <button type="button" class="saved-ok-btn" onclick="closeSuccessModal()">OK</button>
+    </div>
+  </div>
+
+  <!-- ANIMATED GREEN EDIT / RED DELETE POPUP -->
+  <div id="modal-action-status" class="modal-overlay">
+    <div class="saved-white-card" id="action-status-card" onclick="event.stopPropagation()">
+      <div class="saved-ring-wrap">
+        <svg class="saved-ring-svg" viewBox="0 0 86 86">
+          <circle class="saved-ring-circle" cx="43" cy="43" r="34"></circle>
+          <polyline class="saved-ring-arrow" points="10.75,18.71 19.73,18.21 18.67,27.15"></polyline>
+        </svg>
+        <svg class="saved-check-svg" viewBox="0 0 24 24">
+          <path class="saved-check-path" d="M4 13 L10 19 L21 6"></path>
+        </svg>
+      </div>
+      <div class="saved-white-text" id="action-status-text">SAVED</div>
+      <button type="button" class="saved-ok-btn" onclick="closeActionStatusModal()">OK</button>
     </div>
   </div>
 
@@ -1367,13 +1389,13 @@
 
     var OFFICIAL_MONITORS = {
       "2246": { name: "S. Rasadh Ahammadh", hostel: "E-HOSTEL", pins: ["2246", "2246@466"] },
-      "2233": { name: "M.R.M Imadh", hostel: "E-HOSTEL", pins: ["2233", "2233@912"] },
-      "2221": { name: "M.F Ansak Ahamad", hostel: "F-HOSTEL", pins: ["2221", "2221@740"] },
+      "2233": { name: "M.R.M. Imadh", hostel: "E-HOSTEL", pins: ["2233", "2233@912"] },
+      "2221": { name: "M.F. Ansak Ahamed", hostel: "F-HOSTEL", pins: ["2221", "2221@740"] },
       "2241": { name: "Naveedh", hostel: "F-HOSTEL", pins: ["2241", "2241@375"] },
       "2280": { name: "Ifham", hostel: "G-HOSTEL", pins: ["2280", "2280@306"] },
       "2286": { name: "Maseeh", hostel: "G-HOSTEL", pins: ["2286", "2286@649", "2286@875"] },
       "2237": { name: "Muflih", hostel: "H-HOSTEL", pins: ["2237", "2237@047"] },
-      "2228": { name: "Faslan", hostel: "H-HOSTEL", pins: ["2228", "2228@621"] }
+      "2228": { name: "N.M. Faslan", hostel: "H-HOSTEL", pins: ["2228", "2228@621"] }
     };
 
     var HOSTEL_MONITORS_LIST = {
@@ -1390,7 +1412,39 @@
     var blockedUsersMap = {};
     try { blockedUsersMap = JSON.parse(localStorage.getItem(BLOCKED_KEY_LOCAL)) || {}; } catch (e) {}
 
-    /* ===== ZOOM HELPERS (Profile Card, Avatar, Stat Cards, Modals) ===== */
+    /* ===== ANIMATED STATUS POPUPS (GREEN SAVED / RED DELETED) ===== */
+    function showAnimatedStatusModal(labelText, isDeleteRed) {
+      var overlay = document.getElementById("modal-action-status");
+      var card = document.getElementById("action-status-card");
+      var txt = document.getElementById("action-status-text");
+      if (!overlay || !card || !txt) return;
+      txt.textContent = labelText || (isDeleteRed ? "DELETED" : "SAVED");
+      card.classList.toggle("deleted-white-card", !!isDeleteRed);
+      overlay.classList.remove("is-animating");
+      overlay.style.display = "flex";
+      void overlay.offsetWidth;
+      overlay.classList.add("is-animating");
+    }
+    function closeActionStatusModal() {
+      var overlay = document.getElementById("modal-action-status");
+      if (!overlay) return;
+      overlay.classList.remove("is-animating");
+      overlay.style.display = "none";
+    }
+
+    /* ===== TOAST: ONLY ERRORS (NO GREEN TOASTS ANYWHERE) ===== */
+    function showToast(msg, isError) {
+      if (!isError) return;
+      var bar = document.getElementById("toast-bar");
+      if (!bar) return;
+      bar.textContent = msg;
+      bar.style.background = "rgba(220, 38, 38, 0.96)";
+      bar.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(function() { bar.style.display = "none"; }, 2200);
+    }
+
+    /* ===== ZOOM HELPERS ===== */
     function clearAllCardZooms() {
       document.querySelectorAll(".zoom-active").forEach(function(el) {
         el.classList.remove("zoom-active");
@@ -1473,8 +1527,8 @@
 
     async function toggleBlockAccount(key, label) {
       var k = String(key || "").trim().toLowerCase();
-      if (blockedUsersMap[k]) { delete blockedUsersMap[k]; showToast(label + " UNBLOCKED"); }
-      else { blockedUsersMap[k] = true; showToast(label + " BLOCKED", true); }
+      if (blockedUsersMap[k]) delete blockedUsersMap[k];
+      else blockedUsersMap[k] = true;
       renderAdminBlockAccessList();
       await saveBlockedUsers();
     }
@@ -1488,7 +1542,8 @@
       ];
       Object.keys(OFFICIAL_MONITORS).forEach(function(mIdx) {
         var m = OFFICIAL_MONITORS[mIdx];
-        accounts.push({ key: mIdx, name: m.name + " (" + mIdx + ")", role: m.hostel + " MONITOR" });
+        var fullNameWithInitials = findMonitorNameForIndex(mIdx);
+        accounts.push({ key: mIdx, name: fullNameWithInitials + " (" + mIdx + ")", role: m.hostel + " MONITOR" });
       });
       var html = "";
       accounts.forEach(function(acc) {
@@ -1506,16 +1561,6 @@
         '</div>';
       });
       box.innerHTML = html;
-    }
-
-    function showToast(msg, isError) {
-      var bar = document.getElementById("toast-bar");
-      if (!bar) return;
-      bar.textContent = msg;
-      bar.style.background = isError ? "rgba(220, 38, 38, 0.96)" : "rgba(16, 185, 129, 0.96)";
-      bar.style.display = "block";
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(function() { bar.style.display = "none"; }, 2200);
     }
 
     function getRecycleBin() {
@@ -1589,11 +1634,19 @@
     function pushPortalHistoryBuffer() { try { history.pushState({ portalGuard: true }, ""); } catch (e) {} }
     function seedPortalHistoryBase() { navHistoryStack = []; try { history.pushState({ portalGuard: true, root: true }, ""); } catch (e) {} }
 
+    function clearAdminSearchInputs() {
+      var ids = ["adm-list-search", "adm-date-search", "adm-search-student"];
+      ids.forEach(function(id) { var el = document.getElementById(id); if (el) el.value = ""; });
+    }
+
     function gotoView(vId, options) {
       var opts = options || {};
       var previousView = activeViewId;
       clearAllCardZooms();
       activeStatFilter = null;
+      if (previousView !== vId && (previousView === "v-admin-data-mgr" || previousView === "v-admin-student-list")) {
+        clearAdminSearchInputs();
+      }
       if (vId === "v-login") deactivatePortalMode(); else activatePortalMode();
       if (!isHandlingPopState && !opts.replace && previousView && previousView !== vId && previousView !== "v-login") {
         navHistoryStack.push(previousView);
@@ -1830,12 +1883,26 @@
       refreshAllDateLabels(); checkHostelPrayerLock(); gotoView('v-prayers');
     }
 
+    function resetDrawerAccordions() {
+      ["drawer-teachers-panel", "drawer-hostels-panel", "panel-hostel-E-HOSTEL", "panel-hostel-F-HOSTEL", "panel-hostel-G-HOSTEL", "panel-hostel-H-HOSTEL"].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.style.display = "none";
+      });
+      var at = document.getElementById("arrow-teachers"); if (at) at.textContent = "▾";
+      var ah = document.getElementById("arrow-hostels"); if (ah) ah.textContent = "▾";
+    }
+
     function toggleAdminDrawer(show) {
       var backdrop = document.getElementById("drawer-backdrop"), drawer = document.getElementById("admin-side-drawer");
       if (!backdrop || !drawer) return;
       backdrop.style.display = show ? "block" : "none";
       drawer.style.display = show ? "block" : "none";
-      if (show) document.body.classList.add("drawer-open"); else document.body.classList.remove("drawer-open");
+      if (show) {
+        document.body.classList.add("drawer-open");
+      } else {
+        document.body.classList.remove("drawer-open");
+        resetDrawerAccordions();
+      }
     }
     function toggleDrawerAccordion(panelId) {
       var panel = document.getElementById(panelId); if (!panel) return;
@@ -1855,31 +1922,45 @@
       subPanel.innerHTML = html; subPanel.style.display = "block";
     }
     function adminSelectHostelMonitor(hostelName, mIdx, mName) {
-      toggleAdminDrawer(false); curHostel = hostelName; curMonitorIndex = String(mIdx).trim(); curMonitor = mName; isSirDirectMarking = false;
+      curHostel = hostelName; curMonitorIndex = String(mIdx).trim(); curMonitor = mName; isSirDirectMarking = false;
       document.getElementById("disp-monitor-title").innerText = curMonitor + " (" + curHostel + ")";
       document.getElementById("btn-prayers-back").style.display = "block";
-      refreshAllDateLabels(); checkHostelPrayerLock(); gotoView('v-prayers');
+      refreshAllDateLabels(); checkHostelPrayerLock();
+      gotoView('v-prayers');
+      toggleAdminDrawer(false);
     }
-    function adminOpenTeacherDirect(tKey) { toggleAdminDrawer(false); isOwnerBrowsingTeacher = true; loginAsSpecificTeacher(tKey); }
+    function adminOpenTeacherDirect(tKey) {
+      isOwnerBrowsingTeacher = true;
+      loginAsSpecificTeacher(tKey);
+      toggleAdminDrawer(false);
+    }
 
     async function openAdminStudentNameList() {
-      toggleAdminDrawer(false);
+      var searchInp = document.getElementById("adm-list-search");
+      if (searchInp) searchInp.value = "";
       if (!isDataLoaded || studentDb.length === 0) await fetchInitialData(null, true);
-      var box = document.getElementById("box-admin-student-names");
-      if (!studentDb.length) box.innerHTML = "<p style='text-align:center; padding:12px; color:#fca5a5;'>No students found.</p>";
-      else {
-        var html = "";
-        studentDb.forEach(function(s, idx) {
-          var escIdx = String(s.index).replace(/'/g, "\\'");
-          html += '<div class="admin-list-row admin-student-click" onclick="adminOpenStudentPortal(\'' + escIdx + '\')"><div style="font-size:12px; font-weight:800; color:#ffffff;">' + (idx + 1) + '. ' + s.name + '</div><span style="color:#fbbf24; font-weight:800;">➔</span></div>';
-        });
-        box.innerHTML = html;
-      }
+      renderAdminStudentNameList();
       gotoView('v-admin-student-list');
+      toggleAdminDrawer(false);
+    }
+
+    function renderAdminStudentNameList() {
+      var box = document.getElementById("box-admin-student-names");
+      var q = String((document.getElementById("adm-list-search") && document.getElementById("adm-list-search").value) || "").trim().toLowerCase();
+      var list = studentDb.filter(function(s) {
+        if (!q) return true;
+        return String(s.name).toLowerCase().indexOf(q) !== -1 || String(s.index).toLowerCase().indexOf(q) !== -1;
+      });
+      if (!list.length) { box.innerHTML = "<p style='text-align:center; padding:12px; color:#fca5a5;'>No students found.</p>"; return; }
+      var html = "";
+      list.forEach(function(s, idx) {
+        var escIdx = String(s.index).replace(/'/g, "\\'");
+        html += '<div class="admin-list-row admin-student-click" onclick="adminOpenStudentPortal(\'' + escIdx + '\')"><div style="font-size:12px; font-weight:800; color:#ffffff;">' + (idx + 1) + '. ' + s.name + '</div><span style="color:#fbbf24; font-weight:800;">➔</span></div>';
+      });
+      box.innerHTML = html;
     }
 
     async function openAdminStudentCredsList() {
-      toggleAdminDrawer(false);
       if (!isDataLoaded || studentDb.length === 0) await fetchInitialData(null, true);
       var box = document.getElementById("box-admin-student-creds");
       if (!studentDb.length) box.innerHTML = "<p style='text-align:center; padding:12px; color:#fca5a5;'>No student credentials found.</p>";
@@ -1891,13 +1972,21 @@
         box.innerHTML = html;
       }
       gotoView('v-admin-student-creds');
+      toggleAdminDrawer(false);
     }
 
     async function openAdminDataManager() {
-      toggleAdminDrawer(false); if (userRole !== "OWNER") return;
+      if (userRole !== "OWNER") return;
+      clearAdminSearchInputs();
       if (!isDataLoaded || studentDb.length === 0) await fetchInitialData(null, true);
-      await loadBlockedUsers(); updateRecycleBadge(); renderAdminManageStudents(); renderAdminBlockAccessList(); setRangeDefaults();
+      renderAdminManageStudents();
+      renderAdminBlockAccessList();
+      updateRecycleBadge();
       gotoView('v-admin-data-mgr');
+      toggleAdminDrawer(false);
+      await loadBlockedUsers();
+      renderAdminBlockAccessList();
+      setRangeDefaults();
     }
 
     function openSafeDeleteModal(title, message, onConfirmCallback) {
@@ -1939,10 +2028,9 @@
       var filtered = admLoadedDateRows.filter(function(r) { if (!q) return true; return String(r.Student_Name || "").toLowerCase().indexOf(q) !== -1; });
       if (!filtered.length) { box.innerHTML = "<p style='text-align:center; font-size:11px; color:#fca5a5;'>No matching students.</p>"; return; }
       var html = "";
-      filtered.slice(0, 7).forEach(function(r) {
+      filtered.forEach(function(r) {
         html += '<div class="admin-list-row admin-student-click" style="padding:9px 10px;" onclick="openEditAttRowModal(' + r.id + ')"><div style="font-size:11.5px; font-weight:700; color:#ffffff; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + r.Student_Name + '</div><span style="color:#fde68a; font-size:11px; font-weight:800;">Edit</span></div>';
       });
-      if (filtered.length > 7) html += "<p style='text-align:center; font-size:10px; color:#94a3b8; margin-top:4px;'>Showing first 7. Type to search more.</p>";
       box.innerHTML = html;
     }
 
@@ -1976,7 +2064,7 @@
         if (res.error) throw res.error;
         Object.assign(editingAttRow, upd);
         document.getElementById("modal-edit-att-row").style.display = "none";
-        showToast("Attendance updated");
+        showAnimatedStatusModal("SAVED", false);
       } catch (err) { showToast(err.message || "Update failed", true); }
     }
 
@@ -2086,6 +2174,11 @@
 
     function toggleRangeAll(on) { document.querySelectorAll(".rng-p").forEach(function(c) { c.checked = on; }); }
     function syncRangeAll() { document.getElementById("rng-all").checked = document.querySelectorAll(".rng-p:checked").length === 5; }
+    function resetRangePrayerCheckboxes() {
+      var allChk = document.getElementById("rng-all");
+      if (allChk) allChk.checked = false;
+      document.querySelectorAll(".rng-p").forEach(function(c) { c.checked = false; });
+    }
     function adminMoveRangeToRecycleBin() {
       if (userRole !== "OWNER") return;
       var sDate = document.getElementById("adm-range-start").value, eDate = document.getElementById("adm-range-end").value;
@@ -2099,9 +2192,10 @@
         var rows = await fetchAllRows('attendance', function(q) { return q.gte('Date', sDate).lte('Date', eDate); });
         if (rows.error) throw rows.error;
         var dates = rows.data.filter(function(r) { return prayers.some(function(p) { return r[p] && r[p] !== "-"; }); }).map(function(r) { return r.Date; }).filter(function(d, i, a) { return a.indexOf(d) === i; });
-        if (!dates.length) { showToast("No records in that range", true); return; }
+        if (!dates.length) { showToast("No records in that range", true); resetRangePrayerCheckboxes(); return; }
         await addSoftItem({ type: "prayers", prayers: prayers, dates: dates, label: prayers.join(", ") + ": " + sDate + " to " + eDate });
-        showToast("Moved to Recycle Bin");
+        resetRangePrayerCheckboxes();
+        showAnimatedStatusModal("DELETED", true);
       } catch (err) { showToast(err.message || "Failed", true); }
     }
 
@@ -2143,7 +2237,8 @@
         if (r1.error) throw r1.error;
         if (oldName !== newName) await sbClient.from('attendance').update({ Student_Name: newName }).eq('Student_Name', oldName);
         if (oldIndex !== newIndex) await sbClient.from('photos').update({ Index: newIndex }).eq('Index', oldIndex);
-        closeEditStudentModal(); await fetchInitialData(null, true); renderAdminManageStudents(); showToast("Student details updated");
+        closeEditStudentModal(); await fetchInitialData(null, true); renderAdminManageStudents();
+        showAnimatedStatusModal("SAVED", false);
       } catch (err) { showToast(err.message || "Update failed", true); }
     }
     async function adminMoveStudentToRecycleBin() {
@@ -2151,7 +2246,8 @@
       var t = Object.assign({}, editingStudentOriginal); closeEditStudentModal();
       try {
         await addSoftItem({ type: "student", student: { NAME: t.name }, index: String(t.index).trim(), label: "Student: " + t.name });
-        await fetchInitialData(null, true); renderAdminManageStudents(); showToast("Student moved to Recycle Bin");
+        await fetchInitialData(null, true); renderAdminManageStudents();
+        showAnimatedStatusModal("DELETED", true);
       } catch (err) { showToast(err.message || "Failed", true); }
     }
 
@@ -2187,7 +2283,9 @@
       if (softBin.some(function(x) { return x.binId === binId; })) {
         var r = await sbClient.from('recycle_bin').delete().eq('bin_id', binId);
         if (r.error) { showToast(r.error.message, true); return; }
-        await loadSoftBin(); await fetchInitialData(null, true); renderRecycleBin(); showToast("Restored"); return;
+        await loadSoftBin(); await fetchInitialData(null, true); renderRecycleBin();
+        showAnimatedStatusModal("RESTORED", false);
+        return;
       }
       var bin = getRecycleBin(), idx = bin.findIndex(function(x) { return x.binId === binId; });
       if (idx === -1) return;
@@ -2216,7 +2314,8 @@
           if (item.photoData && item.index) await sbClient.from('photos').insert([{ Index: item.index, PhotoData: item.photoData }]);
           await fetchInitialData(null, true);
         }
-        bin.splice(idx, 1); saveRecycleBin(bin); renderRecycleBin(); showToast("Restored to Supabase");
+        bin.splice(idx, 1); saveRecycleBin(bin); renderRecycleBin();
+        showAnimatedStatusModal("RESTORED", false);
       } catch (err) { showToast(err.message || "Restore failed", true); }
     }
     function promptPermDeleteRecycleItem(binId) {
@@ -2224,7 +2323,8 @@
         var soft = softBin.find(function(x) { return x.binId === binId; });
         if (soft) { try { await purgeSoftItem(soft); } catch (err) { showToast(err.message || "Delete failed", true); return; } await loadSoftBin(); }
         var bin = getRecycleBin().filter(function(x) { return x.binId !== binId; });
-        saveRecycleBin(bin); renderRecycleBin(); showToast("Deleted permanently");
+        saveRecycleBin(bin); renderRecycleBin();
+        showAnimatedStatusModal("DELETED", true);
       });
     }
     function adminOpenStudentPortal(idxStr) { var found = studentDb.find(function(s) { return String(s.index).trim() === String(idxStr).trim(); }); if (!found) return; isAdminViewingStudentProfile = true; showStudentPortal(found); }
@@ -2249,7 +2349,12 @@
       try { var res = await sbClient.from('locks').select('*').eq('Date', date); if (seq !== lockSeq || res.error) return; lockRows[date] = res.data || []; paintPrayerLocks(); } catch (e) {}
     }
 
-    function getDynamicGreeting() { var h = new Date().getHours(); return (h >= 4 && h < 12) ? "Good morning," : (h >= 12 && h < 17) ? "Good afternoon," : "Good evening,"; }
+    /* FIXED: 12:00 AM (0:00) to 11:59 AM => Good morning, */
+    function getDynamicGreeting() {
+      var h = new Date().getHours();
+      return (h < 12) ? "Good morning," : (h < 17) ? "Good afternoon," : "Good evening,";
+    }
+
     function showStudentPortal(s, viewOpts) {
       if (userRole === "OWNER" && !isAdminViewingStudentProfile) { currentLoggedInIndex = s.index; currentLoggedInStudentObj = s; }
       document.getElementById("st-greeting-time").innerText = getDynamicGreeting();
@@ -2265,7 +2370,6 @@
       loadStudentAttendanceDirect(s.name);
     }
 
-    /* UPDATED: Hide Danger badge at 0% (no records). >= 85% Green Safe, < 85% Red Danger */
     function applyPercentageStyle(pctValue, totalCount) {
       var pctEl = document.getElementById("st-pct"), badgeEl = document.getElementById("st-pct-badge");
       pctEl.innerText = pctValue + "%";
@@ -2375,7 +2479,7 @@
       try { localStorage.removeItem("photo_" + idxStr); } catch (e) {}
       var nameTxt = document.getElementById("st-greeting-name").innerText || "S";
       document.getElementById("st-avatar-container").innerHTML = '<span>' + (nameTxt.charAt(0).toUpperCase() || "S") + '</span>';
-      try { await sbClient.from('photos').delete().eq('Index', idxStr); showToast("Profile photo removed & synced"); }
+      try { await sbClient.from('photos').delete().eq('Index', idxStr); showAnimatedStatusModal("DELETED", true); }
       catch (e) { showToast("Failed to remove photo", true); }
     }
     function handlePhotoChange(event) {
@@ -2392,12 +2496,11 @@
           document.getElementById("st-avatar-container").innerHTML = '<img src="' + comp + '" alt="Profile">';
           photosMap[idxStr] = comp;
           try { localStorage.setItem("photo_" + idxStr, comp); } catch (err) {}
-          showToast("Uploading photo...");
           try {
             await sbClient.from('photos').delete().eq('Index', idxStr);
             var ins = await sbClient.from('photos').insert([{ Index: idxStr, PhotoData: comp }]);
             if (ins.error) throw ins.error;
-            showToast("Photo synced to everyone!");
+            showAnimatedStatusModal("SAVED", false);
           } catch (err) { showToast("Photo sync failed: " + (err.message || "Error"), true); }
         };
         img.src = e.target.result;
@@ -2416,7 +2519,7 @@
     function handleTeacherPhotoChange(event) {
       var file = event.target.files[0]; if (!file) return;
       var reader = new FileReader();
-      reader.onload = function(e) { localStorage.setItem("photo_t_" + currentTeacherKey, e.target.result); loadTeacherPhoto(currentTeacherKey, currentTeacherName); showToast("Teacher photo updated"); };
+      reader.onload = function(e) { localStorage.setItem("photo_t_" + currentTeacherKey, e.target.result); loadTeacherPhoto(currentTeacherKey, currentTeacherName); showAnimatedStatusModal("SAVED", false); };
       reader.readAsDataURL(file); event.target.value = "";
     }
     function loadTeacherPhoto(tKey, fullName) {
@@ -2486,27 +2589,25 @@
     async function downloadReportAsImage(elementId, filename) {
       var el = document.getElementById(elementId);
       if (!el || !window.html2canvas) { showToast("Image capture not ready", true); return; }
-      showToast("Generating Report Photo...");
       try {
         var canvas = await window.html2canvas(el, { backgroundColor: "#180a34", scale: 2.2, useCORS: true, logging: false });
         var dataUrl = canvas.toDataURL("image/png");
         if (typeof window.AndroidBridge !== "undefined" && typeof window.AndroidBridge.downloadPdf === "function") {
-          window.AndroidBridge.downloadPdf(dataUrl, filename); showToast("Saving Photo to Downloads..."); return;
+          window.AndroidBridge.downloadPdf(dataUrl, filename); return;
         }
         var link = document.createElement("a"); link.download = filename; link.href = dataUrl;
         document.body.appendChild(link); link.click(); document.body.removeChild(link);
-        showToast("Report Photo Saved!");
       } catch (err) { console.error(err); showToast("Failed to save photo", true); }
     }
 
     function savePdfSmart(doc, filename) {
       try {
         if (typeof window.AndroidBridge !== "undefined" && typeof window.AndroidBridge.downloadPdf === "function") {
-          window.AndroidBridge.downloadPdf(doc.output("datauristring"), filename); showToast("Saving PDF to Downloads..."); return;
+          window.AndroidBridge.downloadPdf(doc.output("datauristring"), filename); return;
         }
-        doc.save(filename); showToast("PDF Downloaded");
+        doc.save(filename);
       } catch (err) {
-        try { window.open(doc.output("bloburl"), "_blank"); showToast("Opening PDF in Browser..."); }
+        try { window.open(doc.output("bloburl"), "_blank"); }
         catch (e2) { showToast("PDF Download Error", true); }
       }
     }
@@ -2715,13 +2816,18 @@
     window.appBack = function () {
       if (userRole === "GUEST") return false;
       var open = Array.prototype.filter.call(document.querySelectorAll(".modal-overlay"), function (m) { return m.style.display === "flex"; });
-      if (open.length) { if (open[0].id === "modal-success") closeSuccessModal(); else open[0].style.display = "none"; return true; }
+      if (open.length) {
+        if (open[0].id === "modal-success") closeSuccessModal();
+        else if (open[0].id === "modal-action-status") closeActionStatusModal();
+        else open[0].style.display = "none";
+        return true;
+      }
       else if (drawer.style.display === "block") { toggleAdminDrawer(false); return true; }
       else if (cur && !isHome(cur.v)) { goBackScreen(); return true; }
       else {
         var now = Date.now();
         if (now - lastBackPressTime < 2200) return false;
-        lastBackPressTime = now; showToast("Press back again to exit"); push(); return true;
+        lastBackPressTime = now; push(); return true;
       }
     };
 
@@ -2766,7 +2872,7 @@
   })();
   </script>
 
-  <!-- ===== CHROME-STYLE PULL-TO-REFRESH (ROTATES ARROW ON DRAG, SPINS ONLY ON RELEASE) ===== -->
+  <!-- ===== CHROME-STYLE PULL-TO-REFRESH (DARK CIRCLE + OPEN LIGHT BLUE ARROW) ===== -->
   <script>
   (function () {
     var splash = document.getElementById("niis-splash");
@@ -2781,7 +2887,7 @@
 
     var ptrBox = document.createElement("div");
     ptrBox.id = "niis-ptr";
-    ptrBox.innerHTML = '<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg>';
+    ptrBox.innerHTML = '<svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z" fill="#a8c7fa"/></svg>';
     document.body.appendChild(ptrBox);
     var ptrSvg = ptrBox.querySelector("svg");
 
@@ -2843,7 +2949,6 @@
               renderAdminBlockAccessList();
             }
           }
-          showToast("Updated!");
         } catch (err) {
           showToast("Refresh failed", true);
         } finally {
