@@ -2352,6 +2352,9 @@
       } catch (err) { box.innerHTML = "<p style='text-align:center; color:#fca5a5;'>Error loading report.</p>"; }
     }
 
+    let currentLoadedRangeRows = [];
+    let currentLoadedRangeColumns = [];
+
     async function doLoadRangeReport() {
       const sDate = document.getElementById("inp-sir-start-date").value;
       const eDate = document.getElementById("inp-sir-end-date").value;
@@ -2364,20 +2367,49 @@
           if (activeViewId === "v-sir" && document.getElementById("range-report-wrapper").style.display === "block") doLoadRangeReport();
         });
         if (res.error) throw res.error;
-        const rows = res.data;
+        const rows = res.data || [];
+        currentLoadedRangeRows = rows;
+
+        // Collect ONLY marked (date, prayer) columns in chronological order
+        const prayerOrder = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
+        const dateSet = new Set();
+        rows.forEach((r) => {
+          if (r.Date) dateSet.add(String(r.Date).trim().split("T")[0]);
+        });
+        const sortedDates = Array.from(dateSet).sort();
+        const cols = [];
+        sortedDates.forEach((d) => {
+          const isFri = isFridayDate(d);
+          prayerOrder.forEach((p) => {
+            if (isFri && p === "Dhuhr") return;
+            const hasMarked = rows.some((r) => String(r.Date || "").trim().split("T")[0] === d && r[p] && r[p] !== "-");
+            if (hasMarked) cols.push({ date: d, prayer: p });
+          });
+        });
+        currentLoadedRangeColumns = cols;
+
         currentLoadedRangeReport = studentDb.map((st) => {
           let p = 0, t = 0;
           const ct = cleanNameForMatch(st.name);
+          const marks = {};
           rows.forEach((r) => {
             if (cleanNameForMatch(r.Student_Name) === ct) {
-              [r.Fajr, isFridayDate(r.Date) ? null : r.Dhuhr, r.Asr, r.Maghrib, r.Isha].forEach((v) => {
-                if (v === "P") { p++; t++; } else if (v === "A") t++;
+              const d = String(r.Date || "").trim().split("T")[0];
+              prayerOrder.forEach((pr) => {
+                if (isFridayDate(d) && pr === "Dhuhr") return;
+                const v = r[pr];
+                if (v && v !== "-") {
+                  marks[`${d}|${pr}`] = v;
+                  if (v === "P") { p++; t++; }
+                  else if (v === "A") { t++; }
+                }
               });
             }
           });
           const pct = t > 0 ? Math.round((p / t) * 100) : 0;
-          return { name: st.name, pctNum: pct, totalNum: t, percent: `${pct}%` };
+          return { name: st.name, pctNum: pct, totalNum: t, percent: `${pct}%`, marks };
         }).sort((a, b) => b.pctNum - a.pctNum);
+
         let html = "<div class='report-table-scroll'><table class='report-table'><thead><tr><th class='st-col-th' style='width:80%;'>STUDENT</th><th style='width:20%;'>%</th></tr></thead><tbody>";
         currentLoadedRangeReport.forEach((r) => {
           const col = r.totalNum === 0 ? "#ffffff" : (r.pctNum >= 85 ? "#4ade80" : "#f87171");
@@ -2425,12 +2457,111 @@
       if (!currentLoadedRangeReport.length) { showToast("Load range report first", true); return; }
       const sDate = document.getElementById("inp-sir-start-date").value || "";
       const eDate = document.getElementById("inp-sir-end-date").value || "";
-      const doc = new window.jspdf.jsPDF();
-      doc.setFontSize(14); doc.text("JAMIAH NALEEMIAH - 4th Year", 14, 15);
-      doc.setFontSize(11); doc.text(`Range Percentage Report: ${sDate} to ${eDate}`, 14, 22);
-      const rows = currentLoadedRangeReport.map((r, i) => [i + 1, r.name, r.percent]);
-      doc.autoTable({ startY: 28, head: [["#", "Student Name", "Attendance %"]], body: rows, styles: { fontSize: 9 }, headStyles: { fillColor: [24, 10, 52] } });
-      savePdfSmart(doc, `Range_Report_${sDate}_to_${eDate}.pdf`);
+      const cols = currentLoadedRangeColumns || [];
+
+      // A4 Landscape official double-sided register (no arrows, no legend, clean headings)
+      const doc = new window.jspdf.jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+      const pageW = doc.internal.pageSize.getWidth();
+      const pageH = doc.internal.pageSize.getHeight();
+
+      function drawHeader(docInstance) {
+        docInstance.setFont("helvetica", "bold");
+        docInstance.setFontSize(14);
+        docInstance.setTextColor(24, 10, 52);
+        docInstance.text("JAMIAH NALEEMIAH - 4TH YEAR", pageW / 2, 11, { align: "center" });
+        docInstance.setFontSize(11);
+        docInstance.setTextColor(180, 131, 44);
+        docInstance.text("PRAYER ATTENDANCE REGISTER REPORT", pageW / 2, 16.5, { align: "center" });
+        docInstance.setFont("helvetica", "normal");
+        docInstance.setFontSize(9);
+        docInstance.setTextColor(51, 65, 85);
+        docInstance.text(`Period: ${sDate} to ${eDate}`, pageW / 2, 21.5, { align: "center" });
+      }
+
+      const headRow = ["#", "STUDENT NAME"];
+      cols.forEach((c) => {
+        headRow.push(`${c.date}\n${c.prayer}`);
+      });
+      headRow.push("PERCENTAGE");
+
+      const bodyRows = currentLoadedRangeReport.map((r, i) => {
+        const row = [String(i + 1), r.name];
+        cols.forEach((c) => {
+          const val = (r.marks && r.marks[`${c.date}|${c.prayer}`]) || "";
+          if (val === "P") row.push("/");
+          else if (val === "A") row.push("0");
+          else if (val === "SP") row.push("SP");
+          else if (val === "LP") row.push("LP");
+          else if (val === "S") row.push("S");
+          else row.push("");
+        });
+        row.push(r.percent);
+        return row;
+      });
+
+      const pctColIdx = headRow.length - 1;
+      const numPrayerCols = cols.length;
+      const fontSz = numPrayerCols > 20 ? 6.2 : (numPrayerCols > 12 ? 7 : 7.8);
+
+      drawHeader(doc);
+      doc.autoTable({
+        startY: 25,
+        margin: { top: 25, right: 8, bottom: 10, left: 8 },
+        head: [headRow],
+        body: bodyRows,
+        theme: "grid",
+        styles: {
+          fontSize: fontSz,
+          cellPadding: { top: 1.5, right: 1, bottom: 1.5, left: 1 },
+          lineColor: [180, 190, 200],
+          lineWidth: 0.2,
+          valign: "middle",
+          halign: "center",
+          textColor: [15, 23, 42]
+        },
+        headStyles: {
+          fillColor: [241, 245, 249],
+          textColor: [24, 10, 52],
+          fontStyle: "bold",
+          fontSize: numPrayerCols > 20 ? 5.6 : 6.5,
+          halign: "center",
+          valign: "middle"
+        },
+        columnStyles: {
+          0: { cellWidth: 8, halign: "center" },
+          1: { cellWidth: 52, halign: "left", fontStyle: "bold" },
+          [pctColIdx]: { cellWidth: 20, halign: "center", fontStyle: "bold" }
+        },
+        didParseCell: function (data) {
+          if (data.section === "body") {
+            const txt = String(data.cell.text || "").trim();
+            if (data.column.index === pctColIdx) {
+              const num = parseInt(txt.replace("%", ""), 10);
+              if (!isNaN(num)) {
+                data.cell.styles.textColor = num >= 85 ? [21, 128, 61] : [220, 38, 38];
+                data.cell.styles.fontStyle = "bold";
+              }
+            } else if (data.column.index > 1) {
+              if (txt === "/") data.cell.styles.textColor = [21, 128, 61];
+              else if (txt === "0") data.cell.styles.textColor = [220, 38, 38];
+              else if (txt === "SP") data.cell.styles.textColor = [180, 83, 9];
+              else if (txt === "LP") data.cell.styles.textColor = [109, 40, 217];
+              else if (txt === "S") data.cell.styles.textColor = [14, 116, 144];
+              data.cell.styles.fontStyle = "bold";
+            }
+          }
+        },
+        didDrawPage: function (data) {
+          drawHeader(doc);
+          const totalPages = doc.internal.getNumberOfPages();
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(8);
+          doc.setTextColor(100, 116, 139);
+          doc.text(`Page ${data.pageNumber} of ${totalPages}`, pageW / 2, pageH - 4, { align: "center" });
+        }
+      });
+
+      savePdfSmart(doc, `Prayer_Attendance_${sDate}_to_${eDate}.pdf`);
     }
 
     async function doSelectPrayer(prayerName) {
