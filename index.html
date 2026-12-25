@@ -2459,10 +2459,10 @@
       const eDate = document.getElementById("inp-sir-end-date").value || "";
       const cols = currentLoadedRangeColumns || [];
 
-      // A4 Landscape official double-sided register (no arrows, no legend, clean headings)
+      // Official A4 Landscape Register
+      // ONLY Title and Date Range — No Subject/Semester/Teacher, No Signatures, No Page Numbers
       const doc = new window.jspdf.jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
       const pageW = doc.internal.pageSize.getWidth();
-      const pageH = doc.internal.pageSize.getHeight();
 
       function drawHeader(docInstance) {
         docInstance.setFont("helvetica", "bold");
@@ -2473,19 +2473,22 @@
         docInstance.setTextColor(180, 131, 44);
         docInstance.text("PRAYER ATTENDANCE REGISTER REPORT", pageW / 2, 16.5, { align: "center" });
         docInstance.setFont("helvetica", "normal");
-        docInstance.setFontSize(9);
+        docInstance.setFontSize(9.5);
         docInstance.setTextColor(51, 65, 85);
         docInstance.text(`Period: ${sDate} to ${eDate}`, pageW / 2, 21.5, { align: "center" });
       }
 
-      const headRow = ["#", "STUDENT NAME"];
+      const headRow = ["No.", "Index", "STUDENT NAME"];
       cols.forEach((c) => {
-        headRow.push(`${c.date}\n${c.prayer}`);
+        headRow.push(`${c.prayer}\n${c.date}`);
       });
       headRow.push("PERCENTAGE");
 
       const bodyRows = currentLoadedRangeReport.map((r, i) => {
-        const row = [String(i + 1), r.name];
+        const matchIdx = String(r.name || "").match(/^(\d+)/);
+        const idxNum = matchIdx ? matchIdx[1] : "";
+        const cleanName = String(r.name || "").replace(/^\d+[\.\s]+/, "").trim();
+        const row = [String(i + 1), idxNum, cleanName];
         cols.forEach((c) => {
           const val = (r.marks && r.marks[`${c.date}|${c.prayer}`]) || "";
           if (val === "P") row.push("/");
@@ -2501,18 +2504,29 @@
 
       const pctColIdx = headRow.length - 1;
       const numPrayerCols = cols.length;
-      const fontSz = numPrayerCols > 20 ? 6.2 : (numPrayerCols > 12 ? 7 : 7.8);
+      const fontSz = numPrayerCols > 25 ? 6.0 : (numPrayerCols > 15 ? 6.8 : 7.5);
+      const prayerColW = numPrayerCols > 0 ? Math.max(6.2, Math.min(11, (pageW - 16 - 9 - 14 - 52 - 20) / numPrayerCols)) : 8;
+
+      const colStyles = {
+        0: { cellWidth: 9, halign: "center" },
+        1: { cellWidth: 14, halign: "center" },
+        2: { cellWidth: 52, halign: "left", fontStyle: "bold" },
+        [pctColIdx]: { cellWidth: 20, halign: "center", fontStyle: "bold" }
+      };
+      for (let c = 3; c < pctColIdx; c++) {
+        colStyles[c] = { cellWidth: prayerColW, halign: "center" };
+      }
 
       drawHeader(doc);
       doc.autoTable({
-        startY: 25,
-        margin: { top: 25, right: 8, bottom: 10, left: 8 },
+        startY: 26,
+        margin: { top: 26, right: 8, bottom: 8, left: 8 },
         head: [headRow],
         body: bodyRows,
         theme: "grid",
         styles: {
           fontSize: fontSz,
-          cellPadding: { top: 1.5, right: 1, bottom: 1.5, left: 1 },
+          cellPadding: { top: 1.5, right: 0.8, bottom: 1.5, left: 0.8 },
           lineColor: [180, 190, 200],
           lineWidth: 0.2,
           valign: "middle",
@@ -2523,16 +2537,17 @@
           fillColor: [241, 245, 249],
           textColor: [24, 10, 52],
           fontStyle: "bold",
-          fontSize: numPrayerCols > 20 ? 5.6 : 6.5,
+          fontSize: 7.2,
           halign: "center",
-          valign: "middle"
+          valign: "middle",
+          minCellHeight: 26
         },
-        columnStyles: {
-          0: { cellWidth: 8, halign: "center" },
-          1: { cellWidth: 52, halign: "left", fontStyle: "bold" },
-          [pctColIdx]: { cellWidth: 20, halign: "center", fontStyle: "bold" }
-        },
+        columnStyles: colStyles,
         didParseCell: function (data) {
+          if (data.section === "head" && data.column.index >= 3 && data.column.index < pctColIdx) {
+            data.cell.rawTextLines = Array.isArray(data.cell.text) ? data.cell.text : String(data.cell.text || "").split("\n");
+            data.cell.text = [""];
+          }
           if (data.section === "body") {
             const txt = String(data.cell.text || "").trim();
             if (data.column.index === pctColIdx) {
@@ -2541,7 +2556,7 @@
                 data.cell.styles.textColor = num >= 85 ? [21, 128, 61] : [220, 38, 38];
                 data.cell.styles.fontStyle = "bold";
               }
-            } else if (data.column.index > 1) {
+            } else if (data.column.index >= 3) {
               if (txt === "/") data.cell.styles.textColor = [21, 128, 61];
               else if (txt === "0") data.cell.styles.textColor = [220, 38, 38];
               else if (txt === "SP") data.cell.styles.textColor = [180, 83, 9];
@@ -2551,13 +2566,21 @@
             }
           }
         },
-        didDrawPage: function (data) {
+        didDrawCell: function (data) {
+          if (data.section === "head" && data.column.index >= 3 && data.column.index < pctColIdx) {
+            const lines = data.cell.rawTextLines || [];
+            const prayerTxt = lines[0] || "";
+            const dateTxt = lines[1] || "";
+            const cx = data.cell.x + data.cell.width / 2;
+            const bottomY = data.cell.y + data.cell.height - 2;
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(numPrayerCols > 24 ? 5.6 : 6.4);
+            doc.setTextColor(24, 10, 52);
+            doc.text(`${prayerTxt}  ${dateTxt}`, cx + 1.2, bottomY, { angle: 90, align: "left" });
+          }
+        },
+        didDrawPage: function () {
           drawHeader(doc);
-          const totalPages = doc.internal.getNumberOfPages();
-          doc.setFont("helvetica", "normal");
-          doc.setFontSize(8);
-          doc.setTextColor(100, 116, 139);
-          doc.text(`Page ${data.pageNumber} of ${totalPages}`, pageW / 2, pageH - 4, { align: "center" });
         }
       });
 
