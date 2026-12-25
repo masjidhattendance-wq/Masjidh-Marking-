@@ -2412,7 +2412,7 @@
 
         let html = "<div class='report-table-scroll'><table class='report-table'><thead><tr><th class='st-col-th' style='width:80%;'>STUDENT</th><th style='width:20%;'>%</th></tr></thead><tbody>";
         currentLoadedRangeReport.forEach((r) => {
-          const col = r.totalNum === 0 ? "#ffffff" : (r.pctNum >= 85 ? "#4ade80" : "#f87171");
+          const col = r.pctNum === 0 ? "#ffffff" : (r.pctNum >= 85 ? "#4ade80" : "#f87171");
           html += `<tr><td class='st-col-td'>${r.name}</td><td style='color:${col};'>${r.percent}</td></tr>`;
         });
         box.innerHTML = `${html}</tbody></table></div>`;
@@ -2457,7 +2457,15 @@
       if (!currentLoadedRangeReport.length) { showToast("Load range report first", true); return; }
       const sDate = document.getElementById("inp-sir-start-date").value || "";
       const eDate = document.getElementById("inp-sir-end-date").value || "";
-      const cols = currentLoadedRangeColumns || [];
+      const markedCols = currentLoadedRangeColumns || [];
+
+      // Always keep a full-width register grid (minimum 25 prayer boxes across A4 Landscape)
+      const MIN_PRAYER_COLS = 25;
+      const totalPrayerCols = Math.max(MIN_PRAYER_COLS, markedCols.length);
+      const displayCols = [];
+      for (let i = 0; i < totalPrayerCols; i++) {
+        displayCols.push(i < markedCols.length ? markedCols[i] : null);
+      }
 
       // Extract year for title parentheses e.g. (2026)
       const sYear = (sDate.match(/^(\d{4})/) || [])[1] || "";
@@ -2465,9 +2473,9 @@
       const yearLabel = sYear ? (eYear && eYear !== sYear ? `(${sYear}-${eYear})` : `(${sYear})`) : "";
 
       // Official A4 Landscape Register
-      // Header ONLY on Page 1 | Strictly 2 Pages max | Year in title parentheses | MM-DD only in prayer columns | 0% in black
+      // Full-width fixed grid | Header ONLY on Page 1 | Strictly 2 Pages max | Year in title parentheses | MM-DD only | 0% in black
       const doc = new window.jspdf.jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
-      const pageW = doc.internal.pageSize.getWidth();
+      const pageW = doc.internal.pageSize.getWidth(); // 297mm
 
       // Draw Header ONLY on Page 1
       doc.setFont("helvetica", "bold");
@@ -2483,10 +2491,13 @@
       doc.text(`Period: ${sDate} to ${eDate}`, pageW / 2, 18.2, { align: "center" });
 
       const headRow = ["No.", "Index", "STUDENT NAME"];
-      cols.forEach((c) => {
-        // Remove YYYY- from date, show only MM-DD
-        const shortDate = String(c.date || "").replace(/^\d{4}-/, "");
-        headRow.push(`${c.prayer}\n${shortDate}`);
+      displayCols.forEach((c) => {
+        if (c) {
+          const shortDate = String(c.date || "").replace(/^\d{4}-/, "");
+          headRow.push(`${c.prayer}\n${shortDate}`);
+        } else {
+          headRow.push("");
+        }
       });
       headRow.push("PERCENTAGE");
 
@@ -2495,24 +2506,28 @@
         const idxNum = matchIdx ? matchIdx[1] : "";
         const cleanName = String(r.name || "").replace(/^\d+[\.\s]+/, "").trim();
         const row = [String(i + 1), idxNum, cleanName];
-        cols.forEach((c) => {
-          const val = (r.marks && r.marks[`${c.date}|${c.prayer}`]) || "";
-          if (val === "P") row.push("/");
-          else if (val === "A") row.push("0");
-          else if (val === "SP") row.push("SP");
-          else if (val === "LP") row.push("LP");
-          else if (val === "S") row.push("S");
-          else row.push("");
+        displayCols.forEach((c) => {
+          if (c) {
+            const val = (r.marks && r.marks[`${c.date}|${c.prayer}`]) || "";
+            if (val === "P") row.push("/");
+            else if (val === "A") row.push("0");
+            else if (val === "SP") row.push("SP");
+            else if (val === "LP") row.push("LP");
+            else if (val === "S") row.push("S");
+            else row.push("");
+          } else {
+            row.push("");
+          }
         });
         row.push(r.percent);
         return row;
       });
 
       const pctColIdx = headRow.length - 1;
-      const numPrayerCols = cols.length;
-      // Compact sizing so all students strictly fit into 2 pages
-      const fontSz = numPrayerCols > 25 ? 5.6 : (numPrayerCols > 15 ? 6.0 : 6.4);
-      const prayerColW = numPrayerCols > 0 ? Math.max(5.8, Math.min(10.5, (pageW - 14 - 8 - 12 - 48 - 18) / numPrayerCols)) : 8;
+      const usableW = pageW - 14; // 7mm left + 7mm right margin = 283mm
+      const fixedW = 8 + 12 + 48 + 18; // No.(8) + Index(12) + Name(48) + Percentage(18) = 86mm
+      const prayerColW = (usableW - fixedW) / totalPrayerCols;
+      const fontSz = totalPrayerCols > 28 ? 5.6 : 6.0;
 
       const colStyles = {
         0: { cellWidth: 8, halign: "center" },
@@ -2527,12 +2542,13 @@
       doc.autoTable({
         startY: 21.5,
         margin: { top: 7, right: 7, bottom: 6, left: 7 },
+        tableWidth: usableW,
         head: [headRow],
         body: bodyRows,
         theme: "grid",
         styles: {
           fontSize: fontSz,
-          cellPadding: { top: 0.95, right: 0.5, bottom: 0.95, left: 0.5 },
+          cellPadding: { top: 0.95, right: 0.4, bottom: 0.95, left: 0.4 },
           lineColor: [180, 190, 200],
           lineWidth: 0.2,
           valign: "middle",
@@ -2551,7 +2567,8 @@
         columnStyles: colStyles,
         didParseCell: function (data) {
           if (data.section === "head" && data.column.index >= 3 && data.column.index < pctColIdx) {
-            data.cell.rawTextLines = Array.isArray(data.cell.text) ? data.cell.text : String(data.cell.text || "").split("\n");
+            const raw = Array.isArray(data.cell.text) ? data.cell.text : String(data.cell.text || "").split("\n");
+            data.cell.rawTextLines = raw;
             data.cell.text = [""];
           }
           if (data.section === "body") {
@@ -2584,12 +2601,13 @@
         didDrawCell: function (data) {
           if (data.section === "head" && data.column.index >= 3 && data.column.index < pctColIdx) {
             const lines = data.cell.rawTextLines || [];
-            const prayerTxt = lines[0] || "";
-            const dateTxt = lines[1] || "";
+            const prayerTxt = (lines[0] || "").trim();
+            const dateTxt = (lines[1] || "").trim();
+            if (!prayerTxt && !dateTxt) return;
             const cx = data.cell.x + data.cell.width / 2;
             const bottomY = data.cell.y + data.cell.height - 1.5;
             doc.setFont("helvetica", "bold");
-            doc.setFontSize(numPrayerCols > 24 ? 5.2 : 5.9);
+            doc.setFontSize(totalPrayerCols > 26 ? 5.2 : 5.8);
             doc.setTextColor(24, 10, 52);
             doc.text(`${prayerTxt}  ${dateTxt}`, cx + 1.0, bottomY, { angle: 90, align: "left" });
           }
