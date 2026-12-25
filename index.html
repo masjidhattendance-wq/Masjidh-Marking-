@@ -1405,11 +1405,10 @@
       try {
         const cachedStudents = localStorage.getItem("niis_students_cache");
         if (cachedStudents) { studentDb = JSON.parse(cachedStudents); isDataLoaded = studentDb.length > 0; }
-        const cachedPhotos = localStorage.getItem("niis_photos_cache");
-        if (cachedPhotos) photosMap = JSON.parse(cachedPhotos);
       } catch (err) {}
       loadBlockedUsers();
       loadStaffAccounts();
+      fetchPhotosOnly();
       fetchInitialData(null, false);
     };
 
@@ -1436,7 +1435,7 @@
     }
 
     async function fetchInitialData(callback, forceReload) {
-      if (!forceReload && isDataLoaded && studentDb.length > 0) { if (callback) callback(); return; }
+      if (!forceReload && isDataLoaded && studentDb.length > 0) { await fetchPhotosOnly(); if (callback) callback(); return; }
       try {
         const resStudents = await sbClient.from("students").select("*");
         if (resStudents.error) throw resStudents.error;
@@ -1579,6 +1578,9 @@
       document.getElementById("teacher-dash-title").innerText = currentTeacherName;
       document.getElementById("teacher-greeting-time").innerText = getDynamicGreeting();
       loadTeacherPhoto(tKey, currentTeacherName);
+      fetchPhotosOnly().then(() => {
+        if (currentTeacherKey === tKey) loadTeacherPhoto(tKey, currentTeacherName);
+      });
       const returnBtn = document.getElementById("btn-return-owner-portal");
       if (returnBtn) returnBtn.style.display = isOwnerBrowsingTeacher ? "block" : "none";
       gotoView("v-sir-menu", viewOpts || { replace: true });
@@ -1871,6 +1873,9 @@
         if (activeViewId === "v-prayers") paintPrayerLocks();
       } catch (err) {}
     }
+        document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) fetchPhotosOnly();
+    });
     window.addEventListener("load", () => {
       try { lockRows = JSON.parse(localStorage.getItem("niis_lock_cache")) || lockRows; } catch (err) {}
       syncLocks(); syncAttendance();
@@ -2122,6 +2127,11 @@
       else if (userRole === "OWNER" || isStudentAMonitor(s)) { document.getElementById("st-monitor").innerText = "HOSTEL MONITOR PORTAL"; backAdminBtn.style.display = "none"; }
       else { document.getElementById("st-monitor").innerText = `MONITOR: ${s.monitor || "NOT ASSIGNED"}`; backAdminBtn.style.display = "none"; }
       loadStudentPhoto(s.index, s.name);
+      fetchPhotosOnly().then(() => {
+        if (document.getElementById("st-index") && document.getElementById("st-index").innerText.trim() === String(s.index).trim()) {
+          loadStudentPhoto(s.index, s.name);
+        }
+      });
       gotoView("v-student", viewOpts);
       loadStudentAttendanceDirect(s.name);
     }
