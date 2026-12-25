@@ -1075,18 +1075,20 @@
     }
 
     /* ===== STAFF ACCOUNTS (From Supabase Table) ===== */
-    async function loadStaffAccounts() {
+        async function loadStaffAccounts() {
       try {
         const res = await sbClient.from("staff_accounts").select("*").order("id");
-        if (!res.error && Array.isArray(res.data)) {
+        if (!res.error && Array.isArray(res.data) && res.data.length > 0) {
           staffAccounts = res.data;
           try { localStorage.setItem("niis_staff_cache", JSON.stringify(staffAccounts)); } catch (err) {}
+          return;
         }
       } catch (err) {}
       if (!staffAccounts.length) {
         try { staffAccounts = JSON.parse(localStorage.getItem("niis_staff_cache")) || []; } catch (err) {}
       }
     }
+
 
     function findStaffByUsername(u) {
       const clean = String(u || "").trim().toLowerCase();
@@ -1654,6 +1656,12 @@
     async function openAdminDataManager() {
       if (userRole !== "OWNER") return;
       clearAdminSearchInputs();
+            admLoadedDateRows = [];
+      const dateSearchEl = document.getElementById("adm-date-search");
+      if (dateSearchEl) { dateSearchEl.style.display = "none";
+        dateSearchEl.value = ""; }
+      const dateBoxEl = document.getElementById("adm-date-records-box");
+      if (dateBoxEl) dateBoxEl.innerHTML = "<p style='font-size:11px; color:#cbd5e1; text-align:center;'>Select a date and tap LOAD.</p>";
       if (!isDataLoaded || studentDb.length === 0) await fetchInitialData(null, true);
       renderAdminManageStudents();
       renderAdminBlockAccessList();
@@ -2168,8 +2176,10 @@
           photosMap[idxStr] = comp;
           try { localStorage.setItem("niis_photos_cache", JSON.stringify(photosMap)); } catch (err) {}
           try {
-            const up = await sbClient.from("photos").upsert({ Index: idxStr, PhotoData: comp }, { onConflict: "Index" });
-            if (up.error) throw up.error;
+            await sbClient.from("photos").delete().eq("Index", idxStr);
+const ins = await sbClient.from("photos").insert([{ Index: idxStr, PhotoData: comp }]);
+if (ins.error) throw ins.error;
+
           } catch (err) { showToast("Photo sync failed", true); }
         };
         img.src = e.target.result;
@@ -2212,8 +2222,10 @@
           try { localStorage.setItem("niis_photos_cache", JSON.stringify(photosMap)); } catch (err) {}
           loadTeacherPhoto(currentTeacherKey, currentTeacherName);
           try {
-            const up = await sbClient.from("photos").upsert({ Index: key, PhotoData: comp }, { onConflict: "Index" });
-            if (up.error) throw up.error;
+            await sbClient.from("photos").delete().eq("Index", key);
+const ins = await sbClient.from("photos").insert([{ Index: key, PhotoData: comp }]);
+if (ins.error) throw ins.error;
+
           } catch (err) { showToast("Teacher photo sync failed", true); }
         };
         img.src = e.target.result;
