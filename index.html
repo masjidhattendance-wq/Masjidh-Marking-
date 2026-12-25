@@ -2459,28 +2459,34 @@
       const eDate = document.getElementById("inp-sir-end-date").value || "";
       const cols = currentLoadedRangeColumns || [];
 
+      // Extract year for title parentheses e.g. (2026)
+      const sYear = (sDate.match(/^(\d{4})/) || [])[1] || "";
+      const eYear = (eDate.match(/^(\d{4})/) || [])[1] || "";
+      const yearLabel = sYear ? (eYear && eYear !== sYear ? `(${sYear}-${eYear})` : `(${sYear})`) : "";
+
       // Official A4 Landscape Register
-      // ONLY Title and Date Range — No Subject/Semester/Teacher, No Signatures, No Page Numbers
+      // Header ONLY on Page 1 | Strictly 2 Pages max | Year in title parentheses | MM-DD only in prayer columns | 0% in black
       const doc = new window.jspdf.jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
       const pageW = doc.internal.pageSize.getWidth();
 
-      function drawHeader(docInstance) {
-        docInstance.setFont("helvetica", "bold");
-        docInstance.setFontSize(14);
-        docInstance.setTextColor(24, 10, 52);
-        docInstance.text("JAMIAH NALEEMIAH - 4TH YEAR", pageW / 2, 11, { align: "center" });
-        docInstance.setFontSize(11);
-        docInstance.setTextColor(180, 131, 44);
-        docInstance.text("PRAYER ATTENDANCE REGISTER REPORT", pageW / 2, 16.5, { align: "center" });
-        docInstance.setFont("helvetica", "normal");
-        docInstance.setFontSize(9.5);
-        docInstance.setTextColor(51, 65, 85);
-        docInstance.text(`Period: ${sDate} to ${eDate}`, pageW / 2, 21.5, { align: "center" });
-      }
+      // Draw Header ONLY on Page 1
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(12.5);
+      doc.setTextColor(24, 10, 52);
+      doc.text(`JAMIAH NALEEMIAH - 4TH YEAR ${yearLabel}`.trim(), pageW / 2, 9.5, { align: "center" });
+      doc.setFontSize(9.5);
+      doc.setTextColor(180, 131, 44);
+      doc.text("PRAYER ATTENDANCE REGISTER REPORT", pageW / 2, 14, { align: "center" });
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8.5);
+      doc.setTextColor(51, 65, 85);
+      doc.text(`Period: ${sDate} to ${eDate}`, pageW / 2, 18.2, { align: "center" });
 
       const headRow = ["No.", "Index", "STUDENT NAME"];
       cols.forEach((c) => {
-        headRow.push(`${c.prayer}\n${c.date}`);
+        // Remove YYYY- from date, show only MM-DD
+        const shortDate = String(c.date || "").replace(/^\d{4}-/, "");
+        headRow.push(`${c.prayer}\n${shortDate}`);
       });
       headRow.push("PERCENTAGE");
 
@@ -2504,29 +2510,29 @@
 
       const pctColIdx = headRow.length - 1;
       const numPrayerCols = cols.length;
-      const fontSz = numPrayerCols > 25 ? 6.0 : (numPrayerCols > 15 ? 6.8 : 7.5);
-      const prayerColW = numPrayerCols > 0 ? Math.max(6.2, Math.min(11, (pageW - 16 - 9 - 14 - 52 - 20) / numPrayerCols)) : 8;
+      // Compact sizing so all students strictly fit into 2 pages
+      const fontSz = numPrayerCols > 25 ? 5.6 : (numPrayerCols > 15 ? 6.0 : 6.4);
+      const prayerColW = numPrayerCols > 0 ? Math.max(5.8, Math.min(10.5, (pageW - 14 - 8 - 12 - 48 - 18) / numPrayerCols)) : 8;
 
       const colStyles = {
-        0: { cellWidth: 9, halign: "center" },
-        1: { cellWidth: 14, halign: "center" },
-        2: { cellWidth: 52, halign: "left", fontStyle: "bold" },
-        [pctColIdx]: { cellWidth: 20, halign: "center", fontStyle: "bold" }
+        0: { cellWidth: 8, halign: "center" },
+        1: { cellWidth: 12, halign: "center" },
+        2: { cellWidth: 48, halign: "left", fontStyle: "bold" },
+        [pctColIdx]: { cellWidth: 18, halign: "center", fontStyle: "normal" }
       };
       for (let c = 3; c < pctColIdx; c++) {
         colStyles[c] = { cellWidth: prayerColW, halign: "center" };
       }
 
-      drawHeader(doc);
       doc.autoTable({
-        startY: 26,
-        margin: { top: 26, right: 8, bottom: 8, left: 8 },
+        startY: 21.5,
+        margin: { top: 7, right: 7, bottom: 6, left: 7 },
         head: [headRow],
         body: bodyRows,
         theme: "grid",
         styles: {
           fontSize: fontSz,
-          cellPadding: { top: 1.5, right: 0.8, bottom: 1.5, left: 0.8 },
+          cellPadding: { top: 0.95, right: 0.5, bottom: 0.95, left: 0.5 },
           lineColor: [180, 190, 200],
           lineWidth: 0.2,
           valign: "middle",
@@ -2537,10 +2543,10 @@
           fillColor: [241, 245, 249],
           textColor: [24, 10, 52],
           fontStyle: "bold",
-          fontSize: 7.2,
+          fontSize: 6.8,
           halign: "center",
           valign: "middle",
-          minCellHeight: 26
+          minCellHeight: 20
         },
         columnStyles: colStyles,
         didParseCell: function (data) {
@@ -2553,8 +2559,17 @@
             if (data.column.index === pctColIdx) {
               const num = parseInt(txt.replace("%", ""), 10);
               if (!isNaN(num)) {
-                data.cell.styles.textColor = num >= 85 ? [21, 128, 61] : [220, 38, 38];
-                data.cell.styles.fontStyle = "bold";
+                if (num === 0) {
+                  // 0% in normal black color
+                  data.cell.styles.textColor = [15, 23, 42];
+                  data.cell.styles.fontStyle = "normal";
+                } else if (num >= 85) {
+                  data.cell.styles.textColor = [21, 128, 61];
+                  data.cell.styles.fontStyle = "bold";
+                } else {
+                  data.cell.styles.textColor = [220, 38, 38];
+                  data.cell.styles.fontStyle = "bold";
+                }
               }
             } else if (data.column.index >= 3) {
               if (txt === "/") data.cell.styles.textColor = [21, 128, 61];
@@ -2572,15 +2587,12 @@
             const prayerTxt = lines[0] || "";
             const dateTxt = lines[1] || "";
             const cx = data.cell.x + data.cell.width / 2;
-            const bottomY = data.cell.y + data.cell.height - 2;
+            const bottomY = data.cell.y + data.cell.height - 1.5;
             doc.setFont("helvetica", "bold");
-            doc.setFontSize(numPrayerCols > 24 ? 5.6 : 6.4);
+            doc.setFontSize(numPrayerCols > 24 ? 5.2 : 5.9);
             doc.setTextColor(24, 10, 52);
-            doc.text(`${prayerTxt}  ${dateTxt}`, cx + 1.2, bottomY, { angle: 90, align: "left" });
+            doc.text(`${prayerTxt}  ${dateTxt}`, cx + 1.0, bottomY, { angle: 90, align: "left" });
           }
-        },
-        didDrawPage: function () {
-          drawHeader(doc);
         }
       });
 
