@@ -1075,51 +1075,73 @@
     }
 
     /* ===== STAFF ACCOUNTS (From Supabase Table) ===== */
-        async function loadStaffAccounts() {
+            async function loadStaffAccounts() {
+      const box = document.getElementById("adm-staff-creds-box");
       try {
         const res = await sbClient.from("staff_accounts").select("*").order("id");
-        if (!res.error && Array.isArray(res.data) && res.data.length > 0) {
+        if (res.error) {
+          if (box) box.innerHTML = `<p style="color:#fca5a5; font-size:11px; text-align:center;">Supabase Error: ${res.error.message}</p>`;
+          return;
+        }
+        if (Array.isArray(res.data) && res.data.length > 0) {
           staffAccounts = res.data;
           try { localStorage.setItem("niis_staff_cache", JSON.stringify(staffAccounts)); } catch (err) {}
           return;
+        } else {
+          if (box) box.innerHTML = `<p style="color:#fca5a5; font-size:11px; text-align:center;">Table is empty (0 rows returned).</p>`;
         }
-      } catch (err) {}
+      } catch (err) {
+        if (box) box.innerHTML = `<p style="color:#fca5a5; font-size:11px; text-align:center;">JS Error: ${err.message}</p>`;
+      }
       if (!staffAccounts.length) {
         try { staffAccounts = JSON.parse(localStorage.getItem("niis_staff_cache")) || []; } catch (err) {}
       }
     }
 
 
-    function findStaffByUsername(u) {
-      const clean = String(u || "").trim().toLowerCase();
-      return staffAccounts.find((a) => String(a.username || "").trim().toLowerCase() === clean) || null;
+        function findStaffByUsername(u) {
+      const clean = String(u || "").trim();
+      return staffAccounts.find((a) => String(a.username || "").trim() === clean) || null;
     }
 
-    function findStaffMonitor(idx) {
-      const clean = String(idx || "").trim().toLowerCase();
-      return staffAccounts.find((a) => a.role === "MONITOR" && String(a.username || "").trim().toLowerCase() === clean) || null;
+
+        function findStaffMonitor(idx) {
+      const clean = String(idx || "").trim();
+      return staffAccounts.find((a) => a.role === "MONITOR" && String(a.username || "").trim() === clean) || null;
     }
 
-    function renderAdminStaffCredsList() {
+
+        function renderAdminStaffCredsList() {
       const box = document.getElementById("adm-staff-creds-box");
       if (!box) return;
       if (!staffAccounts.length) {
-        box.innerHTML = "<p style='text-align:center; font-size:11px; color:#fca5a5;'>No staff accounts found.</p>";
+        box.innerHTML = `<p style="color:#fca5a5; font-size:11px; text-align:center;">No staff accounts found.</p>`;
         return;
       }
-      let html = "";
-      staffAccounts.forEach((a) => {
-        const safeUser = String(a.username).replace(/'/g, "\\'");
-        html += `<div class="admin-list-row" style="padding:8px 10px;">
-          <div style="flex:1; min-width:0;">
-            <div style="font-size:11.5px; font-weight:800; color:#ffffff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${a.full_name}</div>
-            <div class="cred-meta" style="font-size:9.5px;"><span class="cred-pill">${a.role}</span><span>User: ${a.username} | Pass: ${a.password}</span></div>
+      box.innerHTML = staffAccounts.map((a) => {
+        const isMon = a.role === "MONITOR";
+        const extraPin = (isMon && Array.isArray(a.extra_pins) && a.extra_pins.length > 0) ? a.extra_pins[0] : "";
+        const portalHtml = isMon
+          ? `<div style="margin-top:4px; font-size:10px; color:#93c5fd;">Monitor Portal → User: <b>Monitor</b> | Pass: <b>${extraPin || a.username}</b></div>`
+          : "";
+        return `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:10px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:10px; margin-bottom:8px;">
+            <div style="min-width:0; padding-right:8px;">
+              <div style="font-size:12px; font-weight:700; color:#fff;">${a.full_name}</div>
+              <div style="margin-top:3px; font-size:10px; color:#fde68a;">
+                <span style="background:rgba(245,158,11,0.2); padding:1px 6px; border-radius:4px; margin-right:6px;">${a.role}</span>
+                User: <b>${a.username}</b> | Pass: <b>${a.password}</b>
+              </div>
+              ${portalHtml}
+            </div>
+            <button onclick="openEditStaffModal('${a.username}')" style="background:#b4832c; color:#fff; border:none; padding:6px 12px; border-radius:7px; font-size:11px; font-weight:600; cursor:pointer; flex-shrink:0;">Edit</button>
+
           </div>
-          <button type="button" class="btn-mini-edit" onclick="openEditStaffModal('${safeUser}')">Edit</button>
-        </div>`;
-      });
-      box.innerHTML = html;
+        `;
+      }).join("");
     }
+
+      
 
     function openEditStaffModal(username) {
       const found = findStaffByUsername(username);
@@ -1128,16 +1150,37 @@
       document.getElementById("edt-staff-name").value = found.full_name;
       document.getElementById("edt-staff-user").value = found.username;
       document.getElementById("edt-staff-pass").value = found.password;
-      document.getElementById("modal-edit-staff").style.display = "flex";
+            const pinWrap = document.getElementById("edt-staff-pin-wrap");
+      const pinInput = document.getElementById("edt-staff-pin");
+      if (pinWrap && pinInput) {
+        if (found.role === "MONITOR") {
+          pinWrap.style.display = "block";
+          pinInput.value = (Array.isArray(found.extra_pins) && found.extra_pins.length > 0) ? found.extra_pins[0] : found.username;
+        } else {
+          pinWrap.style.display = "none";
+          pinInput.value = "";
+        }
+      }
+
+    document.getElementById("modal-edit-staff").style.display = "flex";
     }
 
     async function adminSaveEditedStaff() {
       if (!editingStaffOriginal) return;
       const newUser = String(document.getElementById("edt-staff-user").value || "").trim();
       const newPass = String(document.getElementById("edt-staff-pass").value || "").trim();
+            const newPinEl = document.getElementById("edt-staff-pin");
+      const newPin = newPinEl ? String(newPinEl.value || "").trim() : "";
+      const updateData = { username: newUser, password: newPass };
+      if (editingStaffOriginal.role === "MONITOR" && newPin) {
+        updateData.extra_pins = [newPin];
+      }
+
       if (!newUser || !newPass) { showToast("Username and password required", true); return; }
       try {
-        const res = await sbClient.from("staff_accounts").update({ username: newUser, password: newPass }).eq("id", editingStaffOriginal.id);
+        const res = await sbClient.from("staff_accounts").update(updateData).eq("username", editingStaffOriginal.username);
+
+
         if (res.error) throw res.error;
         document.getElementById("modal-edit-staff").style.display = "none";
         await loadStaffAccounts();
@@ -1447,7 +1490,8 @@
       setLoginError(null);
       if (!rawU || !p) { setLoginError("Your username or password is incorrect."); return; }
       if (!staffAccounts.length) await loadStaffAccounts();
-      const teacherMatch = staffAccounts.find((a) => a.role === "TEACHER" && String(a.username).toLowerCase() === u);
+      const teacherMatch = staffAccounts.find((a) => a.role === "TEACHER" && String(a.username).trim() === rawU);
+
       if (teacherMatch) {
         if (p !== String(teacherMatch.password).trim()) { setLoginError("Your username or password is incorrect."); return; }
         if (isAccountBlocked(teacherMatch.username)) { setLoginError("Your account has been blocked by Admin."); return; }
@@ -1671,7 +1715,10 @@
       toggleAdminDrawer(false);
       await Promise.all([loadBlockedUsers(), loadStaffAccounts()]);
       renderAdminBlockAccessList();
-      renderAdminStaffCredsList();
+            if (staffAccounts.length > 0) {
+        renderAdminStaffCredsList();
+      }
+
       setRangeDefaults();
     }
 
