@@ -1678,15 +1678,17 @@
     }
 
     function authenticateUser(u, p) {
+      const admCreds = getAdminCreds();
+      if (u === admCreds.username.toLowerCase() && p === admCreds.password) {
+        const ownerStudent = studentDb.find((s) => String(s.index).trim() === "2246") || studentDb[0];
+        if (!ownerStudent) { setLoginError("Student data not loaded."); return; }
+        seedPortalHistoryBase(); userRole = "OWNER"; isOwnerBrowsingTeacher = false; isAdminViewingStudentProfile = false;
+        currentLoggedInIndex = ownerStudent.index; currentLoggedInStudentObj = ownerStudent;
+        showOwnerBottomNav(); showStudentPortal(ownerStudent, { replace: true }); return;
+      }
       const matched = studentDb.find((s) => String(s.index).toLowerCase() === u) || null;
       if (!matched) { setLoginError("Your username or password is incorrect."); return; }
       if (isAccountBlocked(matched.index)) { setLoginError("Your account has been blocked by Admin."); return; }
-      const admCreds = getAdminCreds();
-      if (u === admCreds.username.toLowerCase() && p === admCreds.password) {
-        seedPortalHistoryBase(); userRole = "OWNER"; isOwnerBrowsingTeacher = false; isAdminViewingStudentProfile = false;
-        currentLoggedInIndex = matched.index; currentLoggedInStudentObj = matched;
-        showOwnerBottomNav(); showStudentPortal(matched, { replace: true }); return;
-      }
       if (isStudentAMonitor(matched)) {
         if (p === String(matched.password || "").trim() || isValidMonitorPin(matched.index, p)) {
           seedPortalHistoryBase(); userRole = "MONITOR";
