@@ -369,7 +369,8 @@
       background: rgba(6, 2, 16, 0.36);
       backdrop-filter: blur(7px);
       -webkit-backdrop-filter: blur(7px);
-      pointer-events: none;
+      pointer-events: auto;
+      cursor: pointer;
       opacity: 0;
       transition: opacity 0.25s ease;
     }
@@ -452,7 +453,408 @@
       height: 26px;
       filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.45));
     }
-  </style>
+
+    /* Custom Dark Purple/Gold Picker (Replaces white native Android select popup) */
+    .custom-picker-trigger {
+      width: 100%; padding: 11px 12px; border: 1.5px solid var(--glass-border-soft);
+      border-radius: 12px; font-size: 13px; font-weight: 700; color: #ffffff;
+      background: rgba(14, 6, 30, 0.78); cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between;
+      text-align: left; outline: none;
+    }
+    .custom-picker-trigger:active { border-color: var(--gold); background: rgba(245, 184, 46, 0.14); }
+    .custom-picker-trigger .cp-arrow { color: #fde68a; font-size: 11px; margin-left: 8px; flex-shrink: 0; }
+    .custom-picker-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+    .custom-picker-opt {
+      width: 100%; padding: 13px 14px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06); border: 1.5px solid rgba(255, 255, 255, 0.14);
+      color: #f8fafc; font-size: 13.5px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between;
+      text-align: left; transition: all 0.15s ease;
+    }
+    .custom-picker-opt:active { transform: scale(0.98); }
+    .custom-picker-opt.selected {
+      background: rgba(245, 184, 46, 0.18); border-color: #f5b82e; color: #fde68a;
+    }
+    .cp-radio {
+      width: 18px; height: 18px; border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .custom-picker-opt.selected .cp-radio { border-color: #f5b82e; }
+    .custom-picker-opt.selected .cp-radio::after {
+      content: ""; width: 9px; height: 9px; border-radius: 50%; background: #f5b82e;
+    }
+    .dm-hub-btn {
+      width: 100%; padding: 14px 14px; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06); border: 1.5px solid rgba(245, 184, 46, 0.34);
+      color: #ffffff; font-size: 12.5px; font-weight: 800; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 10px; text-align: left;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .dm-hub-btn:active { background: rgba(245, 184, 46, 0.16); border-color: #f5b82e; }
+    .dm-hub-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .dm-hub-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: rgba(245, 184, 46, 0.16); border: 1px solid rgba(245, 184, 46, 0.42);
+      color: #fde68a; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .dm-hub-arrow { color: #fde68a; font-size: 14px; font-weight: 800; flex-shrink: 0; }
+  
+    /* === PRAYER TIMES CARD (ADHAN / IQAMAH) === */
+    .pt-card {
+      background: linear-gradient(145deg, rgba(27, 13, 56, 0.94), rgba(18, 7, 38, 0.96));
+      border: 1.5px solid #f5b82e;
+      border-radius: 16px;
+      padding: 10px 10px 8px;
+      margin: 10px 0 10px;
+      box-shadow: 0 6px 20px rgba(245, 184, 46, 0.14);
+      cursor: pointer;
+      user-select: none;
+      position: relative;
+      transition: transform 0.15s ease;
+    }
+    .pt-card:active { transform: scale(0.988); }
+    .pt-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      padding: 0 2px;
+      gap: 6px;
+    }
+    .pt-title-wrap { display: flex; align-items: center; gap: 5px; }
+    .pt-moon { font-size: 15px; color: #f5b82e; line-height: 1; }
+    .pt-mode-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: #f5b82e;
+      transition: color 0.35s ease;
+    }
+    .pt-mode-title.iqamah-mode { color: #34d399; }
+    .pt-date-badge {
+      background: rgba(245, 184, 46, 0.15);
+      border: 1px solid rgba(245, 184, 46, 0.5);
+      color: #fde68a;
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-size: 9.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .pt-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px;
+      text-align: center;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .pt-grid.fade-out { opacity: 0; transform: translateY(-4px); }
+    .pt-grid.fade-in { opacity: 1; transform: translateY(0); }
+    .pt-col {
+      padding: 3px 1px;
+      border-right: 1px solid rgba(255, 255, 255, 0.09);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+    .pt-col:last-child { border-right: none; }
+    .pt-ar {
+      font-family: 'Amiri', 'Traditional Arabic', serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fde68a;
+      line-height: 1.25;
+    }
+    .pt-time {
+      font-size: 10px;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      letter-spacing: -0.2px;
+    }
+    .pt-time.iqamah-text { color: #34d399; }
+    .pt-time.jummah-ar {
+      font-family: 'Amiri', 'Traditional Arabic', serif;
+      font-size: 14px;
+      color: #34d399;
+      font-weight: 700;
+    }
+    .pt-dots {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      margin-top: 6px;
+    }
+    .pt-dot {
+      width: 14px;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      transition: background 0.3s ease, width 0.3s ease;
+    }
+    .pt-dot.active-adhan { background: #f5b82e; width: 22px; }
+    .pt-dot.active-iqamah { background: #34d399; width: 22px; }
+    /* Admin Prayer Edit Rows */
+    .pt-admin-row {
+      background: rgba(15, 23, 42, 0.68);
+      border: 1px solid rgba(245, 184, 46, 0.32);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .pt-admin-row-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fde68a;
+    }
+    .pt-admin-row-head .ar {
+      font-family: 'Amiri', 'Traditional Arabic', serif;
+      font-size: 17px;
+      color: #f5b82e;
+    }
+    .pt-time-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .pt-input-grp label {
+      display: block;
+      font-size: 10px;
+      color: #cbd5e1;
+      margin-bottom: 3px;
+      font-weight: 700;
+    }
+    .pt-input-grp input[type="time"] {
+      width: 100%;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(245, 184, 46, 0.45);
+      background: #1a0c36;
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 700;
+      outline: none;
+    }
+    .pt-input-grp input[type="time"]::-webkit-calendar-picker-indicator { filter: invert(1); }
+    .dm-full-screen {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-height: calc(100vh - 54px);
+      border-radius: 0 !important;
+      border: none !important;
+      margin: 0 !important;
+      padding: 16px 14px 32px 14px !important;
+      box-shadow: none !important;
+      background: linear-gradient(160deg, rgba(46, 16, 101, 0.88) 0%, rgba(24, 9, 54, 0.94) 55%, rgba(68, 28, 128, 0.86) 100%) !important;
+      backdrop-filter: blur(18px) saturate(140%) !important;
+      -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+      color: #ffffff;
+      position: relative;
+      z-index: 5;
+    }
+    .dm-full-screen label { font-weight: 800; color: #fde68a; display: block; margin-bottom: 5px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .dm-full-screen input[type="text"], .dm-full-screen input[type="password"], .dm-full-screen input[type="date"], .dm-full-screen select {
+      width: 100%; padding: 11px 12px; border: 1.5px solid var(--glass-border-soft); border-radius: 12px; font-size: 13px; font-weight: 600; color: #ffffff; outline: none; background: rgba(14, 6, 30, 0.72);
+    }
+    .dm-full-screen input[type="date"] { color-scheme: dark; }
+    .pt-past-tag {
+      font-size: 8.5px;
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: lowercase;
+      letter-spacing: 0.3px;
+      line-height: 1.1;
+      margin-top: 1px;
+    }
+
+
+  
+.pt-time-trigger {
+  width: 100%; padding: 10px; border-radius: 10px;
+  border: 1px solid rgba(245, 184, 46, 0.45); background: #1a0c36;
+  color: #fff; font-size: 12.5px; font-weight: 700;
+  display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+}
+.niis-tp-overlay {
+  position: fixed; inset: 0; background: rgba(6, 2, 14, 0.78);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  display: none; align-items: center; justify-content: center; z-index: 260000; padding: 16px;
+}
+.niis-tp-overlay.active { display: flex; }
+.niis-tp-modal {
+  width: 100%; max-width: 330px; background: #1b0d35;
+  border: 1.5px solid rgba(245, 184, 46, 0.55); border-radius: 20px; overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72);
+}
+.niis-tp-header {
+  background: linear-gradient(135deg, #2a1254, #180a30);
+  border-bottom: 1px solid rgba(245, 184, 46, 0.25); padding: 14px 18px; text-align: center;
+}
+.niis-tp-title { font-size: 11px; color: #f5b82e; letter-spacing: 1px; font-weight: 800; margin-bottom: 4px; text-transform: uppercase; }
+.niis-tp-preview { font-size: 28px; font-weight: 800; color: #fff; letter-spacing: 2px; }
+.niis-tp-mode-toggle { display: flex; gap: 8px; padding: 12px 16px 4px; }
+.niis-tp-mode-btn {
+  flex: 1; padding: 7px 10px; border-radius: 8px; border: 1px solid rgba(245, 184, 46, 0.35);
+  background: rgba(255,255,255,0.06); color: #cbd5e1; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.niis-tp-mode-btn.active { background: #f5b82e; color: #1a0c36; border-color: #f5b82e; }
+.niis-tp-wheels { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 16px; }
+.niis-tp-wheels { position: relative; }
+.niis-tp-wheels::after {
+  content: "";
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 42px;
+  border-top: 1.5px solid rgba(245, 184, 46, 0.85);
+  border-bottom: 1.5px solid rgba(245, 184, 46, 0.85);
+  background: rgba(245, 184, 46, 0.08);
+  pointer-events: none;
+  z-index: 3;
+}
+.niis-tp-wheel {
+  height: 148px; width: 68px; overflow-y: scroll; scroll-snap-type: y mandatory; scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 12px; background: rgba(10, 4, 22, 0.55); border: 1px solid rgba(245, 184, 46, 0.22);
+}
+.niis-tp-wheel::-webkit-scrollbar { display: none; }
+.niis-tp-wheel-pad { height: 53px; }
+.niis-tp-option {
+  height: 42px; display: flex; align-items: center; justify-content: center;
+  font-size: 18px; font-weight: 700; color: rgba(255,255,255,0.38); scroll-snap-align: center; cursor: pointer;
+}
+.niis-tp-option.selected { color: #fde68a; font-size: 21px; background: transparent; }
+.niis-tp-colon { font-size: 24px; font-weight: 800; color: #f5b82e; }
+.niis-tp-manual { display: none; padding: 22px 16px; align-items: center; justify-content: center; gap: 10px; }
+.niis-tp-manual input {
+  width: 68px; height: 52px; text-align: center; font-size: 22px; font-weight: 800; color: #fff;
+  background: rgba(10, 4, 22, 0.85); border: 1.5px solid rgba(245, 184, 46, 0.45); border-radius: 12px; outline: none;
+}
+.niis-tp-ampm-btn {
+  height: 52px; padding: 0 14px; border-radius: 12px; border: 1.5px solid rgba(245, 184, 46, 0.45);
+  background: rgba(245, 184, 46, 0.15); color: #f5b82e; font-weight: 800; font-size: 15px; cursor: pointer;
+}
+.niis-tp-actions { display: flex; gap: 8px; padding: 12px 16px 16px; border-top: 1px solid rgba(255,255,255,0.08); }
+.niis-tp-actions button { flex: 1; padding: 10px; border-radius: 10px; font-weight: 800; font-size: 12px; cursor: pointer; border: none; }
+.btn-tp-clear { background: rgba(239,68,68,0.2); color: #fca5a5; }
+.btn-tp-cancel { background: rgba(255,255,255,0.12); color: #e2e8f0; }
+.btn-tp-set { background: linear-gradient(135deg, #f5b82e, #d97706); color: #1a0c36; }
+
+
+/* Data Management pages: same card look as Student Name List */
+.dm-full-screen {
+  width: 95% !important; max-width: 405px !important; min-height: 0 !important;
+  margin: 0 auto 12px auto !important; padding: 20px 14px !important;
+  border-radius: 24px !important; border: 1.5px solid var(--glass-border-purple) !important;
+  background: var(--glass-surface) !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  box-shadow: 0 18px 40px rgba(0,0,0,0.48) !important;
+}
+/* Time wheel: only the centre row is highlighted */
+.niis-tp-option, .niis-tp-option.selected { background: transparent !important; border: none !important; user-select: none; }
+.niis-tp-wheels::after { background: rgba(245,184,46,0.16); }
+/* Hostel picker tick */
+.hostel-list .custom-picker-opt.selected .cp-radio { background: #f5b82e; }
+.hostel-list .custom-picker-opt.selected .cp-radio::after { content: "\2713"; width: auto; height: auto; background: none; color: #1a0c36; font-size: 12px; font-weight: 900; line-height: 1; }
+
+/* Delete / block buttons: glass */
+.btn-danger, .btn-mini-del, .btn-glass-del, .btn-tp-clear {
+  background: linear-gradient(145deg, rgba(255,255,255,0.16), rgba(167,139,250,0.16)) !important;
+  border: 1px solid rgba(255,255,255,0.38) !important; color: #fecdd3 !important;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 6px 16px rgba(0,0,0,0.28);
+}
+/* Popup OK: portal gold */
+#modal-alert .modal-btn-ok {
+  background: linear-gradient(135deg, #ffd15c 0%, #f5b82e 50%, #c9820a 100%) !important;
+  color: #090414 !important; border: 1px solid rgba(255,245,200,0.7) !important;
+  border-radius: 12px !important; box-shadow: 0 8px 18px rgba(0,0,0,0.3);
+}
+/* Dashboard prayer card: purple glass border */
+.pt-card {
+  border: 1.5px solid transparent !important;
+  background: linear-gradient(145deg, rgba(27,13,56,0.94), rgba(18,7,38,0.96)) padding-box,
+              linear-gradient(145deg, rgba(221,214,254,0.9), rgba(139,92,246,0.6) 35%, rgba(167,139,250,0.85) 70%, rgba(196,181,253,0.75)) border-box !important;
+  box-shadow: 0 8px 22px rgba(139,92,246,0.28) !important;
+}
+/* Time picker */
+.niis-tp-modal {
+  background: linear-gradient(160deg, rgba(58,26,112,0.94), rgba(24,9,54,0.96)) !important;
+  border: 1.5px solid rgba(196,181,253,0.55) !important; border-radius: 26px !important;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.7), 0 0 30px rgba(139,92,246,0.35), inset 0 1px 0 rgba(255,255,255,0.22) !important;
+}
+.niis-tp-header { background: rgba(255,255,255,0.06) !important; }
+.niis-tp-wheels::after { display: none !important; }
+.niis-tp-wheel {
+  border: 1px solid rgba(196,181,253,0.3) !important; border-radius: 16px !important;
+  background: linear-gradient(180deg, transparent 52px, rgba(245,184,46,0.9) 52px 53.5px, rgba(245,184,46,0.2) 53.5px 92.5px, rgba(245,184,46,0.9) 92.5px 94px, transparent 94px), rgba(255,255,255,0.05) !important;
+}
+
+/* Smooth: the calendar fades without moving or changing height, and never disturbs the cards */
+.pt-card { contain: layout; }
+.pt-grid { transition: opacity 0.35s ease !important; will-change: opacity; }
+.pt-grid.fade-out, .pt-grid.fade-in { transform: none !important; }
+.pt-grid .pt-time { height: 18px; line-height: 18px; }
+.att-stats-wrap .stat-card { will-change: transform; backface-visibility: hidden; }
+
+/* Premium status popups */
+#modal-success .saved-white-card, #modal-action-status .action-sharp-card {
+  --tone: #34d399; --tone-deep: #059669;
+  background: linear-gradient(165deg, #2b1558 0%, #170a33 60%, #10061f 100%) !important;
+  border: 1.5px solid var(--tone) !important; border-radius: 26px !important;
+  max-width: 270px; padding: 26px 22px 20px;
+  box-shadow: 0 26px 60px rgba(0,0,0,0.7), 0 0 34px color-mix(in srgb, var(--tone) 35%, transparent), inset 0 1px 0 rgba(255,255,255,0.18) !important;
+  animation: niisCardIn 0.22s ease-out;
+}
+#modal-action-status .action-sharp-card.is-delete-red { --tone: #f87171; --tone-deep: #b91c1c; }
+#modal-action-status .action-sharp-card.is-restore { --tone: #60a5fa; --tone-deep: #2563eb; }
+@keyframes niisCardIn { from { transform: scale(0.88); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+#modal-success .saved-ring-circle, #modal-success .saved-ring-arrow, #modal-success .saved-check-path,
+#modal-action-status .saved-ring-circle, #modal-action-status .saved-ring-arrow, #modal-action-status .saved-check-path { stroke: var(--tone) !important; stroke-width: 4.4 !important; }
+#modal-success .saved-check-path, #modal-action-status .saved-check-path { stroke-width: 3.4 !important; }
+#modal-success .saved-ring-wrap, #modal-action-status .saved-ring-wrap { border-radius: 50%; background: color-mix(in srgb, var(--tone) 12%, transparent); margin-bottom: 14px; }
+.modal-overlay.is-animating .saved-ring-svg { animation: niisSpin 0.55s cubic-bezier(0.2,0.8,0.2,1); }
+@keyframes niisSpin { from { transform: rotate(-360deg); } to { transform: rotate(0); } }
+.modal-overlay.is-animating .saved-ring-circle { animation-duration: 0.45s !important; }
+.modal-overlay.is-animating .saved-ring-arrow { animation-duration: 0.45s !important; }
+.modal-overlay.is-animating .saved-check-path { animation-duration: 0.25s !important; animation-delay: 0.35s !important; }
+#modal-success .saved-white-text, #modal-action-status .saved-white-text { color: #ffffff !important; font-size: 17px; letter-spacing: 3px; margin-bottom: 16px; }
+.saved-ok-btn, .action-short-ok-btn {
+  width: 100% !important; padding: 12px 0 !important; border-radius: 14px !important; cursor: pointer;
+  background: linear-gradient(135deg, var(--tone), var(--tone-deep)) !important; color: #ffffff !important;
+  border: 1px solid rgba(255,255,255,0.35) !important; font-size: 13px; font-weight: 800; letter-spacing: 2px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 8px 18px rgba(0,0,0,0.4) !important;
+}
+/* Delete: paper drops into the bin, lid closes */
+.niis-bin { display: none; width: 66px; height: 66px; overflow: visible; fill: none; stroke: var(--tone); stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+.is-delete-red .saved-ring-svg, .is-delete-red .saved-check-svg { display: none; }
+.is-delete-red .niis-bin { display: block; }
+.niis-bin .bin-body { fill: #231042; }
+.niis-bin .bin-lid { transform-origin: 18px 26px; }
+.niis-bin .bin-paper { opacity: 0; stroke: #ffffff; stroke-width: 2.6; fill: rgba(255,255,255,0.14); transform-origin: 40px 10px; }
+.modal-overlay.is-animating .bin-paper { animation: niisDrop 0.6s ease-in forwards; }
+.modal-overlay.is-animating .bin-lid { animation: niisLid 0.95s ease-in-out; }
+@keyframes niisDrop { 0% { opacity: 1; transform: translateY(-12px) rotate(-12deg); } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(36px) rotate(8deg) scale(0.6); } }
+@keyframes niisLid { 0% { transform: rotate(0); } 15%, 62% { transform: rotate(-42deg); } 80% { transform: rotate(4deg); } 100% { transform: rotate(0); } }
+/* DELETE confirmation: dark red */
+#modal-safe-delete .modal-card { background: linear-gradient(165deg, #5c0f18 0%, #35070f 60%, #220409 100%) !important; border: 1.5px solid #ef4444 !important; box-shadow: 0 24px 60px rgba(0,0,0,0.75), 0 0 30px rgba(239,68,68,0.35) !important; }
+#modal-safe-delete #safe-del-input { background: #1c0307 !important; }
+#modal-safe-delete .btn-danger { background: linear-gradient(135deg, #dc2626, #7f1d1d) !important; color: #ffffff !important; }
+/* Every button shows that it was pressed */
+button.niis-press { animation: niisPress 0.26s ease; }
+@keyframes niisPress { 0% { transform: scale(1); filter: brightness(1); } 40% { transform: scale(0.93); filter: brightness(1.4); } 100% { transform: scale(1); filter: brightness(1); } }
+</style>
 </head>
 <body>
   <!-- Splash Screen: Instant Black Background -->
@@ -579,8 +981,25 @@
           <input type="file" id="inp-file" accept="image/*" style="display:none;" onchange="handlePhotoChange(event)">
         </div>
 
+        
+        <!-- PRAYER & IQAMAH TIMES CARD -->
+        <div class="pt-card" id="niis-prayer-card" onclick="niisTogglePrayerModeManual(event)">
+          <div class="pt-header">
+            <div class="pt-title-wrap">
+              <span class="pt-moon">☪</span>
+              <span class="pt-mode-title" id="pt-mode-title">ADHAN TIME</span>
+            </div>
+            <div class="pt-date-badge" id="pt-live-date">Loading...</div>
+          </div>
+          <div class="pt-grid fade-in" id="pt-grid"></div>
+          <div class="pt-dots">
+            <span class="pt-dot active-adhan" id="pt-dot-adhan"></span>
+            <span class="pt-dot" id="pt-dot-iqamah"></span>
+          </div>
+        </div>
+
         <div class="att-stats-wrap">
-          <div class="stat-card" id="scard-ALL" style="border-bottom: 3.5px solid #10b981;" onclick="toggleStatCardFilter('ALL', this, event)">
+          <div class="stat-card" id="scard-ALL" style="border: 1px solid rgba(253,224,138,0.45); border-bottom: 3.5px solid rgba(250,204,85,0.78); box-shadow: inset 0 -1px 0 rgba(255,243,196,0.55), 0 8px 20px rgba(245,184,46,0.2);" onclick="toggleStatCardFilter('ALL', this, event)">
             <div class="stat-card-header">
               <div class="stat-icon" style="background:rgba(16, 185, 129, 0.22); color:#6ee7b7;">
                 <svg class="stat-svg" viewBox="0 0 24 24"><path d="M3 3v18h18"></path><path d="M18 17V9"></path><path d="M13 17V5"></path><path d="M8 17v-3"></path></svg>
@@ -773,92 +1192,152 @@
       <!-- ADMIN: STUDENT USERNAME & PASSWORD -->
       <div id="v-admin-student-creds" class="card" style="display:none;">
         <h3 style="color:#fde68a; text-align:center; font-weight:800; margin-bottom:6px; font-size:14.5px;">STUDENT USERNAME & PASSWORD</h3>
-        <p style="font-size:11px; color:#e2e8f0; text-align:center; margin-bottom:12px;">Index Username & Supabase Password for each student</p>
+        <p style="font-size:11px; color:#e2e8f0; text-align:center; margin-bottom:10px;">Index Username & Supabase Password for each student</p>
+        <input type="text" id="adm-creds-search" placeholder="Search name or index..." oninput="renderAdminStudentCredsList()" style="margin-bottom:10px; padding:9px 10px; font-size:12px;">
         <div id="box-admin-student-creds"></div>
         <button class="btn-back" type="button" onclick="goBackScreen()">BACK</button>
       </div>
 
-      <!-- ADMIN: DATA MANAGEMENT -->
-      <div id="v-admin-data-mgr" class="card" style="display:none;">
+      <!-- ADMIN: DATA MANAGEMENT HUB (HEADINGS ONLY) -->
+      <div id="v-admin-data-mgr" class="dm-full-screen" style="display:none;">
         <h3 style="color:#fde68a; text-align:center; font-weight:800; margin-bottom:6px; font-size:14.5px;">DATA MANAGEMENT</h3>
-        <p style="font-size:10.5px; color:#cbd5e1; text-align:center; margin-bottom:12px;">Edit attendance, manage students, teachers & monitors, or delete safely</p>
+        <p style="font-size:10.5px; color:#cbd5e1; text-align:center; margin-bottom:14px;">Select a section to open in full screen</p>
 
-        <div class="admin-section-box">
-          <div class="admin-section-title">
-            <svg class="ico-sm" viewBox="0 0 24 24"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+        <button type="button" class="dm-hub-btn" onclick="openDmSubView('v-dm-edit-records')">
+          <div class="dm-hub-left">
+            <div class="dm-hub-icon"><svg class="ico-sm" viewBox="0 0 24 24"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg></div>
             <span>1. Edit Date Records</span>
           </div>
-          <div class="form-group" style="margin-bottom:8px;">
-            <label style="font-size:9.5px;">SELECT DATE</label>
-            <div class="date-row-flex">
-              <input type="date" id="adm-edit-date" style="padding:8px; font-size:12px;">
-              <button type="button" class="btn-mini-edit" style="padding:9px 12px;" onclick="adminLoadDateForEdit()">LOAD</button>
-            </div>
-          </div>
-          <input type="text" id="adm-date-search" placeholder="Search student name or index..." oninput="renderAdminDateStudentList()" style="display:none; margin-bottom:8px; padding:9px 10px; font-size:12px;">
-          <div id="adm-date-records-box" style="max-height:295px; overflow-y:auto;">
-            <p style="font-size:11px; color:#cbd5e1; text-align:center;">Select a date and tap LOAD.</p>
-          </div>
-        </div>
+          <span class="dm-hub-arrow">➔</span>
+        </button>
 
-        <div class="admin-section-box">
-          <div class="admin-section-title">
-            <svg class="ico-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+        <button type="button" class="dm-hub-btn" onclick="openDmSubView('v-dm-delete-range')">
+          <div class="dm-hub-left">
+            <div class="dm-hub-icon"><svg class="ico-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></div>
             <span>2. Delete Data by Date Range</span>
           </div>
-          <div style="display:flex; gap:6px; margin-bottom:8px;">
-            <div style="flex:1;"><label style="font-size:9.5px;">START DATE</label><input type="date" id="adm-range-start" style="padding:8px 6px; font-size:11.5px;"></div>
-            <div style="flex:1;"><label style="font-size:9.5px;">END DATE</label><input type="date" id="adm-range-end" style="padding:8px 6px; font-size:11.5px;"></div>
-          </div>
-          <label style="font-size:9.5px;">SELECT PRAYERS TO DELETE</label>
-          <div class="pray-chips">
-            <label class="pray-chip all"><input type="checkbox" id="rng-all" onchange="toggleRangeAll(this.checked)"><span>ALL</span></label><label class="pray-chip"><input type="checkbox" class="rng-p" value="Fajr" onchange="syncRangeAll()"><span>Fajr</span></label><label class="pray-chip"><input type="checkbox" class="rng-p" value="Dhuhr" onchange="syncRangeAll()"><span>Dhuhr</span></label><label class="pray-chip"><input type="checkbox" class="rng-p" value="Asr" onchange="syncRangeAll()"><span>Asr</span></label><label class="pray-chip"><input type="checkbox" class="rng-p" value="Maghrib" onchange="syncRangeAll()"><span>Maghrib</span></label><label class="pray-chip"><input type="checkbox" class="rng-p" value="Isha" onchange="syncRangeAll()"><span>Isha</span></label>
-          </div>
-          <button type="button" class="btn-danger" onclick="adminMoveRangeToRecycleBin()">
-            <svg class="ico-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
-            <span>Move Range Data to Recycle Bin</span>
-          </button>
-        </div>
+          <span class="dm-hub-arrow">➔</span>
+        </button>
 
-        <div class="admin-section-box">
-          <div class="admin-section-title">
-            <svg class="ico-sm" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+        <button type="button" class="dm-hub-btn" onclick="openDmSubView('v-dm-students')">
+          <div class="dm-hub-left">
+            <div class="dm-hub-icon"><svg class="ico-sm" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></div>
             <span>3. Edit / Delete Students</span>
           </div>
-          <input type="text" id="adm-search-student" placeholder="Search name or index..." oninput="renderAdminManageStudents()" style="margin-bottom:8px; padding:9px 10px; font-size:12px;">
-          <div id="adm-manage-students-box" style="max-height:280px; overflow-y:auto;"></div>
-        </div>
+          <span class="dm-hub-arrow">➔</span>
+        </button>
 
-        <div class="admin-section-box">
-          <div class="admin-section-title">
-            <svg class="ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>
-            <span>4. Block / Unblock Access (Teachers & Monitors)</span>
+        <button type="button" class="dm-hub-btn" onclick="openDmSubView('v-dm-block-access')">
+          <div class="dm-hub-left">
+            <div class="dm-hub-icon"><svg class="ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg></div>
+            <span>4. Block / Unblock Access</span>
           </div>
-          <p style="font-size:10px; color:#cbd5e1; margin-bottom:8px;">Blocked users cannot log in with their username & password.</p>
-          <div id="adm-block-access-box" style="max-height:280px; overflow-y:auto;"></div>
-        </div>
+          <span class="dm-hub-arrow">➔</span>
+        </button>
 
-        <div class="admin-section-box">
-          <div class="admin-section-title">
-            <svg class="ico-sm" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-            <span>5. Teachers & Monitors Login (Username / Password)</span>
+        <button type="button" class="dm-hub-btn" onclick="openDmSubView('v-dm-staff-creds')">
+          <div class="dm-hub-left">
+            <div class="dm-hub-icon"><svg class="ico-sm" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></div>
+            <span>5. Teachers & Monitors Login</span>
           </div>
-          <p style="font-size:10px; color:#cbd5e1; margin-bottom:8px;">Update staff login credentials directly in Supabase.</p>
-          <div id="adm-staff-creds-box" style="max-height:290px; overflow-y:auto;"></div>
-        </div>
+          <span class="dm-hub-arrow">➔</span>
+        </button>
 
-        <button type="button" class="btn-login" style="background:rgba(30,41,59,0.92); color:#fde68a; border-color:rgba(245,184,46,0.5);" onclick="openRecycleBinView()">
-          <svg class="ico-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
-          <span>Open Recycle Bin (<span id="recycle-count-badge">0</span>)</span>
+        <button type="button" class="dm-hub-btn" onclick="openDmPrayerTimesView()">
+          <div class="dm-hub-left">
+            <div class="dm-hub-icon"><svg class="ico-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></div>
+            <span>6. Adhan &amp; Iqamah Time</span>
+          </div>
+          <span class="dm-hub-arrow">➔</span>
+        </button>
+
+        <button type="button" class="dm-hub-btn" onclick="openRecycleBinView()">
+          <div class="dm-hub-left">
+            <div class="dm-hub-icon"><svg class="ico-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg></div>
+            <span>7. Recycle Bin (<span id="recycle-count-badge">0</span>)</span>
+          </div>
+          <span class="dm-hub-arrow">➔</span>
         </button>
         <button class="btn-back" type="button" onclick="goBackScreen()">BACK</button>
       </div>
 
+      <!-- DM SUB-VIEW 6: PRAYER TIMES (ADHAN / IQAMAH) -->
+      <div id="v-dm-prayer-times" class="dm-full-screen" style="display:none;">
+        <h3 style="color:#fde68a; text-align:center; font-weight:800; margin-bottom:6px; font-size:14.5px;">ADHAN &amp; IQAMAH TIME</h3>
+        
+        <div id="pt-admin-inputs"></div>
+        <div id="pt-admin-feedback" style="display:none; font-size:11.5px; font-weight:700; text-align:center; padding:8px; border-radius:8px; margin-bottom:8px;"></div>
+        
+        <button type="button" class="btn-danger" id="btn-toggle-calendar-block" style="margin-top:10px;" onclick="niisToggleCalendarBlock()">
+          <span id="lbl-toggle-calendar-block">🚫 BLOCK CALENDAR ON DASHBOARD</span>
+        </button>
+        <button class="btn-back" type="button" onclick="goBackScreen()">BACK</button>
+      </div>
+
+      <!-- DM SUB-VIEW 1: EDIT DATE RECORDS -->
+      <div id="v-dm-edit-records" class="dm-full-screen" style="display:none;">
+        <h3 style="color:#fde68a; text-align:center; font-weight:800; margin-bottom:10px; font-size:14.5px;">EDIT DATE RECORDS</h3>
+        <div class="form-group" style="margin-bottom:8px;">
+          <label style="font-size:9.5px;">SELECT DATE</label>
+          <div class="date-row-flex">
+            <input type="date" id="adm-edit-date" style="padding:8px; font-size:12px;">
+            <button type="button" class="btn-mini-edit" style="padding:9px 12px;" onclick="adminLoadDateForEdit()">LOAD</button>
+          </div>
+        </div>
+        <input type="text" id="adm-date-search" placeholder="Search student name or index..." oninput="renderAdminDateStudentList()" style="display:none; margin-bottom:8px; padding:9px 10px; font-size:12px;">
+        <div id="adm-date-records-box" style="overflow:visible;">
+          <p style="font-size:11px; color:#cbd5e1; text-align:center;">Select a date and tap LOAD.</p>
+        </div>
+        <button class="btn-back" type="button" onclick="goBackScreen()">BACK</button>
+      </div>
+
+      <!-- DM SUB-VIEW 2: DELETE DATA BY DATE RANGE -->
+      <div id="v-dm-delete-range" class="dm-full-screen" style="display:none;">
+        <h3 style="color:#fde68a; text-align:center; font-weight:800; margin-bottom:12px; font-size:14.5px;">DELETE DATA BY DATE RANGE</h3>
+        <div style="display:flex; gap:6px; margin-bottom:10px;">
+          <div style="flex:1;"><label style="font-size:9.5px;">START DATE</label><input type="date" id="adm-range-start" style="padding:8px 6px; font-size:11.5px;"></div>
+          <div style="flex:1;"><label style="font-size:9.5px;">END DATE</label><input type="date" id="adm-range-end" style="padding:8px 6px; font-size:11.5px;"></div>
+        </div>
+        <label style="font-size:9.5px;">SELECT PRAYERS TO DELETE</label>
+        <div class="pray-chips">
+          <label class="pray-chip all"><input type="checkbox" id="rng-all" onchange="toggleRangeAll(this.checked)"><span>ALL</span></label><label class="pray-chip"><input type="checkbox" class="rng-p" value="Fajr" onchange="syncRangeAll()"><span>Fajr</span></label><label class="pray-chip"><input type="checkbox" class="rng-p" value="Dhuhr" onchange="syncRangeAll()"><span>Dhuhr</span></label><label class="pray-chip"><input type="checkbox" class="rng-p" value="Asr" onchange="syncRangeAll()"><span>Asr</span></label><label class="pray-chip"><input type="checkbox" class="rng-p" value="Maghrib" onchange="syncRangeAll()"><span>Maghrib</span></label><label class="pray-chip"><input type="checkbox" class="rng-p" value="Isha" onchange="syncRangeAll()"><span>Isha</span></label>
+        </div>
+        <button type="button" class="btn-danger" style="margin-top:10px;" onclick="adminMoveRangeToRecycleBin()">
+          <svg class="ico-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg>
+          <span>Move Range Data to Recycle Bin</span>
+        </button>
+        <button class="btn-back" type="button" onclick="goBackScreen()">BACK</button>
+      </div>
+
+      <!-- DM SUB-VIEW 3: EDIT / DELETE STUDENTS -->
+      <div id="v-dm-students" class="dm-full-screen" style="display:none;">
+        <h3 style="color:#fde68a; text-align:center; font-weight:800; margin-bottom:10px; font-size:14.5px;">EDIT / DELETE STUDENTS</h3>
+        <input type="text" id="adm-search-student" placeholder="Search name or index..." oninput="renderAdminManageStudents()" style="margin-bottom:10px; padding:9px 10px; font-size:12px;">
+        <div id="adm-manage-students-box" style="overflow:visible;"></div>
+        <button class="btn-back" type="button" onclick="goBackScreen()">BACK</button>
+      </div>
+
+      <!-- DM SUB-VIEW 4: BLOCK / UNBLOCK ACCESS -->
+      <div id="v-dm-block-access" class="dm-full-screen" style="display:none;">
+        <h3 style="color:#fde68a; text-align:center; font-weight:800; margin-bottom:6px; font-size:14.5px;">BLOCK / UNBLOCK ACCESS</h3>
+        <p style="font-size:10.5px; color:#cbd5e1; text-align:center; margin-bottom:12px;">Blocked users cannot log in with their username & password.</p>
+        <div id="adm-block-access-box" style="overflow:visible;"></div>
+        <button class="btn-back" type="button" onclick="goBackScreen()">BACK</button>
+      </div>
+
+      <!-- DM SUB-VIEW 5: TEACHERS & MONITORS LOGIN -->
+      <div id="v-dm-staff-creds" class="dm-full-screen" style="display:none;">
+        <h3 style="color:#fde68a; text-align:center; font-weight:800; margin-bottom:6px; font-size:14.5px;">TEACHERS & MONITORS LOGIN</h3>
+        <p style="font-size:10.5px; color:#cbd5e1; text-align:center; margin-bottom:12px;">Update staff login credentials directly in Supabase.</p>
+        <div id="adm-staff-creds-box" style="overflow:visible;"></div>
+        <button class="btn-back" type="button" onclick="goBackScreen()">BACK</button>
+      </div>
+
       <!-- ADMIN: RECYCLE BIN -->
-      <div id="v-admin-recycle" class="card" style="display:none;">
+      <div id="v-admin-recycle" class="dm-full-screen" style="display:none;">
         <h3 style="color:#fde68a; text-align:center; font-weight:800; margin-bottom:6px; font-size:14.5px;">RECYCLE BIN</h3>
         <p style="font-size:10.5px; color:#cbd5e1; text-align:center; margin-bottom:12px;">Restore deleted items back to Supabase or permanently delete them</p>
-        <div id="box-recycle-bin" style="max-height:420px; overflow-y:auto;"></div>
+        <div id="box-recycle-bin" style="overflow:visible;"></div>
         <button class="btn-back" type="button" onclick="goBackScreen()">BACK</button>
       </div>
     </div>
@@ -934,7 +1413,11 @@
       <div class="form-group" style="margin-bottom:8px;"><label>Index Number</label><input type="text" id="edt-st-index" placeholder="e.g. 2246"></div>
       <div class="form-group" style="margin-bottom:8px;"><label>Full Name (as in DB)</label><input type="text" id="edt-st-name" placeholder="e.g. 2246. S. Rasadh Ahammadh"></div>
       <div class="form-group" style="margin-bottom:8px;"><label>Hostel</label>
-        <select id="edt-st-hostel"><option value="E-HOSTEL">E-HOSTEL</option><option value="F-HOSTEL">F-HOSTEL</option><option value="G-HOSTEL">G-HOSTEL</option><option value="H-HOSTEL">H-HOSTEL</option></select>
+        <input type="hidden" id="edt-st-hostel" value="E-HOSTEL">
+        <button type="button" class="custom-picker-trigger" id="edt-st-hostel-btn" onclick="openHostelPicker()">
+          <span id="edt-st-hostel-lbl">E-HOSTEL</span>
+          <span class="cp-arrow">▾</span>
+        </button>
       </div>
       <div class="form-group" style="margin-bottom:8px;"><label>Monitor</label><input type="text" id="edt-st-monitor" placeholder="Monitor name / index"></div>
       <div class="form-group" style="margin-bottom:10px;"><label>Password</label><input type="text" id="edt-st-pass" placeholder="Student password"></div>
@@ -1014,6 +1497,12 @@
   <div id="modal-action-status" class="modal-overlay">
     <div class="action-sharp-card" id="action-status-card" onclick="event.stopPropagation()">
       <div class="saved-ring-wrap">
+        <svg class="niis-bin" viewBox="0 0 80 80" aria-hidden="true">
+          <path class="bin-paper" d="M32 0h12l6 6v16H32z M37 9h8 M37 15h8"></path>
+          <path class="bin-body" d="M22 31h36l-3 37a5 5 0 0 1-5 4H30a5 5 0 0 1-5-4z"></path>
+          <path d="M33 41v21 M40 41v21 M47 41v21"></path>
+          <g class="bin-lid"><path d="M18 26h44 M33 26v-5h14v5"></path></g>
+        </svg>
         <svg class="saved-ring-svg" viewBox="0 0 86 86">
           <circle class="saved-ring-circle" cx="43" cy="43" r="34"></circle>
           <polyline class="saved-ring-arrow" points="10.75,18.71 19.73,18.21 18.67,27.15"></polyline>
@@ -1032,7 +1521,7 @@
       <h3 style="font-size:14px; font-weight:800; color:#fde68a; margin-bottom:6px;">Profile Photo</h3>
       <p style="font-size:10.5px; color:#cbd5e1; margin-bottom:10px;">Choose action:</p>
       <button class="modal-btn-ok" type="button" style="width:100%; margin-bottom:6px;" onclick="actionUploadNewPhoto()">UPLOAD NEW PHOTO</button>
-      <button type="button" style="width:100%; padding:9px; background:rgba(220, 38, 38, 0.85); color:white; border:1px solid rgba(254, 202, 202, 0.35); border-radius:10px; font-weight:800; cursor:pointer; font-size:11.5px; margin-bottom:6px;" onclick="actionRemovePhoto()">REMOVE PHOTO</button>
+      <button type="button" class="btn-glass-del" style="width:100%; padding:9px; border-radius:10px; font-weight:800; cursor:pointer; font-size:11.5px; margin-bottom:6px;" onclick="actionRemovePhoto()">REMOVE PHOTO</button>
       <button class="modal-btn-cancel" type="button" style="width:100%;" onclick="closePhotoActionModal()">CANCEL</button>
     </div>
   </div>
@@ -1042,8 +1531,17 @@
       <h3 style="font-size:14px; font-weight:800; color:#fde68a; margin-bottom:6px;">Teacher Profile Photo</h3>
       <p style="font-size:10.5px; color:#cbd5e1; margin-bottom:10px;">Choose action:</p>
       <button class="modal-btn-ok" type="button" style="width:100%; margin-bottom:6px;" onclick="actionUploadNewTeacherPhoto()">UPLOAD NEW PHOTO</button>
-      <button type="button" style="width:100%; padding:9px; background:rgba(220, 38, 38, 0.85); color:white; border:1px solid rgba(254, 202, 202, 0.35); border-radius:10px; font-weight:800; cursor:pointer; font-size:11.5px; margin-bottom:6px;" onclick="actionRemoveTeacherPhoto()">REMOVE PHOTO</button>
+      <button type="button" class="btn-glass-del" style="width:100%; padding:9px; border-radius:10px; font-weight:800; cursor:pointer; font-size:11.5px; margin-bottom:6px;" onclick="actionRemoveTeacherPhoto()">REMOVE PHOTO</button>
       <button class="modal-btn-cancel" type="button" style="width:100%;" onclick="document.getElementById('modal-teacher-photo-action').style.display='none'">CANCEL</button>
+    </div>
+  </div>
+
+  <!-- CUSTOM DARK PURPLE/GOLD PICKER MODAL -->
+  <div id="modal-custom-picker" class="modal-overlay" onclick="if(event.target===this) closeCustomPicker()">
+    <div class="modal-card" style="max-width:300px; text-align:left;">
+      <h3 style="font-size:13.5px; font-weight:800; color:#fde68a; margin-bottom:10px; text-align:center;" id="custom-picker-title">SELECT OPTION</h3>
+      <div class="custom-picker-list" id="custom-picker-list"></div>
+      <button class="modal-btn-cancel" type="button" style="width:100%; margin-top:12px;" onclick="closeCustomPicker()">CANCEL</button>
     </div>
   </div>
 
@@ -1108,6 +1606,7 @@
       if (!overlay || !card || !txt) return;
       txt.textContent = labelText || (isDeleteRed ? "DELETED" : "SAVED");
       card.classList.toggle("is-delete-red", Boolean(isDeleteRed));
+      card.classList.toggle("is-restore", labelText === "RESTORED");
       overlay.classList.remove("is-animating");
       overlay.style.display = "flex";
       void overlay.offsetWidth;
@@ -1118,6 +1617,11 @@
       if (!overlay) return;
       overlay.classList.remove("is-animating");
       overlay.style.display = "none";
+    }
+
+    function showSaveFailed(err) {
+      closeActionStatusModal();
+      showCustomAlert("Not Saved", (err && err.message) || "Please check the internet and try again.");
     }
 
     function showToast(msg, isError) {
@@ -1338,17 +1842,30 @@
       }
 
       if (!newUser || !newPass) { showToast("Username and password required", true); return; }
+      document.getElementById("modal-edit-staff").style.display = "none";
+      showAnimatedStatusModal("SAVED", false);
       try {
         const res = await sbClient.from("staff_accounts").update(updateData).eq("username", editingStaffOriginal.username).eq("role", editingStaffOriginal.role);
-
-
         if (res.error) throw res.error;
+
+        if (editingStaffOriginal.role === "MONITOR") {
+          const targetIdx = String(newUser).trim();
+          const stMatch = studentDb.find((s) => String(s.index).trim() === targetIdx) ||
+                          studentDb.find((s) => String(s.index).trim() === String(editingStaffOriginal.username).trim());
+          if (stMatch) {
+            await sbClient.from("students").update({ PASSWORD: newPass }).eq("NAME", stMatch.name);
+            stMatch.password = newPass;
+            try { localStorage.setItem("niis_students_cache", JSON.stringify(studentDb)); } catch (e) {}
+          } else {
+            await sbClient.from("students").update({ PASSWORD: newPass }).ilike("NAME", `${targetIdx}.%`);
+          }
+        }
+
         document.getElementById("modal-edit-staff").style.display = "none";
         await loadStaffAccounts();
         renderAdminStaffCredsList();
         renderAdminBlockAccessList();
-        showAnimatedStatusModal("SAVED", false);
-      } catch (err) { showToast(err.message || "Update failed", true); }
+      } catch (err) { showSaveFailed(err); }
     }
 
     /* ===== BLOCK / UNBLOCK ===== */
@@ -1375,6 +1892,7 @@
       else blockedUsersMap[k] = true;
       renderAdminBlockAccessList();
       renderAdminStudentNameList();
+      showAnimatedStatusModal("SAVED", false);
       await saveBlockedUsers();
     }
 
@@ -1480,7 +1998,7 @@
     function seedPortalHistoryBase() { navHistoryStack = []; try { history.pushState({ portalGuard: true, root: true }, String()); } catch (err) {} }
 
     function clearAdminSearchInputs() {
-      ["adm-list-search", "adm-date-search", "adm-search-student"].forEach((id) => {
+      ["adm-list-search", "adm-creds-search", "adm-date-search", "adm-search-student"].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.value = String();
       });
@@ -1500,8 +2018,10 @@
         pushPortalHistoryBuffer();
       }
       activeViewId = vId;
-      const views = ["v-student", "v-prayers", "v-marking", "v-sir-menu", "v-sir", "v-admin-student-list", "v-admin-student-creds", "v-admin-data-mgr", "v-admin-recycle"];
+      const views = ["v-student", "v-prayers", "v-marking", "v-sir-menu", "v-sir", "v-admin-student-list", "v-admin-student-creds", "v-admin-data-mgr", "v-dm-edit-records", "v-dm-delete-range", "v-dm-students", "v-dm-block-access", "v-dm-staff-creds", "v-dm-prayer-times", "v-admin-recycle"];
       views.forEach((v) => { const el = document.getElementById(v); if (el) el.style.display = (v === vId) ? "block" : "none"; });
+      const isDmView = (vId === "v-admin-data-mgr" || vId.startsWith("v-dm-") || vId === "v-admin-recycle");
+      document.body.classList.toggle("dm-active", isDmView);
       const isOwner = (userRole === "OWNER" && !isOwnerBrowsingTeacher && vId !== "v-login");
       const adminMenuBtn = document.getElementById("btn-admin-menu");
       const topNavBar = document.getElementById("portal-nav-bar");
@@ -1646,18 +2166,12 @@
 
     async function handleLogin() {
       const rawU = (document.getElementById("loginUsername").value || String()).trim();
-      const u = rawU.toLowerCase();
       const p = (document.getElementById("loginPassword").value || String()).trim();
-      const btn = document.getElementById("loginSubmitBtn");
       setLoginError(null);
       if (!rawU || !p) { setLoginError("Your username or password is incorrect."); return; }
-      btn.textContent = "LOGGING IN...";
-      btn.disabled = true;
-      await fetchInitialData(null, true);
-      btn.textContent = "LOGIN";
-      btn.disabled = false;
-
+      if (!staffAccounts.length) await loadStaffAccounts();
       const teacherMatch = staffAccounts.find((a) => a.role === "TEACHER" && String(a.username).trim() === rawU);
+
       if (teacherMatch) {
         if (p !== String(teacherMatch.password).trim()) { setLoginError("Your username or password is incorrect."); return; }
         if (isAccountBlocked(teacherMatch.username)) { setLoginError("Your account has been blocked by Admin."); return; }
@@ -1666,7 +2180,10 @@
         loginAsSpecificTeacher(teacherMatch.username.toLowerCase());
         return;
       }
-      authenticateUser(u, p);
+      if (!isDataLoaded || studentDb.length === 0) {
+        await fetchInitialData(null, true);
+      }
+      authenticateUser(rawU, p);
     }
 
     function isStudentAMonitor(studentObj) {
@@ -1678,18 +2195,21 @@
 
     function authenticateUser(u, p) {
       const admCreds = getAdminCreds();
-      if (u === admCreds.username.toLowerCase() && p === admCreds.password) {
+      if (u === admCreds.username && p === admCreds.password) {
         const ownerStudent = studentDb.find((s) => String(s.index).trim() === "2246") || studentDb[0];
         if (!ownerStudent) { setLoginError("Student data not loaded."); return; }
         seedPortalHistoryBase(); userRole = "OWNER"; isOwnerBrowsingTeacher = false; isAdminViewingStudentProfile = false;
         currentLoggedInIndex = ownerStudent.index; currentLoggedInStudentObj = ownerStudent;
         showOwnerBottomNav(); showStudentPortal(ownerStudent, { replace: true }); return;
       }
-      const matched = studentDb.find((s) => String(s.index).toLowerCase() === u) || null;
+      const matched = studentDb.find((s) => String(s.index).toLowerCase() === u.toLowerCase()) || null;
       if (!matched) { setLoginError("Your username or password is incorrect."); return; }
       if (isAccountBlocked(matched.index)) { setLoginError("Your account has been blocked by Admin."); return; }
       if (isStudentAMonitor(matched)) {
-        if (p === String(matched.password || "").trim()) {
+        const staffMon = findStaffMonitor(matched.index);
+        const validMonPass = (p === String(matched.password || "").trim()) ||
+                             (staffMon && p === String(staffMon.password || "").trim());
+        if (validMonPass) {
           seedPortalHistoryBase(); userRole = "MONITOR";
           curHostel = findHostelForMonitorIndex(matched.index) || matched.hostel;
           curMonitor = matched.name ? matched.name.replace(/^[0-9]+[\.\s]+/, String()) : "Monitor";
@@ -1845,18 +2365,25 @@
     }
 
     async function openAdminStudentCredsList() {
+      const searchInp = document.getElementById("adm-creds-search");
+      if (searchInp) searchInp.value = String();
       if (!isDataLoaded || studentDb.length === 0) await fetchInitialData(null, true);
-      const box = document.getElementById("box-admin-student-creds");
-      if (!studentDb.length) box.innerHTML = "<p style='text-align:center; padding:12px; color:#fca5a5;'>No student credentials found.</p>";
-      else {
-        let html = "";
-        studentDb.forEach((s, idx) => {
-          html += `<div class="admin-list-row"><div style="width:100%;"><div style="font-size:12px; font-weight:800; color:#ffffff;">${idx + 1}. ${s.name}</div><div class="cred-meta"><span class="cred-pill">Username: ${s.index || "-"}</span><span class="cred-pill">Password: ${s.password || "-"}</span></div></div></div>`;
-        });
-        box.innerHTML = html;
-      }
+      renderAdminStudentCredsList();
       gotoView("v-admin-student-creds");
       toggleAdminDrawer(false);
+    }
+
+    function renderAdminStudentCredsList() {
+      const box = document.getElementById("box-admin-student-creds");
+      if (!box) return;
+      const q = String((document.getElementById("adm-creds-search") && document.getElementById("adm-creds-search").value) || "").trim().toLowerCase();
+      const list = studentDb.filter((s) => !q || String(s.name).toLowerCase().includes(q) || String(s.index).toLowerCase().includes(q));
+      if (!list.length) { box.innerHTML = "<p style='text-align:center; padding:12px; color:#fca5a5;'>No student credentials found.</p>"; return; }
+      let html = "";
+      list.forEach((s, idx) => {
+        html += `<div class="admin-list-row"><div style="width:100%;"><div style="font-size:12px; font-weight:800; color:#ffffff;">${idx + 1}. ${s.name}</div><div class="cred-meta"><span class="cred-pill">Username: ${s.index || "-"}</span><span class="cred-pill">Password: ${s.password || "-"}</span></div></div></div>`;
+      });
+      box.innerHTML = html;
     }
 
     async function openAdminDataManager() {
@@ -1882,6 +2409,76 @@
       }
 
       setRangeDefaults();
+    }
+
+    async function openDmSubView(viewId) {
+      if (userRole !== "OWNER") return;
+      if (viewId === "v-dm-students") {
+        if (!isDataLoaded || studentDb.length === 0) await fetchInitialData(null, true);
+        renderAdminManageStudents();
+      } else if (viewId === "v-dm-block-access") {
+        await Promise.all([loadBlockedUsers(), loadStaffAccounts()]);
+        renderAdminBlockAccessList();
+      } else if (viewId === "v-dm-staff-creds") {
+        await loadStaffAccounts();
+        renderAdminStaffCredsList();
+      } else if (viewId === "v-dm-delete-range") {
+        setRangeDefaults();
+      }
+      gotoView(viewId);
+    }
+
+    /* ===== CUSTOM DARK PURPLE/GOLD PICKER ===== */
+    function openCustomPicker(title, options, currentVal, onSelect) {
+      const modal = document.getElementById("modal-custom-picker");
+      const titleEl = document.getElementById("custom-picker-title");
+      const listEl = document.getElementById("custom-picker-list");
+      if (!modal || !titleEl || !listEl) return;
+      titleEl.textContent = title || "SELECT";
+      listEl.innerHTML = "";
+      options.forEach((opt) => {
+        const val = typeof opt === "string" ? opt : opt.value;
+        const lbl = typeof opt === "string" ? opt : opt.label;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "custom-picker-opt" + (String(val) === String(currentVal) ? " selected" : "");
+        btn.innerHTML = `<span>${lbl}</span><span class="cp-radio"></span>`;
+        btn.onclick = () => { closeCustomPicker(); if (onSelect) onSelect(val, lbl); };
+        listEl.appendChild(btn);
+      });
+      listEl.classList.toggle("hostel-list", title === "SELECT HOSTEL");
+      modal.style.display = "flex";
+    }
+    function closeCustomPicker() {
+      const modal = document.getElementById("modal-custom-picker");
+      if (modal) modal.style.display = "none";
+    }
+    function openHostelPicker() {
+      const hidden = document.getElementById("edt-st-hostel");
+      const lbl = document.getElementById("edt-st-hostel-lbl");
+      const raw = String((hidden && hidden.value) || "").toUpperCase();
+      const m = raw.match(/(^|[^A-Z])([EFGH])(?![A-Z])/);
+      const current = m ? `${m[2]}-HOSTEL` : raw;
+      openCustomPicker("SELECT HOSTEL", ["E-HOSTEL", "F-HOSTEL", "G-HOSTEL", "H-HOSTEL"], current, (val) => {
+        if (hidden) hidden.value = val;
+        if (lbl) lbl.textContent = val;
+      });
+    }
+    function openPrayerStatusPicker(prayer) {
+      const hidden = document.getElementById(`edt-p-${prayer}`);
+      const lbl = document.getElementById(`edt-p-lbl-${prayer}`);
+      const current = hidden ? hidden.value : "A";
+      const opts = [
+        { value: "A", label: "A - Absent" },
+        { value: "P", label: "P - Present" },
+        { value: "SP", label: "SP - Short Pass" },
+        { value: "LP", label: "LP - Long Pass" },
+        { value: "S", label: "S - Sick" }
+      ];
+      openCustomPicker(prayer.toUpperCase() + " STATUS", opts, current, (val) => {
+        if (hidden) hidden.value = val;
+        if (lbl) lbl.textContent = val;
+      });
     }
 
     function openSafeDeleteModal(title, message, onConfirmCallback) {
@@ -1945,9 +2542,10 @@
       let html = "";
       prayers.forEach((p) => {
         const cur = found[p] || "-";
-        html += `<div class="prayer-edit-row"><span class="prayer-edit-label">${p}</span><select id="edt-p-${p}" style="width:90px; padding:6px;">`;
-        statuses.forEach((st) => { html += `<option value="${st}"${cur === st ? " selected" : ""}>${st}</option>`; });
-        html += "</select></div>";
+        html += `<div class="prayer-edit-row"><span class="prayer-edit-label">${p}</span>` +
+                `<input type="hidden" id="edt-p-${p}" value="${cur}">` +
+                `<button type="button" class="custom-picker-trigger" style="width:96px; padding:7px 10px; font-size:12px;" onclick="openPrayerStatusPicker('${p}')">` +
+                `<span id="edt-p-lbl-${p}">${cur}</span><span class="cp-arrow">▾</span></button></div>`;
       });
       document.getElementById("edt-att-prayers-container").innerHTML = html || "<p style='text-align:center; font-size:12px;'>No prayers marked.</p>";
       document.getElementById("modal-edit-att-row").style.display = "flex";
@@ -1959,13 +2557,13 @@
       ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"].forEach((p) => { const sel = document.getElementById(`edt-p-${p}`); if (sel) upd[p] = sel.value; });
       if (!Object.keys(upd).length) { document.getElementById("modal-edit-att-row").style.display = "none"; return; }
       (editingAttRow._hidden || []).forEach((p) => { delete upd[p]; });
+      document.getElementById("modal-edit-att-row").style.display = "none";
+      showAnimatedStatusModal("SAVED", false);
       try {
         const res = await sbClient.from("attendance").update(upd).eq("id", editingAttRow.id);
         if (res.error) throw res.error;
         Object.assign(editingAttRow, upd);
-        document.getElementById("modal-edit-att-row").style.display = "none";
-        showAnimatedStatusModal("SAVED", false);
-      } catch (err) { showToast(err.message || "Update failed", true); }
+      } catch (err) { showSaveFailed(err); }
     }
 
     let softBin = [], attCache = null, attSig = "", syncBusy = null, syncNext = null, historyName = "";
@@ -2023,7 +2621,7 @@
         const res = await sbClient.from("recycle_bin").select("*");
         if (!res.error) {
           softBin = (res.data || [])
-            .filter((r) => r.bin_id !== BLOCKED_BIN_ID && r.item && r.item.type !== "blocked_users")
+            .filter((r) => r.bin_id !== BLOCKED_BIN_ID && r.item && r.item.binId && r.item.type !== "blocked_users")
             .map((r) => r.item)
             .sort((a, b) => b.binId.localeCompare(a.binId));
         }
@@ -2098,15 +2696,15 @@
       openSafeDeleteModal("DELETE DATE RANGE", `${prayers.join(", ")} : ${sDate} to ${eDate}`, () => deleteRangePrayers(sDate, eDate, prayers));
     }
     async function deleteRangePrayers(sDate, eDate, prayers) {
+      showAnimatedStatusModal("DELETED", true);
       try {
         const rows = await fetchAllRows("attendance", (q) => q.gte("Date", sDate).lte("Date", eDate));
         if (rows.error) throw rows.error;
         const dates = rows.data.filter((r) => prayers.some((p) => r[p] && r[p] !== "-")).map((r) => r.Date).filter((d, i, a) => a.indexOf(d) === i);
-        if (!dates.length) { showToast("No records in that range", true); resetRangePrayerCheckboxes(); return; }
+        if (!dates.length) { closeActionStatusModal(); showToast("No records in that range", true); resetRangePrayerCheckboxes(); return; }
         await addSoftItem({ type: "prayers", prayers, dates, label: `${prayers.join(", ")}: ${sDate} to ${eDate}` });
         resetRangePrayerCheckboxes();
-        showAnimatedStatusModal("DELETED", true);
-      } catch (err) { showToast(err.message || "Failed", true); }
+      } catch (err) { showSaveFailed(err); }
     }
 
     function renderAdminManageStudents() {
@@ -2130,7 +2728,7 @@
       editingStudentOriginal = Object.assign({}, found);
       document.getElementById("edt-st-index").value = found.index || String();
       document.getElementById("edt-st-name").value = found.name || String();
-      document.getElementById("edt-st-hostel").value = found.hostel || "E-HOSTEL";
+      const hVal = found.hostel || "E-HOSTEL"; document.getElementById("edt-st-hostel").value = hVal; const hLbl = document.getElementById("edt-st-hostel-lbl"); if (hLbl) hLbl.textContent = hVal;
       document.getElementById("edt-st-monitor").value = found.monitor || String();
       document.getElementById("edt-st-pass").value = found.password || String();
       document.getElementById("modal-edit-student").style.display = "flex";
@@ -2146,27 +2744,35 @@
       const newMonitor = String(document.getElementById("edt-st-monitor").value || "").trim();
       const newPass = String(document.getElementById("edt-st-pass").value || "").trim();
       if (!newName || !newIndex) { showToast("Index & Name required", true); return; }
+      closeEditStudentModal();
+      showAnimatedStatusModal("SAVED", false);
       try {
         const r1 = await sbClient.from("students").update({ NAME: newName, HOSTEL: newHostel, MONITOR: newMonitor, PASSWORD: newPass }).eq("NAME", oldName);
         if (r1.error) throw r1.error;
         if (oldName !== newName) await sbClient.from("attendance").update({ Student_Name: newName }).eq("Student_Name", oldName);
         if (oldIndex !== newIndex) await sbClient.from("photos").update({ Index: newIndex }).eq("Index", oldIndex);
-        closeEditStudentModal();
         await fetchInitialData(null, true);
         renderAdminManageStudents();
-        showAnimatedStatusModal("SAVED", false);
-      } catch (err) { showToast(err.message || "Update failed", true); }
+      } catch (err) { showSaveFailed(err); }
     }
-    async function adminMoveStudentToRecycleBin() {
+    function adminMoveStudentToRecycleBin() {
       if (userRole !== "OWNER" || !editingStudentOriginal) return;
       const t = Object.assign({}, editingStudentOriginal);
-      closeEditStudentModal();
-      try {
-        await addSoftItem({ type: "student", student: { NAME: t.name }, index: String(t.index).trim(), label: `Student: ${t.name}` });
-        await fetchInitialData(null, true);
+      openSafeDeleteModal("MOVE TO RECYCLE BIN", `Type DELETE to move "${t.name}" to the Recycle Bin.`, async () => {
+        closeEditStudentModal();
+        studentDb = studentDb.filter((s) => s.name !== t.name);
         renderAdminManageStudents();
         showAnimatedStatusModal("DELETED", true);
-      } catch (err) { showToast(err.message || "Failed", true); }
+        try {
+          await addSoftItem({ type: "student", student: { NAME: t.name }, index: String(t.index).trim(), label: `Student: ${t.name}` });
+          await fetchInitialData(null, true);
+        } catch (err) {
+          closeActionStatusModal();
+          showCustomAlert("Not Deleted", err.message || "Please try again.");
+          await fetchInitialData(null, true);
+        }
+        renderAdminManageStudents();
+      });
     }
 
     async function purgeSoftItem(item) {
@@ -2200,10 +2806,11 @@
     }
     async function restoreRecycleItem(binId) {
       if (softBin.some((x) => x.binId === binId)) {
-        const r = await sbClient.from("recycle_bin").delete().eq("bin_id", binId);
-        if (r.error) { showToast(r.error.message, true); return; }
-        await loadSoftBin(); await fetchInitialData(null, true); renderRecycleBin();
         showAnimatedStatusModal("RESTORED", false);
+        const r = await sbClient.from("recycle_bin").delete().eq("bin_id", binId);
+        if (r.error) { showSaveFailed(r.error); return; }
+        softBin = softBin.filter((x) => x.binId !== binId); renderRecycleBin();
+        await fetchInitialData(null, true); renderRecycleBin();
         return;
       }
       const bin = getRecycleBin();
@@ -2215,10 +2822,10 @@
     function promptPermDeleteRecycleItem(binId) {
       openSafeDeleteModal("DELETE PERMANENTLY", "This item will be removed forever from the Recycle Bin and cannot be restored.", async () => {
         const soft = softBin.find((x) => x.binId === binId);
-        if (soft) { try { await purgeSoftItem(soft); } catch (err) { showToast(err.message || "Delete failed", true); return; } await loadSoftBin(); }
+        showAnimatedStatusModal("DELETED", true);
+        if (soft) { try { await purgeSoftItem(soft); } catch (err) { showSaveFailed(err); return; } await loadSoftBin(); }
         const bin = getRecycleBin().filter((x) => x.binId !== binId);
         saveRecycleBin(bin); renderRecycleBin();
-        showAnimatedStatusModal("DELETED", true);
       });
     }
     function adminOpenStudentPortal(idxStr) { const found = studentDb.find((s) => String(s.index).trim() === String(idxStr).trim()); if (!found) return; isAdminViewingStudentProfile = true; showStudentPortal(found); }
@@ -2334,7 +2941,9 @@
       if (!list || list.length === 0) { hBox.innerHTML = "<p style='font-size:12px; color:#cbd5e1; padding:8px;'>No attendance records found yet.</p>"; return; }
       let html = "<table class='h-table'><tr><th>DATE</th><th>الفجر</th><th>الظهر</th><th>العصر</th><th>المغرب</th><th>العشاء</th></tr>";
       list.forEach((h) => {
-        html += `<tr><td><b>${h.date}</b></td><td class='${getStatusClass(h.fajr)}'>${h.fajr}</td><td class='${getStatusClass(h.dhuhr)}'>${h.dhuhr}</td><td class='${getStatusClass(h.asr)}'>${h.asr}</td><td class='${getStatusClass(h.maghrib)}'>${h.maghrib}</td><td class='${getStatusClass(h.isha)}'>${h.isha}</td></tr>`;
+        const dtObj = getParsedDateObj(h.date);
+        const dayName = dtObj ? WEEKDAY_NAMES[dtObj.getDay()] : "";
+        html += `<tr><td><b>${h.date}</b>${dayName ? `<div style="font-size:8.5px; color:#fde68a; font-weight:600; margin-top:1px;">${dayName}</div>` : ""}</td><td class='${getStatusClass(h.fajr)}'>${h.fajr}</td><td class='${getStatusClass(h.dhuhr)}'>${h.dhuhr}</td><td class='${getStatusClass(h.asr)}'>${h.asr}</td><td class='${getStatusClass(h.maghrib)}'>${h.maghrib}</td><td class='${getStatusClass(h.isha)}'>${h.isha}</td></tr>`;
       });
       hBox.innerHTML = `${html}</table>`;
     }
@@ -2344,6 +2953,12 @@
       if (type === "ALL") { ind.style.display = "none"; renderStudentHistoryTable(cachedStudentHistory); return; }
       ind.style.display = "inline-block"; ind.innerText = `Filtered: ${type}`;
       renderStudentHistoryTable(cachedStudentHistory.filter((h) => [h.fajr, h.dhuhr, h.asr, h.maghrib, h.isha].indexOf(type) !== -1));
+      const histCard = document.querySelector("#v-student .history-card");
+      if (histCard) {
+        setTimeout(() => {
+          histCard.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 80);
+      }
     }
 
     function getStatusClass(v) {
@@ -2986,16 +3601,27 @@
     });
 
     function saved() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (err) { return null; } }
-    async function loginHostelMonitor(idx) {
-      await loadStaffAccounts();
-      const info = findStaffMonitor(idx);
+    async function loginHostelMonitor(portalPass, portalUser) {
+      if (!staffAccounts.length) await loadStaffAccounts();
+      const pClean = String(portalPass || "").trim();
+      const uClean = String(portalUser || "").trim();
+      const info = staffAccounts.find((a) => {
+        if (a.role !== "MONITOR") return false;
+        const expectedUser = String(a.portal_user || "Monitor").trim();
+        if (uClean && expectedUser !== uClean) return false;
+        const hasExtraPin = Array.isArray(a.extra_pins) && a.extra_pins.length > 0 && String(a.extra_pins[0] || "").trim() !== "";
+        if (hasExtraPin) {
+          return a.extra_pins.some((pin) => String(pin).trim() === pClean);
+        }
+        return String(a.username || "").trim() === pClean;
+      }) || null;
       if (!info) { setLoginError("Your username or password is incorrect."); return; }
-      await loadBlockedUsers();
-      if (isAccountBlocked(idx)) { setLoginError("Your account has been blocked by Admin."); return; }
+      const monIdx = String(info.username || "").trim();
+      if (isAccountBlocked(monIdx)) { setLoginError("Your account has been blocked by Admin."); return; }
       if (!isDataLoaded) await fetchInitialData(null, true);
       seedPortalHistoryBase(); hostelMode = true; userRole = "MONITOR";
       currentLoggedInIndex = null; currentLoggedInStudentObj = null; isSirDirectMarking = false;
-      curMonitorIndex = idx; curHostel = findHostelForMonitorIndex(idx) || info.hostel; curMonitor = findMonitorNameForIndex(idx);
+      curMonitorIndex = monIdx; curHostel = findHostelForMonitorIndex(monIdx) || info.hostel; curMonitor = findMonitorNameForIndex(monIdx);
       $("disp-monitor-title").innerText = `${curMonitor} (${curHostel})`; goHome();
     }
     function remember(u, p) {
@@ -3006,10 +3632,10 @@
       const u = $("loginUsername").value.trim();
       const p = $("loginPassword").value.trim();
       const s = saved();
-      await loadStaffAccounts();
-      const portalMatch = staffAccounts.find((a) => a.role === "MONITOR" && String(a.portal_user || "Monitor").trim().toLowerCase() === u.toLowerCase());
-      if (u.toLowerCase() === "monitor" || portalMatch) {
-        await loginHostelMonitor(p);
+      if (!staffAccounts.length) await loadStaffAccounts();
+      const portalMatch = staffAccounts.find((a) => a.role === "MONITOR" && String(a.portal_user || "Monitor").trim() === u);
+      if (portalMatch) {
+        await loginHostelMonitor(p, u);
       } else {
         await origLogin();
       }
@@ -3102,28 +3728,47 @@
   })();
   </script>
 
-  <!-- ===== GLASSMORPHISM SALAM GREETING (ONCE PER LOGIN) ===== -->
+  <!-- ===== GLASSMORPHISM SALAM GREETING (ONCE PER LOGIN + TAP TO DISMISS) ===== -->
   <script>
   (() => {
     let salamShownThisSession = false;
+    let salamHideTimer = null;
+    let salamCleanupTimer = null;
+
+    function dismissSalamGreeting() {
+      const overlay = document.getElementById("niis-salam-overlay");
+      if (!overlay || overlay.style.display === "none") return;
+      if (salamHideTimer) { clearTimeout(salamHideTimer); salamHideTimer = null; }
+      if (salamCleanupTimer) { clearTimeout(salamCleanupTimer); salamCleanupTimer = null; }
+      overlay.classList.remove("show");
+      overlay.classList.add("hide-anim");
+      salamCleanupTimer = setTimeout(() => {
+        overlay.style.display = "none";
+        overlay.classList.remove("hide-anim");
+      }, 260);
+    }
+
     window.showSalamGreeting = function () {
       if (salamShownThisSession) return;
       const overlay = document.getElementById("niis-salam-overlay");
       if (!overlay) return;
       salamShownThisSession = true;
+      if (salamHideTimer) clearTimeout(salamHideTimer);
+      if (salamCleanupTimer) clearTimeout(salamCleanupTimer);
       overlay.classList.remove("hide-anim");
       overlay.style.display = "flex";
       void overlay.offsetWidth;
       overlay.classList.add("show");
-      setTimeout(() => {
-        overlay.classList.remove("show");
-        overlay.classList.add("hide-anim");
-        setTimeout(() => {
-          overlay.style.display = "none";
-          overlay.classList.remove("hide-anim");
-        }, 500);
-      }, 2100);
+      salamHideTimer = setTimeout(dismissSalamGreeting, 2100);
     };
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const overlay = document.getElementById("niis-salam-overlay");
+      if (overlay) {
+        overlay.addEventListener("click", dismissSalamGreeting);
+        overlay.addEventListener("touchstart", dismissSalamGreeting, { passive: true });
+      }
+    });
 
     const _origGotoSalam = window.gotoView;
     window.gotoView = function (...args) {
@@ -3131,6 +3776,7 @@
       const res = _origGotoSalam.apply(this, args);
       if (targetView === "v-login") {
         salamShownThisSession = false;
+        dismissSalamGreeting();
       } else if (targetView === "v-student" || targetView === "v-sir-menu" || targetView === "v-prayers") {
         if (!salamShownThisSession) {
           window.showSalamGreeting();
@@ -3140,5 +3786,509 @@
     };
   })();
   </script>
+
+  <!-- ===== KEEP CURRENT VIEW ON BROWSER REFRESH ===== -->
+  <script>
+  (() => {
+    const VIEW_KEY = "niis_last_view_state";
+    let isRestoringView = false;
+
+    function saveCurrentViewState(viewId) {
+      if (isRestoringView || viewId === "v-login") return;
+      try {
+        const state = {
+          v: viewId,
+          curMonitor,
+          curMonitorIndex,
+          curHostel,
+          curPrayer,
+          isSirDirectMarking,
+          currentTeacherKey,
+          currentTeacherName,
+          isOwnerBrowsingTeacher,
+          isAdminViewingStudentProfile,
+          inpDate: (document.getElementById("inp-date") && document.getElementById("inp-date").value) || "",
+          singleDate: (document.getElementById("inp-sir-single-date") && document.getElementById("inp-sir-single-date").value) || "",
+          rangeStart: (document.getElementById("inp-sir-start-date") && document.getElementById("inp-sir-start-date").value) || "",
+          rangeEnd: (document.getElementById("inp-sir-end-date") && document.getElementById("inp-sir-end-date").value) || ""
+        };
+        sessionStorage.setItem(VIEW_KEY, JSON.stringify(state));
+      } catch (err) {}
+    }
+
+    const _origGotoPersist = window.gotoView;
+    window.gotoView = function (vId, opts) {
+      const res = _origGotoPersist.apply(this, arguments);
+      if (vId === "v-login") {
+        try { sessionStorage.removeItem(VIEW_KEY); } catch (err) {}
+      } else {
+        saveCurrentViewState(vId);
+      }
+      return res;
+    };
+
+    const _origLogoutPersist = window.doLogout;
+    window.doLogout = function () {
+      try { sessionStorage.removeItem(VIEW_KEY); } catch (err) {}
+      return _origLogoutPersist.apply(this, arguments);
+    };
+
+    window.addEventListener("load", () => {
+      let raw = null;
+      try { raw = sessionStorage.getItem(VIEW_KEY); } catch (err) {}
+      if (!raw) return;
+      let st = null;
+      try { st = JSON.parse(raw); } catch (err) { return; }
+      if (!st || !st.v || st.v === "v-login") return;
+
+      let attempts = 0;
+      const timer = setInterval(() => {
+        attempts++;
+        if (attempts > 40) { clearInterval(timer); return; }
+        if (typeof userRole !== "undefined" && userRole !== "GUEST") {
+          clearInterval(timer);
+          isRestoringView = true;
+          try {
+            if (st.curMonitor !== undefined) curMonitor = st.curMonitor;
+            if (st.curMonitorIndex !== undefined) curMonitorIndex = st.curMonitorIndex;
+            if (st.curHostel !== undefined) curHostel = st.curHostel;
+            if (st.curPrayer !== undefined) curPrayer = st.curPrayer;
+            if (st.isSirDirectMarking !== undefined) isSirDirectMarking = st.isSirDirectMarking;
+            if (st.currentTeacherKey !== undefined) currentTeacherKey = st.currentTeacherKey;
+            if (st.currentTeacherName !== undefined) currentTeacherName = st.currentTeacherName;
+            if (st.isOwnerBrowsingTeacher !== undefined) isOwnerBrowsingTeacher = st.isOwnerBrowsingTeacher;
+            if (st.isAdminViewingStudentProfile !== undefined) isAdminViewingStudentProfile = st.isAdminViewingStudentProfile;
+
+            if (st.inpDate && document.getElementById("inp-date")) document.getElementById("inp-date").value = st.inpDate;
+            if (st.singleDate && document.getElementById("inp-sir-single-date")) document.getElementById("inp-sir-single-date").value = st.singleDate;
+            if (st.rangeStart && document.getElementById("inp-sir-start-date")) document.getElementById("inp-sir-start-date").value = st.rangeStart;
+            if (st.rangeEnd && document.getElementById("inp-sir-end-date")) document.getElementById("inp-sir-end-date").value = st.rangeEnd;
+
+            refreshAllDateLabels();
+
+            if (st.v === "v-prayers") {
+              const titleEl = document.getElementById("disp-monitor-title");
+              if (titleEl) {
+                titleEl.innerText = isSirDirectMarking
+                  ? "ALL HOSTELS (Teacher Direct Mark)"
+                  : `${curMonitor || "MONITOR"} (${curHostel || ""})`;
+              }
+              const backBtn = document.getElementById("btn-prayers-back");
+              if (backBtn) backBtn.style.display = "block";
+              checkHostelPrayerLock();
+              window.gotoView("v-prayers", { replace: true });
+            } else if (st.v === "v-marking" && curPrayer) {
+              doSelectPrayer(curPrayer);
+            } else if (st.v === "v-sir") {
+              window.gotoView("v-sir", { replace: true });
+              doLoadSingleDateReport();
+            } else if (st.v === "v-sir-menu" && currentTeacherKey) {
+              loginAsSpecificTeacher(currentTeacherKey, { replace: true });
+            } else if (st.v === "v-admin-student-list") {
+              openAdminStudentNameList();
+            } else if (st.v === "v-admin-student-creds") {
+              openAdminStudentCredsList();
+            } else if (st.v === "v-admin-data-mgr") {
+              openAdminDataManager();
+            } else if (st.v === "v-admin-recycle") {
+              openRecycleBinView();
+            }
+          } catch (err) {}
+          isRestoringView = false;
+        }
+      }, 100);
+    });
+  })();
+  </script>
+
+
+  <script>
+    (function() {
+      const PT_STORAGE_KEY = 'niis_prayer_times_config_v1';
+      const PT_RECYCLE_TYPE = 'niis_prayer_times_config';
+      const PT_DEFAULTS = [
+        { id: 'fajr',    ar: 'الفجر',  en: 'Fajr',    adhan: '05:15', iqamah: '05:35' },
+        { id: 'dhuhr',   ar: 'الظهر',  en: 'Dhuhr',   adhan: '12:15', iqamah: '12:40' },
+        { id: 'asr',     ar: 'العصر',  en: 'Asr',     adhan: '15:45', iqamah: '16:05' },
+        { id: 'maghrib', ar: 'المغرب', en: 'Maghrib', adhan: '18:05', iqamah: '18:10' },
+        { id: 'isha',    ar: 'العشاء', en: 'Isha',    adhan: '19:25', iqamah: '19:45' }
+      ];
+
+      let ptData = loadPtLocal();
+      let ptMode = 'adhan';
+      let ptTimer = null;
+
+      function loadPtLocal() {
+        try {
+          const raw = localStorage.getItem(PT_STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length === 5) return parsed;
+          }
+        } catch (e) {}
+        return JSON.parse(JSON.stringify(PT_DEFAULTS));
+      }
+
+      function format12h(hhmm) {
+        if (!hhmm || hhmm.indexOf(':') === -1) return '--:--';
+        const parts = hhmm.split(':');
+        let h = parseInt(parts[0], 10);
+        const m = parts[1];
+        const ap = h >= 12 ? 'PM' : 'AM';
+        h = h % 12 || 12;
+        return String(h).padStart(2, '0') + ':' + m + ' ' + ap;
+      }
+
+      function getTodayInfo() {
+        const now = new Date();
+        const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        return {
+          isFriday: now.getDay() === 5,
+          label: days[now.getDay()] + ', ' + String(now.getDate()).padStart(2, '0') + ' ' + months[now.getMonth()] + ' ' + now.getFullYear()
+        };
+      }
+
+      const CAL_BLOCK_KEY = 'niis_calendar_blocked_v1';
+      function isCalendarBlocked() {
+        try { return localStorage.getItem(CAL_BLOCK_KEY) === '1'; } catch (e) { return false; }
+      }
+      function syncCalendarBlockUI() {
+        const card = document.getElementById('niis-prayer-card');
+        const lbl = document.getElementById('lbl-toggle-calendar-block');
+        const blocked = isCalendarBlocked();
+        if (card) card.style.display = blocked ? 'none' : '';
+        if (lbl) lbl.textContent = blocked ? '✅ UNBLOCK CALENDAR ON DASHBOARD' : '🚫 BLOCK CALENDAR ON DASHBOARD';
+      }
+      const CAL_BIN_ID = 'niis_calendar_block_config';
+      let calSaving = false;
+      async function loadCalendarBlock() {
+        if (calSaving) return;
+        try {
+          const { data, error } = await sbClient.from('recycle_bin').select('item').eq('bin_id', CAL_BIN_ID).limit(1);
+          if (!calSaving && !error && data && data.length && data[0].item) {
+            localStorage.setItem(CAL_BLOCK_KEY, data[0].item.blocked ? '1' : '0');
+            syncCalendarBlockUI();
+          }
+        } catch (e) {}
+      }
+      window.niisToggleCalendarBlock = async function() {
+        if (calSaving) return;
+        calSaving = true;
+        const next = !isCalendarBlocked();
+        const fb = document.getElementById('pt-admin-feedback');
+        const say = (text, bad) => {
+          if (!fb) return;
+          fb.style.display = 'block';
+          fb.style.background = bad ? 'rgba(239,68,68,0.2)' : 'rgba(16,185,129,0.2)';
+          fb.style.color = bad ? '#fca5a5' : '#6ee7b7';
+          fb.textContent = text;
+        };
+        say('Saving...');
+        try {
+          const del = await sbClient.from('recycle_bin').delete().eq('bin_id', CAL_BIN_ID);
+          if (del.error) throw del.error;
+          const ins = await sbClient.from('recycle_bin').insert([{ bin_id: CAL_BIN_ID, item: { type: 'calendar_block', blocked: next } }]);
+          if (ins.error) throw ins.error;
+          localStorage.setItem(CAL_BLOCK_KEY, next ? '1' : '0');
+          syncCalendarBlockUI();
+          say(next ? 'Calendar hidden on all dashboards.' : 'Calendar visible on all dashboards.');
+        } catch (e) {
+          say('Not saved. Check the internet and try again.', true);
+        }
+        calSaving = false;
+      };
+      loadCalendarBlock();
+      setInterval(() => { if (!document.hidden) loadCalendarBlock(); }, 15000);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) loadCalendarBlock(); });
+
+      window.niisRenderPrayerCard = function() {
+        syncCalendarBlockUI();
+        const grid = document.getElementById('pt-grid');
+        const title = document.getElementById('pt-mode-title');
+        const dateEl = document.getElementById('pt-live-date');
+        const dAdhan = document.getElementById('pt-dot-adhan');
+        const dIqamah = document.getElementById('pt-dot-iqamah');
+        if (!grid || !title || !dateEl) return;
+
+        const info = getTodayInfo();
+        dateEl.textContent = info.label;
+
+        if (ptMode === 'adhan') {
+          title.textContent = 'ADHAN TIME';
+          title.classList.remove('iqamah-mode');
+          if (dAdhan) dAdhan.className = 'pt-dot active-adhan';
+          if (dIqamah) dIqamah.className = 'pt-dot';
+        } else {
+          title.textContent = 'IQAMAH TIME';
+          title.classList.add('iqamah-mode');
+          if (dAdhan) dAdhan.className = 'pt-dot';
+          if (dIqamah) dIqamah.className = 'pt-dot active-iqamah';
+        }
+
+        const nowObj = new Date();
+        const nowMins = nowObj.getHours() * 60 + nowObj.getMinutes();
+        function toMins(hhmm) {
+          if (!hhmm || hhmm.indexOf(':') === -1) return -1;
+          const sp = hhmm.split(':');
+          return parseInt(sp[0], 10) * 60 + parseInt(sp[1], 10);
+        }
+        grid.innerHTML = ptData.map(function(p) {
+          const arName = (info.isFriday && p.id === 'dhuhr') ? 'الجمعة' : p.ar;
+          const day = new Date().getDay();
+          const iqamah = ((day === 0 || day === 6) && p.id === 'dhuhr' && p.iqamahWe !== undefined) ? p.iqamahWe : p.iqamah;
+          const refTime = (ptMode === 'adhan') ? p.adhan : iqamah;
+          const pMins = toMins(refTime);
+          const isPast = (pMins !== -1 && nowMins > pMins);
+          let valHtml = '';
+          if (ptMode === 'adhan') {
+            valHtml = '<div class="pt-time">' + format12h(p.adhan) + '</div>';
+          } else if (info.isFriday && p.id === 'dhuhr') {
+            valHtml = '<div class="pt-time jummah-ar">الجمعة</div>';
+          } else {
+            valHtml = '<div class="pt-time iqamah-text">' + format12h(iqamah) + '</div>';
+          }
+          const pastHtml = '<div class="pt-past-tag"' + (isPast ? '' : ' style="visibility:hidden"') + '>passed</div>';
+          return '<div class="pt-col"><div class="pt-ar">' + arName + '</div>' + valHtml + pastHtml + '</div>';
+        }).join('');
+      };
+
+      let touchingNow = false, lastTouchAt = 0;
+      document.addEventListener('touchstart', () => { touchingNow = true; lastTouchAt = Date.now(); }, { passive: true, capture: true });
+      ['touchend', 'touchcancel'].forEach((n) => document.addEventListener(n, () => { touchingNow = false; lastTouchAt = Date.now(); }, { passive: true, capture: true }));
+      document.addEventListener('mousedown', () => { lastTouchAt = Date.now(); }, true);
+
+      function autoSwitchPtMode() {
+        if (document.hidden || touchingNow || Date.now() - lastTouchAt < 1200) return;
+        switchPtModeAnimated();
+      }
+
+      function switchPtModeAnimated() {
+        const grid = document.getElementById('pt-grid');
+        if (!grid) return;
+        grid.classList.remove('fade-in');
+        grid.classList.add('fade-out');
+        setTimeout(function() {
+          ptMode = (ptMode === 'adhan') ? 'iqamah' : 'adhan';
+          window.niisRenderPrayerCard();
+          grid.classList.remove('fade-out');
+          grid.classList.add('fade-in');
+        }, 280);
+      }
+
+      function startPtAutoToggle() {
+        if (ptTimer) clearInterval(ptTimer);
+        ptTimer = setInterval(autoSwitchPtMode, 3500);
+      }
+
+      window.niisTogglePrayerModeManual = function(e) {
+        if (e) e.stopPropagation();
+        switchPtModeAnimated();
+        startPtAutoToggle();
+      };
+
+      function weekendBox(p) {
+        const v = p.iqamahWe || p.iqamah;
+        return `<div class="pt-input-grp"><label>Iqamah (Sat – Sun)</label><input type="hidden" id="pt-in-iqamahWe-dhuhr" value="${v}">`
+          + `<button type="button" class="pt-time-trigger" onclick="openNiisTimePicker('pt-in-iqamahWe-dhuhr', 'Dhuhr - IQAMAH (SAT-SUN)')"><span id="pt-disp-iqamahWe-dhuhr">${format12h(v)}</span><span>&#128339;</span></button></div>`;
+      }
+
+      window.openDmPrayerTimesView = function() {
+        if (typeof openDmSubView === 'function') {
+          openDmSubView('v-dm-prayer-times');
+        }
+        const wrap = document.getElementById('pt-admin-inputs');
+        if (wrap) {
+          wrap.innerHTML = ptData.map(function(p, idx) {
+            return '<div class="pt-admin-row">'
+              + '<div class="pt-admin-row-head"><span>' + (idx + 1) + '. ' + p.en + (p.id === 'dhuhr' ? ' (Fri: الجمعة)' : '') + '</span><span class="ar">' + p.ar + '</span></div>'
+              + '<div class="pt-time-inputs">'
+              + '<div class="pt-input-grp"><label>Adhan (الأذان)</label><input type=\"hidden\" id=\"pt-in-adhan-' + p.id + '\" value=\"' + p.adhan + '\"><button type=\"button\" class=\"pt-time-trigger\" onclick=\"openNiisTimePicker(\'pt-in-adhan-' + p.id + '\', \'' + p.en + ' - ADHAN TIME\')\"><span id=\"pt-disp-adhan-' + p.id + '\">' + format12h(p.adhan) + '</span><span>&#128339;</span></button></div>'
+              + '<div class="pt-input-grp"><label>Iqamah (الإقامة)</label><input type=\"hidden\" id=\"pt-in-iqamah-' + p.id + '\" value=\"' + p.iqamah + '\"><button type=\"button\" class=\"pt-time-trigger\" onclick=\"openNiisTimePicker(\'pt-in-iqamah-' + p.id + '\', \'' + p.en + ' - IQAMAH TIME\')\"><span id=\"pt-disp-iqamah-' + p.id + '\">' + format12h(p.iqamah) + '</span><span>&#128339;</span></button></div>'
+              + (p.id === 'dhuhr' ? weekendBox(p) : '')
+              + '</div></div>';
+          }).join('');
+        }
+        const fb = document.getElementById('pt-admin-feedback');
+        if (fb) fb.style.display = 'none';
+      };
+
+      let ptPending = 0, ptVersion = 0, ptQueue = Promise.resolve();
+      function storePt(list) {
+        ptData = list;
+        try { localStorage.setItem(PT_STORAGE_KEY, JSON.stringify(ptData)); } catch (e) {}
+        window.niisRenderPrayerCard();
+      }
+      function showPtInputs() {
+        ptData.forEach(function(p) {
+          ['adhan', 'iqamah', 'iqamahWe'].forEach(function(t) {
+            const inp = document.getElementById('pt-in-' + t + '-' + p.id);
+            const disp = document.getElementById('pt-disp-' + t + '-' + p.id);
+            const v = t === 'iqamahWe' ? (p.iqamahWe ?? p.iqamah) : p[t];
+            if (inp) inp.value = v;
+            if (disp) disp.textContent = format12h(v);
+          });
+        });
+      }
+      window.niisSavePrayerTimes = function() {
+        const before = ptData;
+        const list = ptData.map(function(p) {
+          const a = document.getElementById('pt-in-adhan-' + p.id);
+          const i = document.getElementById('pt-in-iqamah-' + p.id);
+          const row = { id: p.id, ar: p.ar, en: p.en, adhan: a ? a.value : p.adhan, iqamah: i ? i.value : p.iqamah };
+          if (p.id === 'dhuhr') {
+            const w = document.getElementById('pt-in-iqamahWe-dhuhr');
+            const shownValue = w ? w.value : p.iqamahWe;
+            // stays following the weekday time until a different weekend time is chosen
+            if (p.iqamahWe !== undefined || (w && w.value !== p.iqamah)) row.iqamahWe = shownValue;
+          }
+          return row;
+        });
+        if (JSON.stringify(list) === JSON.stringify(before)) { showAnimatedStatusModal('SAVED', false); return; }
+        ptPending++; ptVersion++;
+        storePt(list);
+        showAnimatedStatusModal('SAVED', false);
+        ptQueue = ptQueue.then(async function() {
+          try {
+            const del = await sbClient.from('recycle_bin').delete().eq('bin_id', PT_RECYCLE_TYPE);
+            if (del.error) throw del.error;
+            const ins = await sbClient.from('recycle_bin').insert([{ bin_id: PT_RECYCLE_TYPE, item: { type: 'prayer_times_config', times: list } }]);
+            if (ins.error) throw ins.error;
+          } catch (e) {
+            storePt(before); showPtInputs(); closeActionStatusModal();
+            showCustomAlert('Not Saved', 'Prayer time was not saved. Check the internet and try again.');
+          }
+          ptPending--;
+        });
+      };
+
+      async function syncPtFromSupabase() {
+        if (ptPending) return;
+        const seen = ptVersion;
+        try {
+          const { data, error } = await sbClient.from('recycle_bin').select('item').eq('bin_id', PT_RECYCLE_TYPE).limit(1);
+          const times = !error && data && data.length && data[0].item && data[0].item.times;
+          if (seen === ptVersion && Array.isArray(times) && times.length === 5) storePt(times);
+        } catch (err) {}
+      }
+      setInterval(() => { if (!document.hidden) syncPtFromSupabase(); }, 15000);
+
+      window.niisRenderPrayerCard();
+      startPtAutoToggle();
+      setTimeout(syncPtFromSupabase, 1200);
+    })();
+  </script>
+
+
+  <div class="niis-tp-overlay" id="niisTpOverlay" onclick="if(event.target===this) closeNiisTimePicker()">
+    <div class="niis-tp-modal">
+      <div class="niis-tp-header">
+        <div class="niis-tp-title" id="niisTpTitle">SET TIME</div>
+        <div class="niis-tp-preview" id="niisTpPreview">05:15 AM</div>
+      </div>
+      <div class="niis-tp-mode-toggle">
+        <button type="button" class="niis-tp-mode-btn active" id="tpModeScrollBtn" onclick="setTpMode('scroll')">Scroll</button>
+        <button type="button" class="niis-tp-mode-btn" id="tpModeTypeBtn" onclick="setTpMode('type')">Type</button>
+      </div>
+      <div class="niis-tp-wheels" id="tpScrollArea">
+        <div class="niis-tp-wheel" id="tpWheelHour"></div>
+        <span class="niis-tp-colon">:</span>
+        <div class="niis-tp-wheel" id="tpWheelMin"></div>
+        <div class="niis-tp-wheel" id="tpWheelAmPm"></div>
+      </div>
+      <div class="niis-tp-manual" id="tpManualArea">
+        <input type="number" id="tpInputHour" min="1" max="12" value="5" oninput="syncFromManual()">
+        <span class="niis-tp-colon">:</span>
+        <input type="number" id="tpInputMin" min="0" max="59" value="15" oninput="syncFromManual()">
+        <button type="button" class="niis-tp-ampm-btn" id="tpInputAmPm" onclick="toggleManualAmPm()">AM</button>
+      </div>
+      <div class="niis-tp-actions">
+        <button type="button" class="btn-tp-clear" onclick="clearTpValue()">CLEAR</button>
+        <button type="button" class="btn-tp-cancel" onclick="closeNiisTimePicker()">CANCEL</button>
+        <button type="button" class="btn-tp-set" onclick="confirmTpValue()">SAVE</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function() {
+      let activeInputId = null, tpHour = 5, tpMin = 15, tpAmPm = 'AM';
+      function tpFmt(v) {
+        if (!v || v.indexOf(':') === -1) return '--:--';
+        const p = v.split(':'); let h = parseInt(p[0], 10); const ap = h >= 12 ? 'PM' : 'AM';
+        h = h % 12 || 12; return String(h).padStart(2, '0') + ':' + p[1] + ' ' + ap;
+      }
+      function build() {
+        const hw = document.getElementById('tpWheelHour'), mw = document.getElementById('tpWheelMin'), aw = document.getElementById('tpWheelAmPm');
+        if (!hw) return;
+        hw.innerHTML = '<div class="niis-tp-wheel-pad"></div>' + Array.from({length:12},(_,i)=>'<div class="niis-tp-option" data-val="'+(i+1)+'" onclick="selectWheelVal(\'hour\','+(i+1)+')">'+String(i+1).padStart(2,'0')+'</div>').join('') + '<div class="niis-tp-wheel-pad"></div>';
+        mw.innerHTML = '<div class="niis-tp-wheel-pad"></div>' + Array.from({length:60},(_,i)=>'<div class="niis-tp-option" data-val="'+i+'" onclick="selectWheelVal(\'min\','+i+')">'+String(i).padStart(2,'0')+'</div>').join('') + '<div class="niis-tp-wheel-pad"></div>';
+        aw.innerHTML = '<div class="niis-tp-wheel-pad"></div>' + ['AM','PM'].map(v=>'<div class="niis-tp-option" data-val="'+v+'" onclick="selectWheelVal(\'ampm\',\''+v+'\')">'+v+'</div>').join('') + '<div class="niis-tp-wheel-pad"></div>';
+      }
+      function upd() {
+        document.getElementById('niisTpPreview').textContent = String(tpHour).padStart(2,'0')+':'+String(tpMin).padStart(2,'0')+' '+tpAmPm;
+        document.getElementById('tpInputHour').value = tpHour;
+        document.getElementById('tpInputMin').value = tpMin;
+        document.getElementById('tpInputAmPm').textContent = tpAmPm;
+        document.querySelectorAll('#tpWheelHour .niis-tp-option').forEach(el=>el.classList.toggle('selected',Number(el.dataset.val)===tpHour));
+        document.querySelectorAll('#tpWheelMin .niis-tp-option').forEach(el=>el.classList.toggle('selected',Number(el.dataset.val)===tpMin));
+        document.querySelectorAll('#tpWheelAmPm .niis-tp-option').forEach(el=>el.classList.toggle('selected',el.dataset.val===tpAmPm));
+      }
+      window.selectWheelVal = function(t,v){ if(t==='hour')tpHour=v; if(t==='min')tpMin=v; if(t==='ampm')tpAmPm=v; upd(); placeWheels(); };
+      function placeWheels(){ document.getElementById('tpWheelHour').scrollTop=(tpHour-1)*42; document.getElementById('tpWheelMin').scrollTop=tpMin*42; document.getElementById('tpWheelAmPm').scrollTop=(tpAmPm==='PM'?1:0)*42; }
+      function centred(id){ const w=document.getElementById(id); if(!w.clientHeight) return null; const r=w.getBoundingClientRect(), mid=r.top+r.height/2; let best=null, gap=1e9; w.querySelectorAll('.niis-tp-option').forEach(o=>{ const b=o.getBoundingClientRect(), d=Math.abs(b.top+b.height/2-mid); if(d<gap){gap=d;best=o;} }); return best ? best.dataset.val : null; }
+      function readWheels(){ const h=centred('tpWheelHour'), m=centred('tpWheelMin'), a=centred('tpWheelAmPm'); if(h!==null)tpHour=Number(h); if(m!==null)tpMin=Number(m); if(a!==null)tpAmPm=a; upd(); }
+      window.setTpMode = function(m){ const s=m==='scroll'; document.getElementById('tpScrollArea').style.display=s?'flex':'none'; document.getElementById('tpManualArea').style.display=s?'none':'flex'; document.getElementById('tpModeScrollBtn').classList.toggle('active',s); document.getElementById('tpModeTypeBtn').classList.toggle('active',!s); if(s) placeWheels(); };
+      window.syncFromManual = function(){ const h=parseInt(document.getElementById('tpInputHour').value,10), m=parseInt(document.getElementById('tpInputMin').value,10); if(!isNaN(h))tpHour=Math.min(12,Math.max(1,h)); if(!isNaN(m))tpMin=Math.min(59,Math.max(0,m)); upd(); };
+      window.toggleManualAmPm = function(){ tpAmPm=tpAmPm==='AM'?'PM':'AM'; upd(); };
+      window.openNiisTimePicker = function(id,title){
+        activeInputId=id; document.getElementById('niisTpTitle').textContent=title||'SET TIME';
+        const cur=document.getElementById(id).value;
+        if(cur&&cur.indexOf(':')!==-1){ const sp=cur.split(':'); const h=parseInt(sp[0],10); tpAmPm=h>=12?'PM':'AM'; tpHour=h%12||12; tpMin=parseInt(sp[1],10); }
+        window.setTpMode('scroll'); upd(); document.getElementById('niisTpOverlay').classList.add('active');
+        placeWheels();
+      };
+      window.closeNiisTimePicker = function(){ document.getElementById('niisTpOverlay').classList.remove('active'); };
+      window.clearTpValue = function(){ if(activeInputId){ document.getElementById(activeInputId).value=''; const d=document.getElementById(activeInputId.replace('pt-in-','pt-disp-')); if(d)d.textContent='--:--'; } window.closeNiisTimePicker(); if(activeInputId) window.niisSavePrayerTimes(); };
+      window.confirmTpValue = function(){ if(document.getElementById('tpScrollArea').style.display!=='none') readWheels(); if(activeInputId){ let h24=tpHour%12; if(tpAmPm==='PM')h24+=12; const v=String(h24).padStart(2,'0')+':'+String(tpMin).padStart(2,'0'); document.getElementById(activeInputId).value=v; const d=document.getElementById(activeInputId.replace('pt-in-','pt-disp-')); if(d)d.textContent=tpFmt(v); } window.closeNiisTimePicker(); if(activeInputId) window.niisSavePrayerTimes(); };
+      function attachWheelScroll() {
+        ['tpWheelHour','tpWheelMin','tpWheelAmPm'].forEach(id => {
+          document.getElementById(id).addEventListener('scroll', () => {
+            if (document.getElementById('niisTpOverlay').classList.contains('active')) readWheels();
+          }, { passive: true });
+        });
+      }
+      build();
+      attachWheelScroll();
+    })();
+  </script>
+
+  <script>
+  (function () {
+    const closers = {
+      "modal-success": () => closeSuccessModal(),
+      "modal-action-status": () => closeActionStatusModal(),
+      "modal-safe-delete": () => closeSafeDeleteModal(),
+      "modal-edit-student": () => closeEditStudentModal()
+    };
+    let downOn = null;
+    document.addEventListener("pointerdown", (e) => {
+      downOn = e.target;
+      const btn = e.target.closest && e.target.closest("button");
+      if (!btn) return;
+      btn.classList.remove("niis-press");
+      void btn.offsetWidth;
+      btn.classList.add("niis-press");
+    }, true);
+    document.addEventListener("animationend", (e) => { if (e.animationName === "niisPress") e.target.classList.remove("niis-press"); });
+    document.addEventListener("click", (e) => {
+      const box = e.target;
+      // the touch must start and end on the empty area
+      if (!box.classList || !box.classList.contains("modal-overlay") || downOn !== box) return;
+      if (closers[box.id]) closers[box.id]();
+      else box.style.display = "none";
+    });
+  })();
+  </script>
+
 </body>
 </html>
