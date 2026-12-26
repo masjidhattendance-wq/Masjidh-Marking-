@@ -1249,6 +1249,18 @@
       return staffAccounts.find((a) => a.role === "MONITOR" && String(a.username || "").trim() === clean) || null;
     }
 
+        function findStaffAdmin() {
+      return staffAccounts.find((a) => String(a.role || "").toUpperCase() === "ADMIN") || null;
+    }
+
+        function getAdminCreds() {
+      const adm = findStaffAdmin();
+      if (adm && adm.username && adm.password) {
+        return { username: String(adm.username).trim(), password: String(adm.password).trim() };
+      }
+      return { username: "2246", password: "2246@466" };
+    }
+
 
         function renderAdminStaffCredsList() {
       const box = document.getElementById("adm-staff-creds-box");
@@ -1274,7 +1286,7 @@
               </div>
               ${portalHtml}
             </div>
-            <button onclick="openEditStaffModal('${a.username}')" style="background:#b4832c; color:#fff; border:none; padding:6px 12px; border-radius:7px; font-size:11px; font-weight:600; cursor:pointer; flex-shrink:0;">Edit</button>
+            <button onclick="openEditStaffModal('${a.username}', '${a.role}')" style="background:#b4832c; color:#fff; border:none; padding:6px 12px; border-radius:7px; font-size:11px; font-weight:600; cursor:pointer; flex-shrink:0;">Edit</button>
 
           </div>
         `;
@@ -1283,8 +1295,9 @@
 
       
 
-    function openEditStaffModal(username) {
-      const found = findStaffByUsername(username);
+    function openEditStaffModal(username, role) {
+      const clean = String(username || "").trim();
+      const found = staffAccounts.find((a) => String(a.username || "").trim() === clean && (!role || a.role === role)) || findStaffByUsername(username);
       if (!found) return;
       editingStaffOriginal = Object.assign({}, found);
       document.getElementById("edt-staff-name").value = found.full_name;
@@ -1326,7 +1339,7 @@
 
       if (!newUser || !newPass) { showToast("Username and password required", true); return; }
       try {
-        const res = await sbClient.from("staff_accounts").update(updateData).eq("username", editingStaffOriginal.username);
+        const res = await sbClient.from("staff_accounts").update(updateData).eq("username", editingStaffOriginal.username).eq("role", editingStaffOriginal.role);
 
 
         if (res.error) throw res.error;
@@ -1668,13 +1681,11 @@
       const matched = studentDb.find((s) => String(s.index).toLowerCase() === u) || null;
       if (!matched) { setLoginError("Your username or password is incorrect."); return; }
       if (isAccountBlocked(matched.index)) { setLoginError("Your account has been blocked by Admin."); return; }
-      if (u === "2246") {
-        if (isValidMonitorPin("2246", p) || p === String(matched.password).trim()) {
-          seedPortalHistoryBase(); userRole = "OWNER"; isOwnerBrowsingTeacher = false; isAdminViewingStudentProfile = false;
-          currentLoggedInIndex = "2246"; currentLoggedInStudentObj = matched;
-          showOwnerBottomNav(); showStudentPortal(matched, { replace: true }); return;
-        }
-        setLoginError("Your username or password is incorrect."); return;
+      const admCreds = getAdminCreds();
+      if (u === admCreds.username.toLowerCase() && p === admCreds.password) {
+        seedPortalHistoryBase(); userRole = "OWNER"; isOwnerBrowsingTeacher = false; isAdminViewingStudentProfile = false;
+        currentLoggedInIndex = matched.index; currentLoggedInStudentObj = matched;
+        showOwnerBottomNav(); showStudentPortal(matched, { replace: true }); return;
       }
       if (isStudentAMonitor(matched)) {
         if (p === String(matched.password || "").trim() || isValidMonitorPin(matched.index, p)) {
@@ -2247,7 +2258,8 @@
       document.getElementById("st-hostel").innerText = s.hostel;
       const backAdminBtn = document.getElementById("btn-back-to-admin-list");
       if (userRole === "OWNER" && isAdminViewingStudentProfile) { document.getElementById("st-monitor").innerText = `MONITOR: ${s.monitor || "NOT ASSIGNED"}`; backAdminBtn.style.display = "block"; }
-      else if (userRole === "OWNER" || isStudentAMonitor(s)) { document.getElementById("st-monitor").innerText = "HOSTEL MONITOR PORTAL"; backAdminBtn.style.display = "none"; }
+      else if (userRole === "OWNER") { document.getElementById("st-monitor").innerText = "ADMIN PORTAL"; backAdminBtn.style.display = "none"; }
+      else if (isStudentAMonitor(s)) { document.getElementById("st-monitor").innerText = "HOSTEL MONITOR PORTAL"; backAdminBtn.style.display = "none"; }
       else { document.getElementById("st-monitor").innerText = `MONITOR: ${s.monitor || "NOT ASSIGNED"}`; backAdminBtn.style.display = "none"; }
       loadStudentPhoto(s.index, s.name);
       fetchPhotosOnly().then(() => {
