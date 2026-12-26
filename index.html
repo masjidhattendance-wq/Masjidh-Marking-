@@ -9,7 +9,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Aref+Ruqaa:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Aref+Ruqaa:wght@700&family=Noto+Naskh+Arabic:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
@@ -208,16 +208,16 @@
     .prayer-box:active { transform: scale(0.96); }
     .prayer-box.jummah-box { background: linear-gradient(145deg, rgba(120, 53, 15, 0.68) 0%, rgba(59, 7, 100, 0.82) 100%); border-color: rgba(251, 191, 36, 0.72); cursor: default; }
     .prayer-ar { font-family: 'Amiri', serif; font-size: 20px; font-weight: bold; color: #fbbf24; display: block; margin-top: 3px; }
-    .student-box { background: rgba(127, 29, 29, 0.56); border: 1.5px solid rgba(248, 113, 113, 0.62); border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 6px; width: 100%; color: #fecaca; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24); }
-    .st-present { background: rgba(6, 78, 59, 0.64); color: #a7f3d0; border-color: rgba(52, 211, 153, 0.65); }
-    .st-absent { background: rgba(127, 29, 29, 0.56); color: #fecaca; border-color: rgba(248, 113, 113, 0.65); }
-    .st-sp { background: rgba(120, 53, 15, 0.62); color: #fde68a; border-color: rgba(251, 191, 36, 0.65); }
-    .st-lp { background: rgba(76, 29, 149, 0.65); color: #ddd6fe; border-color: rgba(167, 139, 250, 0.65); }
-    .st-sick { background: rgba(14, 116, 144, 0.62); color: #cffafe; border-color: rgba(34, 211, 238, 0.65); }
+    .student-box { background: rgba(127, 29, 29, 0.56); border: 1.5px solid rgba(248, 113, 113, 0.62); border-left: 5px solid #ef4444; border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 6px; width: 100%; color: #fecaca; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24); }
+    .st-present { background: rgba(6, 78, 59, 0.64); color: #a7f3d0; border-color: rgba(52, 211, 153, 0.65); border-left: 5px solid #22c55e; }
+    .st-absent { background: rgba(127, 29, 29, 0.56); color: #fecaca; border-color: rgba(248, 113, 113, 0.65); border-left: 5px solid #ef4444; }
+    .st-sp { background: rgba(120, 53, 15, 0.62); color: #fde68a; border-color: rgba(251, 191, 36, 0.65); border-left: 5px solid #f59e0b; }
+    .st-lp { background: rgba(76, 29, 149, 0.65); color: #ddd6fe; border-color: rgba(167, 139, 250, 0.65); border-left: 5px solid #a855f7; }
+    .st-sick { background: rgba(14, 116, 144, 0.62); color: #cffafe; border-color: rgba(34, 211, 238, 0.65); border-left: 5px solid #06b6d4; }
     .st-top-row { display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 6px; }
     .st-info-left { display: flex; align-items: center; gap: 8px; max-width: 72%; }
     .st-name-text { font-size: 11px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #ffffff; }
-    .st-avatar-mini { width: 26px; height: 26px; border-radius: 50%; background: rgba(15, 7, 34, 0.78); color: #fde68a; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 10px; overflow: hidden; border: 1.5px solid #fbbf24; flex-shrink: 0; }
+    .st-avatar-mini { width: 28px; height: 28px; border-radius: 7px; background: rgba(15, 7, 34, 0.78); color: #fde68a; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px; overflow: hidden; border: 1.5px solid #fbbf24; flex-shrink: 0; }
     .st-avatar-mini img { width: 100%; height: 100%; object-fit: cover; }
     .status-btn-group { display: flex; gap: 3px; background: rgba(10, 5, 22, 0.64); border: 1px solid rgba(255, 255, 255, 0.16); padding: 3px; border-radius: 8px; }
     .s-btn { border: none; padding: 6px 8px; border-radius: 6px; font-size: 10.5px; font-weight: 800; cursor: pointer; background: transparent; color: #e2e8f0; }
@@ -356,10 +356,133 @@
     .acc-status-badge { font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 6px; letter-spacing: 0.4px; display: inline-block; margin-top: 3px; }
     .acc-active { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.45); }
     .acc-blocked { background: rgba(239, 68, 68, 0.24); color: #fca5a5; border: 1px solid rgba(248, 113, 113, 0.55); }
+
+    /* Glassmorphism Assalamu Alaikum Greeting Overlay (v12 - Crisp Harakath & Instant Login Display) */
+    #niis-salam-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 250000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(6, 2, 16, 0.36);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    #niis-salam-overlay.show {
+      display: flex;
+      opacity: 1;
+    }
+    #niis-salam-overlay.hide-anim {
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+    .salam-glass-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(145deg, rgba(168, 162, 182, 0.30) 0%, rgba(112, 104, 130, 0.24) 52%, rgba(176, 150, 114, 0.26) 100%);
+      backdrop-filter: blur(22px) saturate(135%);
+      -webkit-backdrop-filter: blur(22px) saturate(135%);
+      border: 1.5px solid rgba(255, 224, 150, 0.65);
+      border-radius: 24px;
+      padding: 34px 24px 26px 24px;
+      max-width: 348px;
+      width: 100%;
+      text-align: center;
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.50),
+        0 0 32px rgba(245, 196, 82, 0.20),
+        inset 0 1px 0 rgba(255, 255, 255, 0.50),
+        inset 0 -1px 0 rgba(245, 184, 46, 0.26);
+      transform: scale(0.94) translateY(8px);
+      opacity: 0;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+    .salam-glass-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 12% 88%, rgba(255, 215, 130, 0.20), transparent 46%),
+        radial-gradient(circle at 88% 12%, rgba(255, 240, 200, 0.22), transparent 44%),
+        radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.20), transparent 36%);
+      pointer-events: none;
+    }
+    #niis-salam-overlay.show .salam-glass-card {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+    #niis-salam-overlay.hide-anim .salam-glass-card {
+      transform: scale(0.95) translateY(-10px);
+      opacity: 0;
+    }
+    .salam-ar-text {
+      position: relative;
+      z-index: 1;
+      font-family: "Noto Naskh Arabic", "Amiri", serif;
+      font-weight: 700;
+      font-size: clamp(1.78rem, 6.2vw, 2.28rem);
+      color: #f6d57a;
+      line-height: 2.05;
+      letter-spacing: 0;
+      text-rendering: optimizeLegibility;
+      text-shadow:
+        0 2px 5px rgba(0, 0, 0, 0.62),
+        0 0 14px rgba(245, 184, 46, 0.28);
+      padding: 4px 2px;
+      margin-bottom: 10px;
+      word-spacing: 2px;
+    }
+    .salam-ornament-wrap {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 4px;
+      opacity: 0.95;
+    }
+    .salam-ornament-svg {
+      width: 230px;
+      max-width: 88%;
+      height: 26px;
+      filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.45));
+    }
   </style>
 </head>
 <body>
   <!-- Splash Screen: Instant Black Background -->
+  <!-- Glassmorphism Salam Greeting -->
+  <div id="niis-salam-overlay" aria-hidden="true">
+    <div class="salam-glass-card">
+      <div class="salam-ar-text" dir="rtl">السَّلَامُ عَلَيْكُمْ<br>وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ</div>
+      <div class="salam-ornament-wrap">
+        <svg class="salam-ornament-svg" viewBox="0 0 260 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="salamGoldGrad" x1="0" y1="14" x2="260" y2="14" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#f5c962" stop-opacity="0"/>
+              <stop offset="22%" stop-color="#f5c962" stop-opacity="0.9"/>
+              <stop offset="50%" stop-color="#fff0b8" stop-opacity="1"/>
+              <stop offset="78%" stop-color="#f5c962" stop-opacity="0.9"/>
+              <stop offset="100%" stop-color="#f5c962" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <line x1="8" y1="14" x2="88" y2="14" stroke="url(#salamGoldGrad)" stroke-width="1.35" stroke-linecap="round"/>
+          <circle cx="96" cy="14" r="1.8" fill="#f5d27a"/>
+          <path d="M104 14 C109 8, 114 8, 118 14" stroke="#f5d27a" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+          <polygon points="130,5 133,11 139,14 133,17 130,23 127,17 121,14 127,11" fill="none" stroke="#ffe599" stroke-width="1.35"/>
+          <circle cx="130" cy="14" r="2.2" fill="#ffe599"/>
+          <path d="M142 14 C146 8, 151 8, 156 14" stroke="#f5d27a" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+          <circle cx="164" cy="14" r="1.8" fill="#f5d27a"/>
+          <line x1="172" y1="14" x2="252" y2="14" stroke="url(#salamGoldGrad)" stroke-width="1.35" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+  </div>
   <div id="niis-splash" class="show">
     <img src="https://i.ibb.co/WWcJzsck/1795289576065.jpg" alt="Jamiah Naleemiah Logo">
     <div class="gold-loader-track"><div class="gold-loader-bar"></div></div>
@@ -2963,6 +3086,45 @@
         }
       } else { ptrBox.style.top = "-64px"; ptrSvg.style.transform = "rotate(0deg)"; pullDist = 0; }
     }, { passive: true });
+  })();
+  </script>
+
+  <!-- ===== GLASSMORPHISM SALAM GREETING (ONCE PER LOGIN) ===== -->
+  <script>
+  (() => {
+    let salamShownThisSession = false;
+    window.showSalamGreeting = function () {
+      if (salamShownThisSession) return;
+      const overlay = document.getElementById("niis-salam-overlay");
+      if (!overlay) return;
+      salamShownThisSession = true;
+      overlay.classList.remove("hide-anim");
+      overlay.style.display = "flex";
+      void overlay.offsetWidth;
+      overlay.classList.add("show");
+      setTimeout(() => {
+        overlay.classList.remove("show");
+        overlay.classList.add("hide-anim");
+        setTimeout(() => {
+          overlay.style.display = "none";
+          overlay.classList.remove("hide-anim");
+        }, 500);
+      }, 2100);
+    };
+
+    const _origGotoSalam = window.gotoView;
+    window.gotoView = function (...args) {
+      const targetView = args[0];
+      const res = _origGotoSalam.apply(this, args);
+      if (targetView === "v-login") {
+        salamShownThisSession = false;
+      } else if (targetView === "v-student" || targetView === "v-sir-menu" || targetView === "v-prayers") {
+        if (!salamShownThisSession) {
+          window.showSalamGreeting();
+        }
+      }
+      return res;
+    };
   })();
   </script>
 </body>
