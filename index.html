@@ -1381,11 +1381,13 @@
     function renderAdminBlockAccessList() {
       const box = document.getElementById("adm-block-access-box");
       if (!box) return;
-      const accounts = staffAccounts.map((a) => ({
-        key: a.username,
-        name: a.role === "MONITOR" ? `${findMonitorNameForIndex(a.username)} (${a.username})` : a.full_name,
-        role: a.role === "MONITOR" ? `${a.hostel} MONITOR` : "TEACHER"
-      }));
+      const accounts = staffAccounts
+        .filter((a) => String(a.role || "").toUpperCase() !== "ADMIN")
+        .map((a) => ({
+          key: a.username,
+          name: a.role === "MONITOR" ? `${findMonitorNameForIndex(a.username)} (${a.username})` : a.full_name,
+          role: a.role === "MONITOR" ? `${a.hostel} MONITOR` : "TEACHER"
+        }));
       let html = "";
       accounts.forEach((acc) => {
         const blocked = isAccountBlocked(acc.key);
@@ -1649,9 +1651,13 @@
       const btn = document.getElementById("loginSubmitBtn");
       setLoginError(null);
       if (!rawU || !p) { setLoginError("Your username or password is incorrect."); return; }
-      if (!staffAccounts.length) await loadStaffAccounts();
-      const teacherMatch = staffAccounts.find((a) => a.role === "TEACHER" && String(a.username).trim() === rawU);
+      btn.textContent = "LOGGING IN...";
+      btn.disabled = true;
+      await fetchInitialData(null, true);
+      btn.textContent = "LOGIN";
+      btn.disabled = false;
 
+      const teacherMatch = staffAccounts.find((a) => a.role === "TEACHER" && String(a.username).trim() === rawU);
       if (teacherMatch) {
         if (p !== String(teacherMatch.password).trim()) { setLoginError("Your username or password is incorrect."); return; }
         if (isAccountBlocked(teacherMatch.username)) { setLoginError("Your account has been blocked by Admin."); return; }
@@ -1659,13 +1665,6 @@
         isOwnerBrowsingTeacher = false;
         loginAsSpecificTeacher(teacherMatch.username.toLowerCase());
         return;
-      }
-      if (!isDataLoaded || studentDb.length === 0) {
-        btn.textContent = "LOGGING IN...";
-        btn.disabled = true;
-        await fetchInitialData(null, true);
-        btn.textContent = "LOGIN";
-        btn.disabled = false;
       }
       authenticateUser(u, p);
     }
@@ -1690,7 +1689,7 @@
       if (!matched) { setLoginError("Your username or password is incorrect."); return; }
       if (isAccountBlocked(matched.index)) { setLoginError("Your account has been blocked by Admin."); return; }
       if (isStudentAMonitor(matched)) {
-        if (p === String(matched.password || "").trim() || isValidMonitorPin(matched.index, p)) {
+        if (p === String(matched.password || "").trim()) {
           seedPortalHistoryBase(); userRole = "MONITOR";
           curHostel = findHostelForMonitorIndex(matched.index) || matched.hostel;
           curMonitor = matched.name ? matched.name.replace(/^[0-9]+[\.\s]+/, String()) : "Monitor";
