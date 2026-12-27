@@ -896,6 +896,22 @@ button.niis-press { animation: niisPress 0.26s ease; }
 #modal-wrong-code .modal-card { background: linear-gradient(165deg, #5c0f18, #220409) !important; border: 1.5px solid #ef4444 !important; box-shadow: 0 0 36px rgba(239,68,68,0.55) !important; animation: bkShake 0.5s ease; }
 #modal-wrong-code .bk-fail { display: block; width: 112px; height: 90px; margin: 0 auto; fill: none; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
 .wrong-ok { width: 100%; padding: 12px 0; border-radius: 14px; border: 1px solid rgba(255,255,255,0.35); background: linear-gradient(135deg, #f87171, #b91c1c); color: #fff; font-weight: 800; letter-spacing: 2px; cursor: pointer; }
+#restore-go:disabled, #restore-next:disabled { opacity: 0.4; cursor: default; }
+.rs-list { max-height: 38vh; overflow-y: auto; margin-bottom: 4px; }
+.rs-item { padding: 7px 9px; margin-bottom: 5px; border-radius: 10px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); font-size: 11.5px; }
+.rs-item small { display: block; color: #cbd5e1; margin: 1px 0 4px; }
+.rs-item .cred-pill { margin-bottom: 3px; }
+.rs-busy .bk-anim, .rs-busy .bk-dots { display: flex; }
+.rs-busy .bk-send { display: block; }
+.rs-busy #restore-summary, .rs-busy #restore-confirm-box, .rs-busy #restore-pick, .rs-busy #restore-close { display: none !important; }
+.rs-busy #restore-status { font-size: 14px !important; font-weight: 800; color: #fde68a !important; }
+.rs-down .bk-arrow { animation-name: rsFall; }
+@keyframes rsFall { 0% { transform: translateY(-16px); opacity: 0; } 30%, 70% { opacity: 1; } 100% { transform: translateY(8px); opacity: 0; } }
+
+/* Marking list: larger A / P / SP / LP / S buttons */
+.student-box .status-btn-group .s-btn { padding: 9px 11px !important; }
+.drawer-group { font-size: 9.5px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; color: #fde68a; margin: 8px 4px 5px; }
+.drawer-group:first-child { margin-top: 0; }
 </style>
 </head>
 <body>
@@ -1307,6 +1323,13 @@ button.niis-press { animation: niisPress 0.26s ease; }
           </div>
           <span class="dm-hub-arrow">➔</span>
         </button>
+        <button type="button" class="dm-hub-btn" onclick="openRestoreModal()">
+          <div class="dm-hub-left">
+            <div class="dm-hub-icon"><svg class="ico-sm" viewBox="0 0 24 24"><path d="M12 4v12"></path><polyline points="7 11 12 16 17 11"></polyline><path d="M4 16v4h16v-4"></path></svg></div>
+            <span>9. Restore from Backup</span>
+          </div>
+          <span class="dm-hub-arrow">➔</span>
+        </button>
         <button class="btn-back" type="button" onclick="goBackScreen()">BACK</button>
       </div>
 
@@ -1417,7 +1440,22 @@ button.niis-press { animation: niisPress 0.26s ease; }
       <button type="button" class="drawer-sub-item" onclick="toggleHostelMonitorsSub('H-HOSTEL')"><span>H-HOSTEL</span><span>▾</span></button>
       <div class="drawer-sub-panel" id="panel-hostel-H-HOSTEL"></div>
     </div>
-    <button type="button" class="drawer-menu-btn" style="border-color:rgba(245,184,46,0.45); background:#2c1d3d; margin-top:6px;" onclick="openAdminDataManager()"><span>Data Management</span><span>➔</span></button>
+    <button type="button" class="drawer-menu-btn" onclick="toggleDrawerAccordion('drawer-data-panel')"><span>Data Management</span><span id="arrow-data">▾</span></button>
+    <div class="drawer-sub-panel" id="drawer-data-panel">
+<div class="drawer-group">Records</div>
+<button type="button" class="drawer-sub-item" onclick="toggleAdminDrawer(false); openDmSubView('v-dm-edit-records')"><span>Edit Date Records</span><span>➔</span></button>
+<button type="button" class="drawer-sub-item" onclick="toggleAdminDrawer(false); openDmSubView('v-dm-delete-range')"><span>Delete Data by Date Range</span><span>➔</span></button>
+<button type="button" class="drawer-sub-item" onclick="toggleAdminDrawer(false); openRecycleBinView()"><span>Recycle Bin</span><span>➔</span></button>
+<div class="drawer-group">Users</div>
+<button type="button" class="drawer-sub-item" onclick="toggleAdminDrawer(false); openDmSubView('v-dm-students')"><span>Edit / Delete Students</span><span>➔</span></button>
+<button type="button" class="drawer-sub-item" onclick="toggleAdminDrawer(false); openDmSubView('v-dm-block-access')"><span>Block / Unblock Access</span><span>➔</span></button>
+<button type="button" class="drawer-sub-item" onclick="toggleAdminDrawer(false); openDmSubView('v-dm-staff-creds')"><span>Teachers &amp; Monitors Login</span><span>➔</span></button>
+<div class="drawer-group">Settings</div>
+<button type="button" class="drawer-sub-item" onclick="toggleAdminDrawer(false); openDmPrayerTimesView()"><span>Adhan &amp; Iqamah Time</span><span>➔</span></button>
+<div class="drawer-group">Backup</div>
+<button type="button" class="drawer-sub-item" onclick="toggleAdminDrawer(false); openBackupModal()"><span>Backup to Google Drive</span><span>➔</span></button>
+<button type="button" class="drawer-sub-item" onclick="toggleAdminDrawer(false); openRestoreModal()"><span>Restore from Backup</span><span>➔</span></button>
+    </div>
   </aside>
 
   <!-- BOTTOM NAVIGATION BARS -->
@@ -2089,7 +2127,6 @@ button.niis-press { animation: niisPress 0.26s ease; }
         if (userRole === "MONITOR" && currentLoggedInStudentObj) { isHandlingPopState = true; showStudentPortal(currentLoggedInStudentObj, { replace: true }); isHandlingPopState = false; return; }
         if (userRole === "TEACHER") { isHandlingPopState = true; gotoView("v-sir-menu", { replace: true }); isHandlingPopState = false; return; }
       }
-      if (activeViewId === "v-admin-recycle") { isHandlingPopState = true; gotoView("v-admin-data-mgr", { replace: true }); isHandlingPopState = false; return; }
       if (userRole === "OWNER" && !isOwnerBrowsingTeacher && activeViewId !== "v-student") {
         isAdminViewingStudentProfile = false;
         if (currentLoggedInStudentObj) { isHandlingPopState = true; showStudentPortal(currentLoggedInStudentObj, { replace: true }); isHandlingPopState = false; return; }
@@ -2336,12 +2373,13 @@ button.niis-press { animation: niisPress 0.26s ease; }
     }
 
     function resetDrawerAccordions() {
-      ["drawer-teachers-panel", "drawer-hostels-panel", "panel-hostel-E-HOSTEL", "panel-hostel-F-HOSTEL", "panel-hostel-G-HOSTEL", "panel-hostel-H-HOSTEL"].forEach((id) => {
+      ["drawer-teachers-panel", "drawer-hostels-panel", "drawer-data-panel", "panel-hostel-E-HOSTEL", "panel-hostel-F-HOSTEL", "panel-hostel-G-HOSTEL", "panel-hostel-H-HOSTEL"].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.style.display = "none";
       });
       const at = document.getElementById("arrow-teachers"); if (at) at.textContent = "▾";
       const ah = document.getElementById("arrow-hostels"); if (ah) ah.textContent = "▾";
+      const ad = document.getElementById("arrow-data"); if (ad) ad.textContent = "▾";
     }
     function toggleAdminDrawer(show) {
       const backdrop = document.getElementById("drawer-backdrop");
@@ -2357,7 +2395,8 @@ button.niis-press { animation: niisPress 0.26s ease; }
       if (!panel) return;
       const isOpen = panel.style.display === "block";
       panel.style.display = isOpen ? "none" : "block";
-      if (panelId === "drawer-teachers-panel") document.getElementById("arrow-teachers").textContent = isOpen ? "▾" : "▴";
+      if (panelId === "drawer-data-panel") document.getElementById("arrow-data").textContent = isOpen ? "▾" : "▴";
+      else if (panelId === "drawer-teachers-panel") document.getElementById("arrow-teachers").textContent = isOpen ? "▾" : "▴";
       else if (panelId === "drawer-hostels-panel") document.getElementById("arrow-hostels").textContent = isOpen ? "▾" : "▴";
     }
     function toggleHostelMonitorsSub(hostelName) {
@@ -4355,6 +4394,270 @@ button.niis-press { animation: niisPress 0.26s ease; }
       else box.style.display = "none";
     });
   })();
+  </script>
+
+  <div id="modal-restore" class="modal-overlay">
+    <div class="modal-card" style="max-width:320px;">
+      <h3 style="font-size:14px; font-weight:800; color:#fde68a; margin-bottom:8px;">RESTORE FROM BACKUP</h3>
+      <div class="bk-anim" aria-hidden="true">
+        <svg class="bk-send rs-down" viewBox="0 0 120 96"><path class="bk-cloud" d="M34 66H30a18 18 0 0 1-2-36 25 25 0 0 1 47-8 20 20 0 0 1 17 35 16 16 0 0 1-9 9h-5"></path><g class="bk-arrow"><path d="M60 46v40 M47 74l13 13 13-13"></path></g></svg>
+        <div class="bk-dots"><i></i><i></i><i></i></div>
+      </div>
+      <p style="font-size:11.5px; color:#cbd5e1; margin-bottom:10px;" id="restore-status"></p>
+      <div id="restore-summary" style="text-align:left; margin-bottom:10px;"></div>
+      <input type="file" id="restore-files" accept=".json,application/json" multiple style="display:none;" onchange="analyseBackupFiles(this)">
+      <button type="button" class="modal-btn-ok" id="restore-pick" style="width:100%;" onclick="document.getElementById('restore-files').click()">SELECT BACKUP FILES</button>
+      <div id="restore-confirm-box" style="display:none;">
+        <label style="display:block; font-size:10.5px; color:#cbd5e1; margin:6px 0;"><input type="checkbox" id="restore-bin" onchange="restoreBinToggled()"> Also restore Recycle Bin items (only if the database was lost)</label>
+        <button type="button" class="modal-btn-ok" id="restore-next" style="width:100%; margin-top:4px;" onclick="openRestoreConfirm()">NEXT ➔</button>
+      </div>
+      <button type="button" class="modal-btn-cancel" id="restore-close" style="width:100%; margin-top:8px;" onclick="document.getElementById('modal-restore').style.display='none'">CLOSE</button>
+    </div>
+  </div>
+
+  <div id="modal-restore-confirm" class="modal-overlay">
+    <div class="modal-card" style="max-width:300px;">
+      <h3 style="font-size:14px; font-weight:800; color:#fde68a; margin-bottom:6px;">CONFIRM RESTORE</h3>
+      <p style="font-size:12px; color:#cbd5e1; margin-bottom:12px;" id="restore-confirm-text"></p>
+      <input type="text" id="restore-word" placeholder="Type RESTORE" autocapitalize="characters" autocomplete="off" oninput="syncRestoreButton()" style="text-align:center; font-weight:800; letter-spacing:2px;">
+      <button type="button" class="modal-btn-ok" id="restore-go" style="width:100%; margin-top:8px;" disabled onclick="runRestore()">RESTORE MISSING DATA</button>
+      <button type="button" class="modal-btn-cancel" style="width:100%; margin-top:8px;" onclick="document.getElementById('modal-restore-confirm').style.display='none'">BACK</button>
+    </div>
+  </div>
+
+  <script>
+    const RESTORE_TABLES = ["students", "staff_accounts", "attendance", "photos", "locks", "recycle_bin"];
+    const RESTORE_NAMES = { students: "Students", staff_accounts: "Staff", attendance: "Attendance", photos: "Photos", locks: "Locks", recycle_bin: "Recycle Bin / Settings" };
+    let restoreData = null, restorePlan = null, restoreBusy = false;
+
+    const rsText = (v) => String(v === null || v === undefined ? "" : v).trim().replace(/\s+/g, " ").toLowerCase();
+    const rsDay = (v) => String(v || "").split("T")[0];
+    const rsEmpty = (v) => v === null || v === undefined || String(v).trim() === "" || String(v).trim() === "-";
+
+    // what makes two records "the same record" in each table
+    function rsKeys(table, r) {
+      if (table === "students") {
+        const name = r.NAME || r.name || "", num = String(name).match(/^\s*(\d+)/);
+        return num ? ["n:" + rsText(name), "i:" + num[1]] : ["n:" + rsText(name)];
+      }
+      if (table === "staff_accounts") return [rsText(r.username) + "|" + rsText(r.role)];
+      if (table === "attendance") return [rsDay(r.Date) + "|" + rsText(r.Student_Name)];
+      if (table === "photos") return [rsText(r.Index)];
+      if (table === "locks") return [rsDay(r.Date) + "|" + rsText(r.Hostel) + "|" + rsText(r.Prayer)];
+      return [rsText(r.bin_id)];
+    }
+
+    function openRestoreModal() {
+      if (userRole !== "OWNER") return;
+      if (!restoreBusy) {
+        restoreData = restorePlan = null;
+        document.getElementById("restore-status").textContent = "Choose the backup JSON files. You can open Google Drive and select several.";
+        document.getElementById("restore-summary").innerHTML = "";
+        document.getElementById("restore-confirm-box").style.display = "none";
+        document.getElementById("restore-bin").checked = false;
+        document.getElementById("restore-word").value = "";
+        document.getElementById("restore-pick").disabled = false;
+        setRestorePick(false);
+      }
+      document.getElementById("modal-restore").style.display = "flex";
+    }
+
+    async function analyseBackupFiles(input) {
+      const files = Array.from(input.files || []);
+      input.value = "";
+      if (!files.length || restoreBusy) return;
+      const status = document.getElementById("restore-status");
+      restoreBusy = true;
+      try {
+        status.textContent = "Reading files...";
+        const backups = [];
+        let skipped = 0;
+        for (const f of files) {
+          try {
+            const d = JSON.parse(await f.text());
+            if (d && d.createdAt && RESTORE_TABLES.some((t) => Array.isArray(d[t]))) backups.push(d);
+            else skipped++;
+          } catch (e) { skipped++; }
+        }
+        if (!backups.length) throw new Error("No backup JSON file was found in the selection.");
+        backups.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))); // newest wins
+        restoreData = {};
+        RESTORE_TABLES.forEach((t) => {
+          const rows = [].concat(...backups.map((b) => b[t] || []));
+          if (rows.length) restoreData[t] = rows;
+        });
+        await buildRestorePlan();
+        status.textContent = `${backups.length} backup file(s) checked` + (skipped ? `, ${skipped} other file(s) ignored.` : ".");
+        restoreBusy = false;
+        syncRestoreButton();
+      } catch (e) {
+        restorePlan = null;
+        document.getElementById("restore-confirm-box").style.display = "none";
+        document.getElementById("restore-summary").innerHTML = "";
+        status.textContent = e.message;
+      }
+      restoreBusy = false;
+    }
+
+    // compares the backup with the live database; nothing is written here
+    async function buildRestorePlan() {
+      document.getElementById("restore-status").textContent = "Comparing with the database...";
+      const withBin = document.getElementById("restore-bin").checked;
+      const plan = {};
+      for (const t of RESTORE_TABLES) {
+        if (!restoreData[t]) continue;
+        const live = await readWholeTable(t, t === "attendance" || t === "locks" || t === "staff_accounts" ? "id" : t === "recycle_bin" ? "bin_id" : null);
+        const seen = new Map();
+        live.forEach((r) => rsKeys(t, r).forEach((k) => { if (!seen.has(k)) seen.set(k, []); seen.get(k).push(r); }));
+        const add = [], fill = new Map(), info = new Map();
+        restoreData[t].forEach((r) => {
+          // deleted items are skipped by default, otherwise they would hide records again
+          if (t === "recycle_bin" && !withBin && r.item && r.item.binId) return;
+          const keys = rsKeys(t, r);
+          const hit = keys.map((k) => seen.get(k)).find(Boolean);
+          if (!hit) {
+            const row = Object.assign({}, r);
+            add.push(row);
+            keys.forEach((k) => seen.set(k, [row]));
+          } else if (t === "attendance") {
+            const target = hit[0];
+            ALL_PRAYERS.forEach((p) => {
+              if (rsEmpty(r[p]) || !hit.every((x) => rsEmpty(x[p]))) return;
+              if (add.indexOf(target) !== -1) { target[p] = r[p]; return; }
+              if (!fill.has(target.id)) fill.set(target.id, {});
+              info.set(target.id, { name: target.Student_Name, date: rsDay(target.Date) });
+              fill.get(target.id)[p] = r[p];
+              target[p] = r[p];
+            });
+          }
+        });
+        plan[t] = { add, fill, info };
+      }
+      restorePlan = plan;
+      showRestoreSummary();
+    }
+
+    function showRestoreSummary() {
+      let total = 0;
+      const html = Object.keys(restorePlan).map((t) => {
+        const { add, fill } = restorePlan[t];
+        total += add.length + fill.size;
+        const extra = fill.size ? `, ${fill.size} to fill` : "";
+        return `<div class="prayer-edit-row"><span class="prayer-edit-label">${RESTORE_NAMES[t]}</span><span style="font-size:11px; font-weight:800;">${add.length} missing${extra}</span></div>`;
+      }).join("");
+      document.getElementById("restore-summary").innerHTML = html + restoreFillDetails() + (total ? "" : "<p style='text-align:center; font-size:11.5px; color:#86efac;'>Nothing is missing.</p>");
+      document.getElementById("restore-confirm-box").style.display = "block";
+      setRestorePick(true);
+      syncRestoreButton();
+    }
+
+    function restoreFillDetails() {
+      const p = restorePlan.attendance;
+      if (!p || !p.fill.size) return "";
+      const esc = (v) => String(v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+      let boxes = 0;
+      const rows = Array.from(p.fill, ([id, values]) => Object.assign({ values }, p.info.get(id)))
+        .sort((a, b) => b.date.localeCompare(a.date) || String(a.name).localeCompare(String(b.name)))
+        .map((r) => {
+          const chips = ALL_PRAYERS.filter((n) => r.values[n] !== undefined).map((n) => {
+            boxes++;
+            const label = n === "Dhuhr" && isFridayDate(r.date) ? "Jummah" : n;
+            return `<span class="cred-pill">${label}: ${esc(r.values[n])}</span>`;
+          }).join("");
+          return `<div class="rs-item"><b>${esc(r.name)}</b><small>${esc(r.date)}</small><div>${chips}</div></div>`;
+        }).join("");
+      return `<div style="font-size:11px; font-weight:800; color:#fde68a; margin:4px 0;">${boxes} prayer box(es) will be filled:</div><div class="rs-list">${rows}</div>`;
+    }
+
+    function openRestoreConfirm() {
+      if (restoreBusy || !restorePlan) return;
+      const plans = Object.values(restorePlan);
+      const add = plans.reduce((n, p) => n + p.add.length, 0), fill = plans.reduce((n, p) => n + p.fill.size, 0);
+      document.getElementById("restore-confirm-text").textContent = `${add} missing record(s) will be added and ${fill} record(s) filled.`;
+      document.getElementById("restore-word").value = "";
+      syncRestoreButton();
+      document.getElementById("modal-restore-confirm").style.display = "flex";
+    }
+
+    function setRestorePick(chosen) {
+      const b = document.getElementById("restore-pick");
+      b.textContent = chosen ? "CHANGE FILES" : "SELECT BACKUP FILES";
+      b.className = chosen ? "modal-btn-cancel" : "modal-btn-ok";
+    }
+
+    function syncRestoreButton() {
+      const typed = document.getElementById("restore-word").value.trim().toUpperCase() === "RESTORE";
+      const something = restorePlan && Object.values(restorePlan).some((p) => p.add.length || p.fill.size);
+      document.getElementById("restore-go").disabled = !(typed && something) || restoreBusy;
+      document.getElementById("restore-next").disabled = !something || restoreBusy;
+    }
+
+    async function restoreBinToggled() {
+      if (!restoreData || restoreBusy) return;
+      restoreBusy = true; restorePlan = null; syncRestoreButton();
+      try { await buildRestorePlan(); document.getElementById("restore-status").textContent = "Summary updated."; }
+      catch (e) { document.getElementById("restore-status").textContent = e.message; }
+      restoreBusy = false; syncRestoreButton();
+    }
+
+    async function insertMissing(table, rows) {
+      const size = table === "photos" ? 20 : 200;
+      for (let i = 0; i < rows.length; i += size) {
+        const part = rows.slice(i, i + size);
+        let res = await sbClient.from(table).insert(part.map((r) => { const c = Object.assign({}, r); delete c.id; return c; }));
+        // some tables do not number rows themselves: keep the old id for those
+        if (res.error && /column "id"/.test(res.error.message)) res = await sbClient.from(table).insert(part);
+        if (res.error) throw new Error(RESTORE_NAMES[table] + ": " + res.error.message);
+      }
+    }
+
+    async function runRestore() {
+      if (userRole !== "OWNER" || restoreBusy || !restorePlan) return;
+      const status = document.getElementById("restore-status");
+      restoreBusy = true; syncRestoreButton();
+      document.getElementById("modal-restore-confirm").style.display = "none";
+      document.getElementById("modal-restore").style.display = "flex";
+      document.getElementById("restore-pick").disabled = true;
+      let failed = null;
+      try {
+        status.textContent = "Checking again...";
+        document.getElementById("modal-restore").classList.add("rs-busy");
+        const shownAt = Date.now();
+        await buildRestorePlan(); // the database may have changed since the summary
+        for (const t of Object.keys(restorePlan)) {
+          status.textContent = `Restoring ${RESTORE_NAMES[t]}...`;
+          await insertMissing(t, restorePlan[t].add);
+          for (const [id, values] of restorePlan[t].fill) {
+            const res = await sbClient.from(t).update(values).eq("id", id);
+            if (res.error) throw new Error(RESTORE_NAMES[t] + ": " + res.error.message);
+          }
+        }
+        // keep the animation on screen long enough to be seen
+        await new Promise((done) => setTimeout(done, Math.max(0, 1500 - (Date.now() - shownAt))));
+      } catch (e) { failed = e; }
+      // refresh what the portal is showing
+      try {
+        await fetchInitialData(null, true);
+        await Promise.all([loadStaffAccounts(), loadSoftBin(), loadBlockedUsers(), fetchPhotosOnly(), syncAttendance(), syncLocks()]);
+        renderAdminManageStudents();
+        renderAdminStaffCredsList();
+      } catch (e) {}
+      restoreBusy = false;
+      restorePlan = null;
+      setRestorePick(false);
+      document.getElementById("modal-restore").classList.remove("rs-busy");
+      document.getElementById("restore-summary").innerHTML = "";
+      document.getElementById("restore-pick").disabled = false;
+      document.getElementById("restore-confirm-box").style.display = "none";
+      document.getElementById("restore-word").value = "";
+      if (failed) {
+        status.textContent = "Stopped: " + failed.message + " — select the files again to restore the rest.";
+        document.getElementById("modal-restore").style.display = "flex";
+      } else {
+        document.getElementById("modal-restore").style.display = "none";
+        showAnimatedStatusModal("RESTORED", false);
+      }
+    }
   </script>
 
   <div id="modal-backup" class="modal-overlay">
