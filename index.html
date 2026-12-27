@@ -854,6 +854,48 @@
 /* Every button shows that it was pressed */
 button.niis-press { animation: niisPress 0.26s ease; }
 @keyframes niisPress { 0% { transform: scale(1); filter: brightness(1); } 40% { transform: scale(0.93); filter: brightness(1.4); } 100% { transform: scale(1); filter: brightness(1); } }
+
+/* CONFIRM stays faded until DELETE is typed */
+#modal-safe-delete #safe-del-confirm { transition: opacity 0.15s ease; }
+#modal-safe-delete #safe-del-confirm:disabled { background: rgba(255,255,255,0.08) !important; color: rgba(255,255,255,0.4) !important; border-color: rgba(255,255,255,0.18) !important; box-shadow: none !important; cursor: default; }
+
+/* Marking list: bigger names, always shown in full (long names wrap, never "...") */
+.student-box .st-info-left { max-width: none; flex: 1; min-width: 0; }
+.student-box .st-name-text { font-size: 14px; line-height: 1.35; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; min-width: 0; }
+
+/* Marking list: bigger profile picture, name kept on one line */
+.student-box .st-avatar-mini { width: 40px; height: 40px; border-radius: 10px; font-size: 16px; }
+.student-box .st-name-text { flex: 1; white-space: nowrap; }
+
+/* Backup: sending and error animations */
+.bk-anim { display: none; flex-direction: column; align-items: center; margin: 6px 0; }
+.bk-anim svg { display: none; width: 112px; height: 90px; fill: none; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
+.bk-busy .bk-anim, .bk-error .bk-anim { display: flex; }
+.bk-busy .bk-send, .bk-error .bk-fail { display: block; }
+.bk-send .bk-cloud { stroke: #c4b5fd; stroke-dasharray: 16 8; animation: bkFlow 1s linear infinite; filter: drop-shadow(0 0 7px rgba(167,139,250,0.8)); }
+.bk-send .bk-arrow { stroke: #f5b82e; animation: bkRise 1s ease-in-out infinite; }
+@keyframes bkFlow { to { stroke-dashoffset: -48; } }
+@keyframes bkRise { 0% { transform: translateY(12px); opacity: 0; } 30%, 70% { opacity: 1; } 100% { transform: translateY(-16px); opacity: 0; } }
+.bk-dots { display: none; gap: 7px; margin-top: 4px; }
+.bk-busy .bk-dots { display: flex; }
+.bk-dots i { width: 8px; height: 8px; border-radius: 50%; background: #f5b82e; animation: bkDot 0.9s ease-in-out infinite; }
+.bk-dots i:nth-child(2) { animation-delay: 0.15s; }
+.bk-dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes bkDot { 0%, 100% { transform: translateY(0); opacity: 0.35; } 50% { transform: translateY(-6px); opacity: 1; } }
+.bk-busy .pray-chips, .bk-busy #backup-secret, .bk-busy .modal-card > div:not(.bk-anim), .bk-busy .modal-card p:not(#backup-status) { display: none !important; }
+.bk-busy #backup-status { font-size: 14px !important; font-weight: 800; color: #fde68a !important; }
+.bk-error .modal-card { border-color: #ef4444 !important; box-shadow: 0 0 34px rgba(239,68,68,0.55) !important; animation: bkShake 0.5s ease; }
+.bk-fail { stroke: #f87171; filter: drop-shadow(0 0 8px rgba(239,68,68,0.9)); animation: bkAngry 0.6s ease; }
+.bk-fail .bk-ring { opacity: 0.6; transform-origin: 60px 48px; animation: bkPulse 1.1s ease-out infinite; }
+.bk-error #backup-status { font-size: 14px !important; font-weight: 800; color: #fca5a5 !important; }
+.bk-error #backup-secret { border-color: #ef4444 !important; }
+@keyframes bkShake { 0%, 100% { transform: translateX(0); } 15%, 45%, 75% { transform: translateX(-10px); } 30%, 60%, 90% { transform: translateX(10px); } }
+@keyframes bkAngry { 0% { transform: scale(0.4) rotate(-20deg); } 50% { transform: scale(1.18) rotate(10deg); } 100% { transform: scale(1) rotate(0); } }
+@keyframes bkPulse { from { transform: scale(0.85); opacity: 0.9; } to { transform: scale(1.3); opacity: 0; } }
+
+#modal-wrong-code .modal-card { background: linear-gradient(165deg, #5c0f18, #220409) !important; border: 1.5px solid #ef4444 !important; box-shadow: 0 0 36px rgba(239,68,68,0.55) !important; animation: bkShake 0.5s ease; }
+#modal-wrong-code .bk-fail { display: block; width: 112px; height: 90px; margin: 0 auto; fill: none; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
+.wrong-ok { width: 100%; padding: 12px 0; border-radius: 14px; border: 1px solid rgba(255,255,255,0.35); background: linear-gradient(135deg, #f87171, #b91c1c); color: #fff; font-weight: 800; letter-spacing: 2px; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -1258,6 +1300,13 @@ button.niis-press { animation: niisPress 0.26s ease; }
           </div>
           <span class="dm-hub-arrow">➔</span>
         </button>
+        <button type="button" class="dm-hub-btn" onclick="openBackupModal()">
+          <div class="dm-hub-left">
+            <div class="dm-hub-icon"><svg class="ico-sm" viewBox="0 0 24 24"><path d="M12 16V4"></path><polyline points="7 9 12 4 17 9"></polyline><path d="M4 16v4h16v-4"></path></svg></div>
+            <span>8. Backup to Google Drive</span>
+          </div>
+          <span class="dm-hub-arrow">➔</span>
+        </button>
         <button class="btn-back" type="button" onclick="goBackScreen()">BACK</button>
       </div>
 
@@ -1459,11 +1508,11 @@ button.niis-press { animation: niisPress 0.26s ease; }
       <p style="font-size:11.5px; color:#fecaca; line-height:1.45; margin-bottom:10px;" id="safe-del-msg">This action cannot be undone.</p>
       <div class="form-group" style="text-align:center; margin-bottom:8px;">
         <label style="color:#fca5a5; font-size:10px;">TYPE <b style="color:#ffffff;">DELETE</b> TO CONFIRM</label>
-        <input type="text" id="safe-del-input" placeholder="DELETE" autocapitalize="characters" style="text-align:center; font-weight:800; letter-spacing:2px; border-color:rgba(248,113,113,0.6);">
+        <input type="text" id="safe-del-input" oninput="syncSafeDeleteButton()" placeholder="DELETE" autocapitalize="characters" style="text-align:center; font-weight:800; letter-spacing:2px; border-color:rgba(248,113,113,0.6);">
       </div>
       <div class="modal-btn-row">
         <button class="modal-btn-cancel" type="button" onclick="closeSafeDeleteModal()">CANCEL</button>
-        <button class="btn-danger" type="button" style="flex:1; margin-top:0; padding:9px;" onclick="executeSafeDeleteAction()">CONFIRM</button>
+        <button class="btn-danger" type="button" style="flex:1; margin-top:0; padding:9px;" id="safe-del-confirm" disabled onclick="executeSafeDeleteAction()">CONFIRM</button>
       </div>
     </div>
   </div>
@@ -2481,10 +2530,15 @@ button.niis-press { animation: niisPress 0.26s ease; }
       });
     }
 
+    function syncSafeDeleteButton() {
+      const typed = document.getElementById("safe-del-input").value.trim().toUpperCase();
+      document.getElementById("safe-del-confirm").disabled = typed !== "DELETE";
+    }
     function openSafeDeleteModal(title, message, onConfirmCallback) {
       document.getElementById("safe-del-title").innerText = title;
       document.getElementById("safe-del-msg").innerText = message;
       document.getElementById("safe-del-input").value = String();
+      syncSafeDeleteButton();
       pendingSafeDeleteCallback = onConfirmCallback;
       document.getElementById("modal-safe-delete").style.display = "flex";
     }
@@ -3404,8 +3458,8 @@ button.niis-press { animation: niisPress 0.26s ease; }
         const avatarHtml = photosMap[s.index] ? `<div class="st-avatar-mini"><img src="${photosMap[s.index]}"></div>` : `<div class="st-avatar-mini">${initial}</div>`;
         const esc = sName.replace(/'/g, "\\'").replace(/"/g, "&quot;");
         html += `<div class="student-box st-absent" id="sbox-${idx}">
-          <div class="st-top-row"><div class="st-info-left">${avatarHtml}<span class="st-name-text">${idx + 1}. ${sName}</span></div><div style="font-size:10.5px; font-weight:800; color:#fca5a5;" id="status-label-${idx}">Absent</div></div>
-          <div style="display:flex; justify-content:flex-end; width:100%;"><div class="status-btn-group">
+          <div class="st-top-row"><div class="st-info-left">${avatarHtml}<span class="st-name-text">${idx + 1}. ${sName}</span></div></div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; width:100%;"><div style="font-size:12px; white-space:nowrap; padding-left:2px; font-weight:800; color:#fca5a5;" id="status-label-${idx}">Absent</div><div class="status-btn-group">
             <button type="button" class="s-btn active-a" id="btn-a-${idx}" onclick="setStudentStatus('${esc}', 'A', ${idx})">A</button>
             <button type="button" class="s-btn" id="btn-p-${idx}" onclick="setStudentStatus('${esc}', 'P', ${idx})">P</button>
             <button type="button" class="s-btn" id="btn-sp-${idx}" onclick="setStudentStatus('${esc}', 'SP', ${idx})">SP</button>
@@ -3414,7 +3468,20 @@ button.niis-press { animation: niisPress 0.26s ease; }
           </div></div></div>`;
       });
       box.innerHTML = html;
+      fitMarkingNames();
+      if (document.fonts) document.fonts.ready.then(fitMarkingNames);
     }
+
+    // A long name gets slightly smaller letters instead of breaking onto a second line
+    function fitMarkingNames() {
+      document.querySelectorAll("#box-students .st-name-text").forEach((el) => {
+        el.style.whiteSpace = "";
+        el.style.fontSize = "";
+        for (let size = 13.5; size >= 11 && el.scrollWidth > el.clientWidth; size -= 0.5) el.style.fontSize = size + "px";
+        if (el.scrollWidth > el.clientWidth) el.style.whiteSpace = "normal";
+      });
+    }
+    window.addEventListener("resize", fitMarkingNames);
 
     function setStudentStatus(studentName, status, idx) {
       attStatus[studentName] = status;
@@ -4288,6 +4355,113 @@ button.niis-press { animation: niisPress 0.26s ease; }
       else box.style.display = "none";
     });
   })();
+  </script>
+
+  <div id="modal-backup" class="modal-overlay">
+    <div class="modal-card" style="max-width:300px;">
+      <h3 style="font-size:14px; font-weight:800; color:#fde68a; margin-bottom:6px;">BACKUP TO GOOGLE DRIVE</h3>
+      <div class="pray-chips" style="grid-template-columns:repeat(2,1fr);"><label class="pray-chip" style="margin:0; cursor:pointer;"><input type="checkbox" class="bk-t" value="students" checked><span>Students</span></label><label class="pray-chip" style="margin:0; cursor:pointer;"><input type="checkbox" class="bk-t" value="attendance" checked><span>Attendance</span></label><label class="pray-chip" style="margin:0; cursor:pointer;"><input type="checkbox" class="bk-t" value="staff_accounts"><span>Staff</span></label><label class="pray-chip" style="margin:0; cursor:pointer;"><input type="checkbox" class="bk-t" value="photos"><span>Photos</span></label><label class="pray-chip" style="margin:0; cursor:pointer;"><input type="checkbox" class="bk-t" value="locks"><span>Locks</span></label><label class="pray-chip" style="margin:0; cursor:pointer;"><input type="checkbox" class="bk-t" value="recycle_bin"><span>Recycle Bin</span></label></div>
+      <div style="display:flex; gap:6px; margin-bottom:6px;"><div style="flex:1; min-width:0;"><label style="font-size:9.5px;">START DATE</label><input type="date" id="bk-start" style="width:100%; padding:8px 4px; border-radius:10px; border:1.5px solid var(--glass-border-soft); background:rgba(14,6,30,0.72); color:#fff; color-scheme:dark; font-size:11.5px;"></div><div style="flex:1; min-width:0;"><label style="font-size:9.5px;">END DATE</label><input type="date" id="bk-end" style="width:100%; padding:8px 4px; border-radius:10px; border:1.5px solid var(--glass-border-soft); background:rgba(14,6,30,0.72); color:#fff; color-scheme:dark; font-size:11.5px;"></div></div><p style="font-size:10px; color:#cbd5e1; margin-bottom:10px;">Dates apply to Attendance and Locks. Leave empty for all.</p>
+      <div class="bk-anim" aria-hidden="true">
+        <svg class="bk-send" viewBox="0 0 120 96"><path class="bk-cloud" d="M34 66H30a18 18 0 0 1-2-36 25 25 0 0 1 47-8 20 20 0 0 1 17 35 16 16 0 0 1-9 9h-5"></path><g class="bk-arrow"><path d="M60 86V46 M47 58l13-13 13 13"></path></g></svg>
+        <div class="bk-dots"><i></i><i></i><i></i></div>
+      </div>
+      <p style="font-size:11.5px; color:#cbd5e1; margin-bottom:10px;" id="backup-status">Enter your backup secret code.</p>
+      <input type="password" id="backup-secret" placeholder="Secret code" autocomplete="off">
+      <div class="modal-btn-row">
+        <button class="modal-btn-cancel" type="button" onclick="document.getElementById('modal-backup').style.display='none'">CANCEL</button>
+        <button class="modal-btn-ok" type="button" id="backup-go" onclick="runDriveBackup()">BACKUP</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-wrong-code" class="modal-overlay">
+    <div class="modal-card" style="max-width:270px;">
+        <svg class="bk-fail" aria-hidden="true" viewBox="0 0 120 96"><circle class="bk-ring" cx="60" cy="48" r="38"></circle><rect x="43" y="45" width="34" height="27" rx="6"></rect><path d="M49 45v-8a11 11 0 0 1 22 0v8"></path><path d="M54 53l12 12 M66 53L54 65"></path></svg>
+      <h3 style="font-size:15px; font-weight:800; color:#fecaca; margin:6px 0 4px;">WRONG SECRET CODE!</h3>
+      <p style="font-size:11.5px; color:#fca5a5; margin-bottom:14px;">Please check the code and try again.</p>
+      <button type="button" class="wrong-ok" onclick="document.getElementById('modal-wrong-code').style.display='none'">OK</button>
+    </div>
+  </div>
+
+  <script>
+    const BACKUP_URL = "https://script.google.com/macros/s/AKfycbxA4tD-05Tgz9xXPtNGAGu7RvE8kzfy656FLrTA4J1Q4WtWmCSdxCGBYF6bHmEegcBy5w/exec";
+
+    // state: "" (form), "busy" (animation while sending), "error"
+    function setBackupState(state, text) {
+      const box = document.getElementById("modal-backup");
+      box.classList.remove("bk-busy", "bk-error");
+      void box.offsetWidth; // restart the shake each time
+      if (state) box.classList.add("bk-" + state);
+      document.getElementById("backup-status").textContent = text;
+    }
+
+    function openBackupModal() {
+      if (userRole !== "OWNER") return;
+      const go = document.getElementById("backup-go");
+      if (!go.disabled) {
+        document.getElementById("backup-secret").value = "";
+        setBackupState("", "Enter your backup secret code.");
+      }
+      document.getElementById("modal-backup").style.display = "flex";
+    }
+
+    // reads every row, 1000 at a time; any error stops the backup so it is never partial
+    async function readWholeTable(table, orderBy, start, end) {
+      let all = [], from = 0;
+      while (true) {
+        let q = sbClient.from(table).select("*");
+        if (start) q = q.gte("Date", start);
+        if (end) q = q.lte("Date", end);
+        if (orderBy) q = q.order(orderBy);
+        const res = await q.range(from, from + 999);
+        if (res.error) throw new Error(table + ": " + res.error.message);
+        all = all.concat(res.data || []);
+        if (!res.data || res.data.length < 1000) return all;
+        from += 1000;
+      }
+    }
+
+    async function runDriveBackup() {
+      if (userRole !== "OWNER") return;
+      const secret = document.getElementById("backup-secret").value.trim();
+      const go = document.getElementById("backup-go");
+      if (!secret) { setBackupState("error", "Please enter the secret code."); return; }
+      const chosen = Array.from(document.querySelectorAll(".bk-t:checked"), (c) => c.value);
+      const start = document.getElementById("bk-start").value, end = document.getElementById("bk-end").value;
+      if (!chosen.length) { setBackupState("error", "Select at least one table."); return; }
+      if (start && end && start > end) { setBackupState("error", "Start date is after the end date."); return; }
+      go.disabled = true;
+      setBackupState("", "Checking code...");
+      try {
+        const check = await (await fetch(BACKUP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ secret, check: true }) })).json();
+        if (check.error === "Wrong secret") throw new Error("Wrong secret");
+        setBackupState("busy", "Reading data...");
+        const data = { createdAt: new Date().toISOString() };
+        const tables = { students: null, attendance: "id", staff_accounts: "id", photos: null, locks: "id", recycle_bin: "bin_id" };
+        for (const name of chosen) {
+          const byDate = name === "attendance" || name === "locks";
+          data[name] = await readWholeTable(name, tables[name], byDate ? start : "", byDate ? end : "");
+        }
+        setBackupState("busy", "Sending to Google Drive...");
+        const res = await fetch(BACKUP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ secret, data }) });
+        const out = await res.json();
+        if (!out.ok) throw new Error(out.error);
+        setBackupState("", "");
+        document.getElementById("modal-backup").style.display = "none";
+        showAnimatedStatusModal("BACKUP SAVED", false);
+      } catch (err) {
+        if (err.message === "Wrong secret") {
+          document.getElementById("backup-secret").value = "";
+          setBackupState("", "Enter your backup secret code.");
+          document.getElementById("modal-wrong-code").style.display = "flex";
+        } else {
+          setBackupState("error", "Backup not confirmed: " + err.message);
+          document.getElementById("modal-backup").style.display = "flex";
+        }
+      }
+      go.disabled = false;
+    }
   </script>
 
 </body>
