@@ -962,6 +962,19 @@ button.niis-press { animation: niisPress 0.26s ease; }
   #box-students .status-btn-group { padding: 2px; }
   #box-students .status-btn-group .s-btn { padding: 7px 11px !important; }
 </style>
+<style id="marking-rows">
+  /* wide screens: one student per row */
+  @media (min-width: 600px) and (min-height: 600px) {
+    #box-students { grid-template-columns: minmax(0, 860px); justify-content: center; }
+  }
+  @media (min-width: 900px) and (min-height: 500px) {
+    #box-students { grid-template-columns: minmax(0, 860px); justify-content: center; }
+    #box-students .student-box { flex-direction: row; align-items: center; gap: 12px; padding: 8px 14px; }
+    #box-students .st-top-row { flex: 1; min-width: 0; }
+    #box-students .student-box > div:nth-child(2) { width: auto !important; gap: 14px !important; flex-shrink: 0; }
+    #box-students [id^="status-label-"] { min-width: 82px; text-align: right; }
+  }
+</style>
 </head>
 <body>
   <!-- Splash Screen: Instant Black Background -->
@@ -4847,4 +4860,4 @@ button.niis-press { animation: niisPress 0.26s ease; }
   </script>
 
 </body>
-</html>
+</html>2
