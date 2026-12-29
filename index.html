@@ -977,9 +977,6 @@ button.niis-press { animation: niisPress 0.26s ease; }
 </style>
 <style id="final-touches">
   .modal-overlay, .modal-card, .rs-list { overscroll-behavior: contain; }
-  /* pages appear softly */
-  #content-area > div, .content-area > div { animation: niisPageIn 0.18s ease-out; }
-  @keyframes niisPageIn { from { opacity: 0; } to { opacity: 1; } }
   /* wide screens: every list shows one student per row */
   @media (min-width: 600px) and (min-height: 600px) {
     #box-admin-student-names, #box-admin-student-creds, #adm-manage-students-box, #adm-block-access-box,
@@ -3708,31 +3705,8 @@ button.niis-press { animation: niisPress 0.26s ease; }
     }
 
     let menuModal = false;
-    // tells the Android app which screen is showing and which one Back leads to
     const openLayers = () => Array.from(document.querySelectorAll(".modal-overlay"))
       .filter((m) => m.style.display === "flex").map((m) => m.id);
-    if (window.AndroidBridge && window.AndroidBridge.pageState) {
-      let told = "";
-      setInterval(() => {
-        if (!cur) return;
-        const layers = openLayers();
-        if (document.querySelector("#niisTpOverlay.active")) layers.push("picker");
-        const menu = $("admin-side-drawer").style.display === "block" ? "|menu" : "";
-        const tail = (list) => (list.length ? "|" + list.join() : "");
-        const here = key(cur) + menu + tail(layers);
-        let back = "";
-        if (layers.length) {
-          const top = layers[layers.length - 1];
-          back = layers.length === 1 && menuModal && (top === "modal-backup" || top === "modal-restore")
-            ? key(cur) + "|menu" : key(cur) + menu + tail(layers.slice(0, -1));
-        } else if (menu) back = key(cur);
-        else if (!isHome(cur.v) && stack.length) {
-          const x = stack[stack.length - 1];
-          back = key(x) + (x.m ? "|menu" : "");
-        }
-        if (here + ">" + back !== told) { told = here + ">" + back; window.AndroidBridge.pageState(here, back); }
-      }, 100);
-    }
     // Backup / Restore opened from the menu: however they are closed, the menu comes back
     window.afterModalClose = () => {
       if (menuModal && !openLayers().length) { menuModal = false; reopenDataMenu(); }
