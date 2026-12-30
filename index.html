@@ -996,6 +996,10 @@ button.niis-press { animation: niisPress 0.26s ease; }
   #lbl-toggle-calendar-block { display: inline-flex; align-items: center; gap: 8px; }
   .cal-ico { width: 18px; height: 18px; fill: none; stroke: #fde68a; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 </style>
+<style id="steady-filter">
+  #v-student .history-card > div:first-child { min-height: 20px; }
+  #box-student-history { overflow-anchor: none; }
+</style>
 </head>
 <body>
   <!-- Splash Screen: Instant Black Background -->
@@ -3077,6 +3081,7 @@ button.niis-press { animation: niisPress 0.26s ease; }
 
     async function loadStudentAttendanceDirect(studentName) {
       const hBox = document.getElementById("box-student-history");
+      if (historyName !== studentName) hBox.style.minHeight = "";
       if (historyName !== studentName || !hBox.querySelector("table")) hBox.innerHTML = "Loading attendance records...";
       try {
         historyName = studentName;
@@ -3132,15 +3137,12 @@ button.niis-press { animation: niisPress 0.26s ease; }
 
     function filterStudentHistory(type) {
       const ind = document.getElementById("filter-indicator");
-      if (type === "ALL") { ind.style.display = "none"; renderStudentHistoryTable(cachedStudentHistory); return; }
+      const box = document.getElementById("box-student-history");
+      if (type === "ALL") { box.style.minHeight = ""; ind.style.display = "none"; renderStudentHistoryTable(cachedStudentHistory); return; }
+      // keep the list as tall as the full list, so nothing below the cards moves
+      if (!box.style.minHeight) box.style.minHeight = box.offsetHeight + "px";
       ind.style.display = "inline-block"; ind.innerText = `Filtered: ${type}`;
       renderStudentHistoryTable(cachedStudentHistory.filter((h) => [h.fajr, h.dhuhr, h.asr, h.maghrib, h.isha].indexOf(type) !== -1));
-      const histCard = document.querySelector("#v-student .history-card");
-      if (histCard) {
-        setTimeout(() => {
-          histCard.scrollIntoView({ behavior: "smooth", block: "start" });
-        }, 80);
-      }
     }
 
     function getStatusClass(v) {
