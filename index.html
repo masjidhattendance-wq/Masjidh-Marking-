@@ -983,6 +983,19 @@ button.niis-press { animation: niisPress 0.26s ease; }
     #adm-staff-creds-box, #adm-date-records-box, #box-recycle-bin { grid-template-columns: minmax(0, 860px); justify-content: center; }
   }
 </style>
+<style id="polish">
+  input[type="date"]::-webkit-datetime-edit, input[type="date"]::-webkit-datetime-edit-text,
+  input[type="date"]::-webkit-datetime-edit-day-field, input[type="date"]::-webkit-datetime-edit-month-field,
+  input[type="date"]::-webkit-datetime-edit-year-field { text-transform: uppercase; }
+  * { scrollbar-width: none; }
+  *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+  /* greeting appears at once over the blurred dashboard; it still fades out softly */
+  #niis-salam-overlay.show:not(.hide-anim) { transition: none; }
+  #niis-salam-overlay.show:not(.hide-anim) .salam-glass-card { transition: none; animation: salamIn 0.35s ease-out; }
+  @keyframes salamIn { from { transform: scale(0.94); } to { transform: scale(1); } }
+  #lbl-toggle-calendar-block { display: inline-flex; align-items: center; gap: 8px; }
+  .cal-ico { width: 18px; height: 18px; fill: none; stroke: #fde68a; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+</style>
 </head>
 <body>
   <!-- Splash Screen: Instant Black Background -->
@@ -1411,7 +1424,7 @@ button.niis-press { animation: niisPress 0.26s ease; }
         <div id="pt-admin-feedback" style="display:none; font-size:11.5px; font-weight:700; text-align:center; padding:8px; border-radius:8px; margin-bottom:8px;"></div>
         
         <button type="button" class="btn-danger" id="btn-toggle-calendar-block" style="margin-top:10px;" onclick="niisToggleCalendarBlock()">
-          <span id="lbl-toggle-calendar-block">🚫 BLOCK CALENDAR ON DASHBOARD</span>
+          <span id="lbl-toggle-calendar-block">BLOCK CALENDAR ON DASHBOARD</span>
         </button>
         <button class="btn-back" type="button" onclick="goBackScreen()">BACK</button>
       </div>
@@ -3964,14 +3977,11 @@ button.niis-press { animation: niisPress 0.26s ease; }
     const _origGotoSalam = window.gotoView;
     window.gotoView = function (...args) {
       const targetView = args[0];
+      if (targetView === "v-student" || targetView === "v-sir-menu" || targetView === "v-prayers") window.showSalamGreeting();
       const res = _origGotoSalam.apply(this, args);
       if (targetView === "v-login") {
         salamShownThisSession = false;
         dismissSalamGreeting();
-      } else if (targetView === "v-student" || targetView === "v-sir-menu" || targetView === "v-prayers") {
-        if (!salamShownThisSession) {
-          window.showSalamGreeting();
-        }
       }
       return res;
     };
@@ -4149,7 +4159,11 @@ button.niis-press { animation: niisPress 0.26s ease; }
         const lbl = document.getElementById('lbl-toggle-calendar-block');
         const blocked = isCalendarBlocked();
         if (card) card.style.display = blocked ? 'none' : '';
-        if (lbl) lbl.textContent = blocked ? '✅ UNBLOCK CALENDAR ON DASHBOARD' : '🚫 BLOCK CALENDAR ON DASHBOARD';
+        if (lbl) {
+          const eye = '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle>';
+          const svg = '<svg class="cal-ico" viewBox="0 0 24 24">' + eye + (blocked ? '' : '<path d="M4 4l16 16"></path>') + '</svg>';
+          lbl.innerHTML = svg + '<span>' + (blocked ? 'UNBLOCK' : 'BLOCK') + ' CALENDAR ON DASHBOARD</span>';
+        }
       }
       const CAL_BIN_ID = 'niis_calendar_block_config';
       let calSaving = false;
@@ -4749,7 +4763,7 @@ button.niis-press { animation: niisPress 0.26s ease; }
   <div id="modal-backup" class="modal-overlay">
     <div class="modal-card" style="max-width:300px;">
       <h3 style="font-size:14px; font-weight:800; color:#fde68a; margin-bottom:6px;">BACKUP TO GOOGLE DRIVE</h3>
-      <div class="pray-chips" style="grid-template-columns:repeat(2,1fr);"><label class="pray-chip" style="margin:0; cursor:pointer;"><input type="checkbox" class="bk-t" value="students" checked><span>Students</span></label><label class="pray-chip" style="margin:0; cursor:pointer;"><input type="checkbox" class="bk-t" value="attendance" checked><span>Attendance</span></label><label class="pray-chip" style="margin:0; cursor:pointer;"><input type="checkbox" class="bk-t" value="staff_accounts"><span>Staff</span></label><label class="pray-chip" style="margin:0; cursor:pointer;"><input type="checkbox" class="bk-t" value="photos"><span>Photos</span></label><label class="pray-chip" style="margin:0; cursor:pointer;"><input type="checkbox" class="bk-t" value="locks"><span>Locks</span></label><label class="pray-chip" style="margin:0; cursor:pointer;"><input type="checkbox" class="bk-t" value="recycle_bin"><span>Recycle Bin</span></label></div>
+      <div class="pray-chips" style="grid-template-columns:repeat(2,1fr);"><label class="pray-chip" style="margin:0; cursor:pointer;"><input type="checkbox" class="bk-t" value="students"><span>Students</span></label><label class="pray-chip" style="margin:0; cursor:pointer;"><input type="checkbox" class="bk-t" value="attendance"><span>Attendance</span></label><label class="pray-chip" style="margin:0; cursor:pointer;"><input type="checkbox" class="bk-t" value="staff_accounts"><span>Staff</span></label><label class="pray-chip" style="margin:0; cursor:pointer;"><input type="checkbox" class="bk-t" value="photos"><span>Photos</span></label><label class="pray-chip" style="margin:0; cursor:pointer;"><input type="checkbox" class="bk-t" value="locks"><span>Locks</span></label><label class="pray-chip" style="margin:0; cursor:pointer;"><input type="checkbox" class="bk-t" value="recycle_bin"><span>Recycle Bin</span></label></div>
       <div style="display:flex; gap:6px; margin-bottom:6px;"><div style="flex:1; min-width:0;"><label style="font-size:9.5px;">START DATE</label><input type="date" id="bk-start" style="width:100%; padding:8px 4px; border-radius:10px; border:1.5px solid var(--glass-border-soft); background:rgba(14,6,30,0.72); color:#fff; color-scheme:dark; font-size:11.5px;"></div><div style="flex:1; min-width:0;"><label style="font-size:9.5px;">END DATE</label><input type="date" id="bk-end" style="width:100%; padding:8px 4px; border-radius:10px; border:1.5px solid var(--glass-border-soft); background:rgba(14,6,30,0.72); color:#fff; color-scheme:dark; font-size:11.5px;"></div></div><p style="font-size:10px; color:#cbd5e1; margin-bottom:10px;">Dates apply to Attendance and Locks. Leave empty for all.</p>
       <div class="bk-anim" aria-hidden="true">
         <svg class="bk-send" viewBox="0 0 120 96"><path class="bk-cloud" d="M34 66H30a18 18 0 0 1-2-36 25 25 0 0 1 47-8 20 20 0 0 1 17 35 16 16 0 0 1-9 9h-5"></path><g class="bk-arrow"><path d="M60 86V46 M47 58l13-13 13 13"></path></g></svg>
@@ -4790,6 +4804,7 @@ button.niis-press { animation: niisPress 0.26s ease; }
       const go = document.getElementById("backup-go");
       if (!go.disabled) {
         document.getElementById("backup-secret").value = "";
+        document.querySelectorAll(".bk-t").forEach((c) => { c.checked = false; });
         setBackupState("", "Enter your backup secret code.");
       }
       document.getElementById("modal-backup").style.display = "flex";
@@ -4873,6 +4888,26 @@ button.niis-press { animation: niisPress 0.26s ease; }
         e.preventDefault();
       }, { passive: false });
     });
+  })();
+  </script>
+
+  <script>
+  // one prayer calendar, moved to whichever dashboard is open
+  (function () {
+    const card = document.getElementById("niis-prayer-card");
+    const teacher = document.getElementById("v-sir-menu");
+    const student = document.getElementById("v-student");
+    const place = () => {
+      if (teacher.style.display === "block") {
+        const hero = teacher.querySelector(".teacher-wide-hero");
+        if (card.parentElement !== teacher) hero.after(card);
+      } else if (card.parentElement !== student) {
+        student.querySelector(".att-stats-wrap").before(card);
+      }
+    };
+    const watch = new MutationObserver(place);
+    [teacher, student].forEach((v) => watch.observe(v, { attributes: true, attributeFilter: ["style"] }));
+    place();
   })();
   </script>
 
