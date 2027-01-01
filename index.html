@@ -166,7 +166,24 @@
       cursor: pointer;
     }
     .modern-hero-card.zoom-active { transform: scale(1.045); box-shadow: 0 22px 44px rgba(0, 0, 0, 0.68), 0 0 18px rgba(245, 184, 46, 0.38); z-index: 25; }
-    .teacher-wide-hero { padding: 19px 16px; border-radius: 24px; }
+    #v-sir-menu { margin: 0 auto 12px; color: #fff; }
+    .teacher-wide-hero {
+      padding: 23px 14px 16px; border-radius: 24px; text-align: center;
+    }
+    .teacher-wide-hero .hero-top-flex { flex-direction: column; gap: 14px; margin-bottom: 13px; }
+    .teacher-wide-hero .avatar-wrapper, .teacher-wide-hero .hero-avatar { width: 86px; height: 86px; }
+    .teacher-wide-hero .hero-avatar {
+      box-shadow: 0 0 0 4px #210e40, 0 0 0 5px #f5b82e80, 0 6px 20px #10082399;
+    }
+    .teacher-wide-hero .camera-badge { width: 26px; height: 26px; }
+    .teacher-wide-hero .hero-text-block { width: 100%; gap: 5px; }
+    .teacher-wide-hero .hero-greeting-sub { font-size: 12px; }
+    #teacher-dash-title { font-size: clamp(13px, 4.4vw, 20px); text-wrap: balance; overflow-wrap: anywhere; }
+    .teacher-wide-hero .hero-pills-row { justify-content: center; }
+    .teacher-wide-hero .modern-pill {
+      color: #fde68a; background: #f5b82e12; border-color: #f5b82e66;
+      border-radius: 20px; padding: 5px 12px; letter-spacing: .6px;
+    }
     .hero-top-flex { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
     .avatar-wrapper { position: relative; width: 66px; height: 66px; cursor: pointer; flex-shrink: 0; transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
     .avatar-wrapper.zoom-active { transform: scale(1.45); z-index: 40; }
@@ -927,7 +944,7 @@ button.niis-press { animation: niisPress 0.26s ease; }
   #btn-back-to-admin-list { grid-area: back; }
   #v-marking.card, #v-sir.card, #v-admin-student-list.card, #v-admin-student-creds.card { max-width: 1040px; width: 100%; }
   body .dm-full-screen { max-width: 1040px !important; width: 100% !important; }
-  #v-prayers.card, #v-sir-menu.card { max-width: 640px !important; width: 100% !important; }
+  #v-prayers.card, #v-sir-menu { max-width: 640px !important; width: 100% !important; }
   #box-students, #box-admin-student-names, #box-admin-student-creds, #adm-manage-students-box, #adm-block-access-box, #adm-staff-creds-box, #adm-date-records-box, #box-recycle-bin, #pt-admin-inputs {
     display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); column-gap: 10px; align-items: start; }
   #box-students > p, #box-admin-student-names > p, #box-admin-student-creds > p, #adm-manage-students-box > p, #adm-date-records-box > p, #box-recycle-bin > p { grid-column: 1 / -1; }
@@ -1239,7 +1256,7 @@ button.niis-press { animation: niisPress 0.26s ease; }
       </div>
 
       <!-- TEACHER DASHBOARD VIEW -->
-      <div id="v-sir-menu" class="card" style="display:none; max-width: 420px; width: 96%;">
+      <div id="v-sir-menu" style="display:none; max-width: 420px; width: 96%;">
         <div class="modern-hero-card teacher-wide-hero" style="margin-bottom: 14px;" onclick="toggleTeacherProfileZoom(event)">
           <div class="hero-top-flex">
             <div class="avatar-wrapper" id="t-avatar-wrap" onclick="handleTeacherPhotoZoomOnly(event)">
@@ -1253,7 +1270,7 @@ button.niis-press { animation: niisPress 0.26s ease; }
             </div>
             <div class="hero-text-block">
               <span class="hero-greeting-sub" id="teacher-greeting-time">Good morning,</span>
-              <span class="hero-student-name" id="teacher-dash-title" style="font-size:14px;">Class Teacher</span>
+              <span class="hero-student-name" id="teacher-dash-title">Class Teacher</span>
               <div class="hero-pills-row">
                 <div class="modern-pill">4TH YEAR CLASS TEACHER</div>
               </div>
@@ -1261,18 +1278,6 @@ button.niis-press { animation: niisPress 0.26s ease; }
           </div>
           <div class="photo-hint-text" style="color:#fde68a;">TAP CAMERA ICON TO CHANGE OR REMOVE PICTURE</div>
           <input type="file" id="inp-teacher-file" accept="image/*" style="display:none;" onchange="handleTeacherPhotoChange(event)">
-        </div>
-        <div class="teacher-photo-card" style="border-color:rgba(245, 184, 46, 0.42);">
-          <div>
-            <div style="font-weight:800; color:#fde68a; font-size:13px;">Marking Profile</div>
-            <div style="font-size:10.5px; color:#e2e8f0; margin-top:2px;">Use Marking in bottom bar to mark students</div>
-          </div>
-        </div>
-        <div class="teacher-photo-card" style="border-color:rgba(245, 184, 46, 0.36);">
-          <div>
-            <div style="font-weight:800; color:#fde68a; font-size:13px;">Reports Profile</div>
-            <div style="font-size:10.5px; color:#e2e8f0; margin-top:2px;">Use Reports in bottom bar to view summaries</div>
-          </div>
         </div>
         <button class="btn-back" type="button" id="btn-return-owner-portal" style="display:none; background:rgba(245, 184, 46, 0.22); border-color:rgba(245, 184, 46, 0.5); color:#fde68a;" onclick="returnToOwnerPortal()">RETURN TO MY PORTAL</button>
       </div>
@@ -2403,7 +2408,9 @@ button.niis-press { animation: niisPress 0.26s ease; }
       const tObj = findStaffByUsername(tKey);
       currentTeacherName = tObj ? tObj.full_name : (tKey === "faleel" ? "Ash - Sheikh S. H. M. Faleel" : "Ash - Sheikh Dr. Arafath Careem");
       showTeacherBottomNav();
-      document.getElementById("teacher-dash-title").innerText = currentTeacherName;
+      const dashboardName = (currentTeacherName || "").replace(/[\s.\-–—]/g, "").toUpperCase() === "ASHSHEIKHSHMFALEEL"
+        ? "ASH SHEIKH -S.H.M.FALEEL" : currentTeacherName;
+      document.getElementById("teacher-dash-title").innerText = dashboardName;
       document.getElementById("teacher-greeting-time").innerText = getDynamicGreeting();
       loadTeacherPhoto(tKey, currentTeacherName);
       fetchPhotosOnly().then(() => {
